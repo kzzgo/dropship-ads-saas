@@ -457,3 +457,13 @@ Estados:
 | Skeleton (`loading`) | misma caja `glass-metal`; `Skeleton` (`bg-white/5 animate-pulse`): círculo `size-16`, barras `h-4 w-36` y `h-3 w-24`, 3 líneas `h-3 w-full / w-11/12 / w-2/3`, fila `h-8 w-full`; `aria-busy="true"` |
 | Bio larga | `line-clamp-3` + `title={bio}`; el input de edición corta a 160 con contador `text-2xs tabular` |
 | Enlace roto/sin https | se normaliza a `https://`; si no es URL válida no se pinta |
+
+## (b.1) Restricciones del Pulse Mark (aprobadas por el CMO, 2026-11-05)
+
+Quiet Radar es la versión **aprobada y activa** (ya aplicada en la landing v3). "Halo + osciloscopio" se queda como alternativa documentada, **no activa**. Si `apps/web` ya incluye el radar antiguo, hay que sustituirlo por Quiet Radar.
+
+1. Usa solo la geometría oficial: los paths del SVG mono (`docs/specs/design/logo/winsignal-pulse-mark-mono.svg`) o el SVG inline de §b. No redibujes los arcos a mano.
+2. El mark va en monocromo `#F5F5F5` sobre un chip con gradiente `#1A1A1A→#0A0A0A`. Puede llevar glow blanco.
+3. Nunca tiñas el mark de verde ni de metal: el metal es exclusivo de `variant="action"`.
+4. En el hero, el chip ocupa ~22 % del diámetro del radar y no debe competir con el H1.
+5. El wordmark va aparte y siempre se escribe «WinSignal», con S mayúscula.
