@@ -10,7 +10,7 @@ Las rutas están comprobadas en `main` 2584f18. Confírmalas antes de tocar:
 ```bash
 cd apps/web
 ls src/app/globals.css src/app/layout.tsx src/lib/brand.ts src/components/layout/logo.tsx src/components/ui/button.tsx src/app/favicon.ico
-rg -n 'variant="lime"|brand-lime|bg-logo-gradient|\bRadar\b|AdRadar|adradar' src --glob '!_reference/**'
+rg -n 'variant="lime"|brand-lime|bg-logo-gradient|\bRadar\b|AdRadar|adradar' src
 rg -n "\.dark|custom-variant dark|font-inter|next/font" src/app
 ```
 Si una ruta se ha movido, localízala con `rg` y edita esa; **no crees duplicados**. Si `main` ya trae parte del cambio, no la repitas.
@@ -131,11 +131,11 @@ Los tres primeros `rg` tienen que salir **vacíos**. El de `Winsignal` va **sin*
 cd apps/web
 OLD='adradar|#2DCA02|#9CFD00|#00F537|#72FD4E|#AAFE24|#EDFBE8|hsl\(107 98% 40%\)|hsl\(83 100% 50%\)|oklch\(0\.86 0\.24 142\)|oklch\(0\.55 0\.18 145\)|font-inter'
 VIOLET='#A855F7|#E879F9|#8B5CF6|#F472B6|#C084FC|#1A1025|#2A1840|303\.9|322\.16|292\.72|349\.76'
-rg -n -i "$OLD|$VIOLET" src --glob '!_reference/**'
-rg -n "Winsignal" src --glob '!_reference/**'
+rg -n -i "$OLD|$VIOLET" src
+rg -n "Winsignal" src
 rg -n -i "$OLD|$VIOLET|\bRadar\b" "src/app/(app)/collections" "src/app/(app)/shopify" "src/app/(app)/generator" \
   src/components/collections src/components/shopify src/components/generator
-rg -n 'variant="lime"|text-brand-lime|bg-brand-lime|text-black|bg-white\b' src --glob '!_reference/**' --glob '!src/app/(dev)/**'
+rg -n 'variant="lime"|text-brand-lime|bg-brand-lime|text-black|bg-white\b' src --glob '!src/app/(dev)/**'
 ```
 - En el tercero, `Radar` solo se tolera como icono de una función, nunca como logo.
 - El cuarto es de revisión: `variant="lime"` no debería quedar; `text-black`/`bg-white` en dark se **reportan**, y solo se corrige texto negro sobre fondo oscuro (`text-foreground`).
@@ -160,3 +160,5 @@ Manual (`npm run dev`): `/ads`, `/ads/[id]`, `/login`, `/onboarding`, `/collecti
 - Layout, sidebar, topbar, grids, densidad, radios ni componentes `ui/*` salvo `button.tsx` (§6). Rutas, API, `lib/{supabase,shopify,ai}`, workers ni supabase.
 - Nombres de tokens y clases (`brand-lime`, `brand-subtle`… siguen existiendo como alias neutros). No renombres archivos.
 - Ni `next-themes` ni otra dependencia aparte de `geist`. Nada de fuentes por CDN. Ni violeta, ni fucsia, ni coral.
+
+> Nota: los `--glob '!_reference/**'` originales se quitaron; `apps/web/_reference` fue eliminado en chore/cleanup-2026-11-05.

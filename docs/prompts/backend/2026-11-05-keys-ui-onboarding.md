@@ -5,7 +5,7 @@
 - Specs: `docs/specs/auth-onboarding.md`, `docs/CONTRACTS.md` (cifrado AES-256-GCM).
 - **Decisión de k (override a la spec):** las API keys de **Claude y kie.ai son obligatorias** para completar onboarding (no opcionales).
 - Backend ya tiene: `src/lib/crypto.ts`, `src/lib/user-keys.ts`, `src/app/api/keys/route.ts`, migración `supabase/migrations/0001_auth_keys.sql`.
-- Referencia UI backend (no usar como ruta viva): `apps/web/_reference/backend-pages/settings/keys/page.tsx` (+ login/dashboard/generator de referencia si hace falta copiar UX de formularios).
+- Referencia UI backend (ruta eliminada en chore/cleanup-2026-11-05; era `apps/web/_reference/backend-pages/settings/keys/page.tsx`) (+ login/dashboard/generator de referencia si hace falta copiar UX de formularios).
 - Frontend actual: `src/app/onboarding/page.tsx` (pasos Nicho → País → Shopify; **sin** keys; no marca `profiles.onboarded_at`). Sidebar `(app)` sin enlace a Settings.
 
 ## Objetivo
@@ -13,7 +13,7 @@ Integrar la gestión BYOK (`claude` | `kie`) en la UI de Frontend y hacer que el
 
 ## Alcance (hacer)
 1. **Ruta Settings keys**
-   - Crear `src/app/(app)/settings/keys/page.tsx` (o `src/app/(app)/settings/page.tsx` con pestaña keys) portando la lógica de `_reference/backend-pages/settings/keys/page.tsx`.
+   - Crear `src/app/(app)/settings/keys/page.tsx` (o `src/app/(app)/settings/page.tsx` con pestaña keys) portando la lógica de la antigua página de referencia (ruta eliminada en chore/cleanup-2026-11-05).
    - Usar componentes shadcn existentes (`Card`, `Button`, `Input`, etc.) y el look del AppShell.
    - GET/PUT/DELETE contra `/api/keys`; **nunca** mostrar plaintext; solo `last4` (+ `key_version`/`updated_at` si cabe).
    - Añadir entrada **Settings / API keys** en `src/components/layout/app-sidebar.tsx` (y topbar si aplica).

@@ -40,6 +40,5 @@ cd workers && pip install -r requirements.txt && cp .env.example .env.local && D
 ```
 ## Estructura
 `apps/web` (Next.js: UI de Frontend + API/lib de Backend, AI e Integrations) · `workers/` (Data, Python) · `supabase/migrations` · `docs/`.
-`apps/web/_reference/backend-pages` = páginas de Backend que chocaban con la UI de Frontend (excluidas del build) para fusionar.
 
 > Repo git local en `main`, sin remoto ni push.

@@ -13,7 +13,7 @@ Estado actual `workers/`: MetaAdapter (`ads_archive` UE/UK), `fetch_ad`, `varian
 1. **`score_total` 0–100** (CONTRACTS): hoy está en 0–1. Multiplica por 100 al persistir/devolver; actualiza tests y dry-run asserts. Deja señales internas `conversion_est`/`sales_est`/`engagement` en 0–1.
 2. **`StubAdapter`**: en `src/adapters/stub.py`, implementa `PlatformAdapter` devolviendo `[]` + log/aviso "próximamente". Worker: plataforma ≠ `meta` → StubAdapter (TikTok/Google). Test unitario mínimo.
 3. **Reencolar jobs zombie:** función `requeue_stale_jobs(minutes=15)` en `db.py` + SQL comentado/cron en README (`status='running' AND locked_at < now()-interval '15 min'` → `pending`). Test con Postgres si `DATABASE_URL` está set; si no, mock/skip.
-4. **README `.env.example`:** documentar escala 0–100, StubAdapter, `DEFAULT_COUNTRIES`, y que `0002_data_ads.sql` es la fuente de schema (los `workers/sql/*.sql` son legacy/referencia; no divergir campos nuevos — si tocas schema, edita **solo** `supabase/migrations/0002_data_ads.sql` o añade `0006_…` si 0002 ya no se puede alterar).
+4. **README `.env.example`:** documentar escala 0–100, StubAdapter, `DEFAULT_COUNTRIES`, y que `0002_data_ads.sql` es la fuente de schema (`workers/sql/` fue eliminado en chore/cleanup-2026-11-05; el schema vive SOLO en `supabase/migrations`. Las migraciones aplicadas no se editan: cualquier campo nuevo va en una migración nueva).
 
 ## Fuera
 API Next `/api/ads/*` (backend/frontend), Meta token real, monorepo setup, hash de imagen, proveedores terceros.
