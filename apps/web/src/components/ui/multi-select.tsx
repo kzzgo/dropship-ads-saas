@@ -22,6 +22,9 @@ export type MultiSelectOption = {
   value: string
   label: string
   icon?: React.ReactNode
+  disabled?: boolean
+  /** Elemento a la derecha de la etiqueta (p. ej. un Badge "soon"). */
+  badge?: React.ReactNode
 }
 
 export type MultiSelectProps = {
@@ -101,11 +104,13 @@ function MultiSelect({
                   <CommandItem
                     key={o.value}
                     value={o.label}
+                    disabled={o.disabled}
                     onSelect={() => toggle(o.value)}
                     className="h-8 rounded-md text-sm"
                   >
                     {o.icon}
                     <span className="flex-1 truncate">{o.label}</span>
+                    {o.badge}
                     <Check
                       className={cn(
                         "size-4 text-primary",

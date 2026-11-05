@@ -1,6 +1,6 @@
 "use client";
 
-import { Bookmark } from "lucide-react";
+import { Bookmark, BookmarkCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import {
@@ -12,17 +12,22 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { collections } from "@/lib/mocks";
 import { useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { Collection } from "@/types";
 
 export function SaveToCollection({
   adId,
+  collections,
+  saved = false,
   variant = "outline",
   size = "sm",
   className,
 }: {
   adId: string;
+  /** Colecciones del usuario (solo `name`). */
+  collections: Pick<Collection, "id" | "name" | "adIds">[];
+  saved?: boolean;
   variant?: "outline" | "default" | "secondary" | "ghost";
   size?: "sm" | "default" | "lg" | "icon";
   className?: string;
@@ -49,13 +54,13 @@ export function SaveToCollection({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button
-          variant={variant}
+          variant={saved ? "default" : variant}
           size={size}
           className={className}
           onClick={(e) => e.stopPropagation()}
         >
-          <Bookmark className="size-3.5" />
-          Guardar
+          {saved ? <BookmarkCheck /> : <Bookmark />}
+          {saved ? "Guardado" : "Guardar en colección"}
         </Button>
       </DialogTrigger>
       <DialogContent
@@ -77,10 +82,6 @@ export function SaveToCollection({
               <Checkbox
                 checked={selected.includes(c.id)}
                 onCheckedChange={() => toggle(c.id)}
-              />
-              <span
-                className="size-2.5 rounded-full"
-                style={{ background: c.color }}
               />
               <div className="min-w-0 flex-1">
                 <div className="text-sm font-medium">{c.name}</div>

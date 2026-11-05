@@ -1,4 +1,9 @@
-# Componentes v1 — especificación
+# Componentes v1 — especificación (paleta v2 Winsignal dark)
+
+> **Rebrand v2 (05/11/2026):** las clases no cambian de nombre (decisión CTO: sin renombrar). Lo que cambia es el valor de los tokens:
+> `primary`/`brand` = violeta #A855F7 con texto #09090B · variante **`lime`** = acento **fucsia** #E879F9 (upsell, "Ver demo", "Mejorar plan", "Nuevo") ·
+> `brand-subtle` = #1A1025 · `ring` = violeta · `inverse` = #FAFAFA con texto #09090B · superficies dark (`:root`). Ningún componente lleva verde de marca;
+> el verde que queda es semántico (`success`, sparkline Δ+). Ver README §4.
 
 > **Alcance acordado con Frontend (05/11/2026).** Cada sección lleva etiqueta **[MVP]**, **[MVP parcial]** o **[POST-MVP]**.
 > El scaffold actual (`apps/web/src/components/ads/ad-filters.tsx`) usa un **panel lateral de filtros con Selects**: se mantiene en el MVP.
@@ -335,7 +340,7 @@ type TopbarProps = { title: string; count?: number; countLabel?: string; search?
 - `h-14 px-6 flex items-center gap-4 border-b bg-background sticky top-0 z-20`.
 - Izquierda: (opcional `Button ghost icon` ← back) + `h1 text-2xl font-semibold tracking-tight` + Badge outline md con contador.
 - Centro: SearchInput `flex-1 max-w-[400px] mx-auto`.
-- Derecha `flex items-center gap-2`: icon buttons ghost (EyeOff "Ocultar vistos", HelpCircle, Bell con dot `size-2 bg-brand absolute`), CTA lima sm ("Ver demo") o inverse.
+- Derecha `flex items-center gap-2`: icon buttons ghost (EyeOff "Ocultar vistos", HelpCircle, Bell con dot `size-2 bg-brand absolute`), CTA lime/fucsia sm ("Ver demo") o inverse.
 - Móvil: `Menu` icon abre Sidebar en Sheet; search colapsa a icono.
 
 ---
@@ -389,7 +394,7 @@ Datos verificados: Starter 49/41/34 € · Pro 89/76/62 € · Business 159/135/
 - Nombre `text-lg font-semibold`; tagline `text-sm muted min-h-10`; precio `text-4xl font-semibold tabular` + `text-sm muted` "€/mes, facturado anualmente"; ahorro Badge success.
 - CTA Button lg w-full: primary (destacada) / outline (resto) / "Plan actual" disabled.
 - Features `space-y-2.5 text-sm` con `Check size-4 text-primary` o `Minus size-4 text-muted-foreground`; valores a la derecha `font-medium tabular`.
-- Enterprise: `bg-inverse text-inverse-foreground` + CTA lima "Contactar ventas".
+- Enterprise: `bg-sidebar text-sidebar-foreground border border-primary/40` (en dark, `bg-inverse` sería una tarjeta blanca) + CTA lime (fucsia) "Contactar ventas".
 
 ---
 
@@ -401,7 +406,7 @@ type PaywallBannerProps = { variant: "inline"|"overlay"|"sidebar"|"quota"; title
 - **inline** (arriba de resultados): `rounded-xl border border-primary/30 bg-brand-subtle px-4 py-3 flex items-center gap-3`; icono `Sparkles size-5 text-primary`; texto `text-sm` **título** + desc muted; Button lime sm "Mejorar a Pro" `ml-auto`; X dismiss ghost icon-sm.
 - **overlay** (sobre contenido bloqueado: filas 26+, filtros avanzados, métricas): contenedor `relative`; contenido `blur-sm pointer-events-none select-none`; overlay `absolute inset-0 grid place-items-center bg-gradient-to-b from-background/0 via-background/80 to-background`; card central `rounded-2xl border bg-background p-6 shadow-pop max-w-sm text-center space-y-3` + `Lock` en `size-10 rounded-xl bg-muted`.
 - **sidebar**: tarjeta en footer del sidebar `rounded-xl bg-sidebar-accent p-3 space-y-2`: `text-sm font-semibold` "Plan Starter", Progress `h-1.5 bg-white/10 [&>div]:bg-brand-lime` "23/30 búsquedas esta semana", Button lime xs w-full "Mejorar plan".
-- **quota** (al agotar): Modal md con título "Has alcanzado tu límite semanal", uso, comparativa mini Starter vs Pro y CTA lime.
+- **quota** (al agotar): Modal md con título "Has alcanzado tu límite semanal", uso, comparativa mini Starter vs Pro y CTA lime (fucsia).
 
 ---
 

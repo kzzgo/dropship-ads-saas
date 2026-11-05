@@ -1,18 +1,24 @@
-# Sistema de diseño v1 — SaaS de inteligencia ecom (base visual: TrendTrack)
+# Sistema de diseño v2 — Winsignal (layout tipo TrendTrack · look Desmodus dark)
 
-> Réplica **provisional** de la UI/branding de TrendTrack (trendtrack.io). Todo está tokenizado:
-> el rebranding se hace cambiando el bloque **MARCA** de `tokens.css`, el logo (`components/brand/logo.tsx`)
-> y la constante `BRAND_NAME` (`lib/brand.ts`). Ningún componente debe usar hex literales.
+> **v2 (05/11/2026):** marca **Winsignal**, tema **solo dark** (paleta en `:root`), primario violeta `#A855F7`,
+> acento fucsia `#E879F9`, gradiente `#8B5CF6 → #F472B6`, logo **Pulse Mark** (`logo-winsignal.svg`, `logo/`).
+> Fuente de verdad del color: brief CMO v2 + `tokens.v4.css` (oklch) / `tokens.css` (HSL). Estilo: `desmodus-research.md`.
+> Layout, densidad, componentes y medidas siguen siendo los de v1 (base TrendTrack, §0 y §2 conservan la investigación).
+> Todo está tokenizado: el rebranding se hace cambiando el bloque **MARCA** de `tokens.v4.css`, el logo
+> (`apps/web/src/components/layout/logo.tsx`) y `BRAND_NAME` (`apps/web/src/lib/brand.ts`). Ningún componente usa hex literales.
 
 Archivos de esta carpeta:
 
 | Archivo | Qué es |
 |---|---|
 | `README.md` | Esta guía: principios, layout, tipografía, color, estados, accesibilidad, mapa de pantallas + wireframes |
-| `tokens.css` | Variables CSS formato shadcn (HSL). Pegar en `app/globals.css` debajo de `@tailwind` |
+| `tokens.v4.css` | **Repo (Tailwind v4):** reemplazo completo de `apps/web/src/app/globals.css`, colores oklch, dark en `:root` |
+| `tokens.css` | Referencia v3: variables formato shadcn (HSL sin `hsl()`) |
+| `logo-winsignal.svg`, `logo/` | Pulse Mark: símbolo, mono (`currentColor`), horizontal, favicon SVG/PNG/ICO, apple-icon |
+| `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
 | `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
-| `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
+| `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta v2 dark, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
 | `refs/` | Capturas oficiales descargadas de trendtrack.io + CSS fuente (`app1.css`, `page.css`, `shared.css`) |
 
 Leyenda de fiabilidad usada en todo el sistema: **[V]** verificado en el CSS real · **[P]** medido por píxel en capturas oficiales · **[I]** inferido / decisión nuestra.
@@ -34,10 +40,10 @@ No verificado (detrás de login): pantalla Home/dashboard interno real, Settings
 
 ## 1. Principios
 
-1. **Densidad de datos, cero ruido.** Interfaz de analista: texto 13 px, tablas compactas, mucho blanco, color solo para *señal* (verde = activo/crece, rojo = cae).
-2. **El verde es acción y éxito, no decoración.** `primary` (#2DCA02) para CTA, estado activo, "Saved", gráficos. El lima (#9CFD00) solo para CTAs de upsell/marketing ("Ver demo", "Upgrade") y logo.
-3. **Neutros cálidos-grises.** Superficies blancas sobre canvas #F7F7F5, bordes #E7E5E4 1 px, sombras mínimas.
-4. **Sidebar negro, contenido claro.** Contraste fuerte que ancla la navegación (verificado en todas las capturas).
+1. **Densidad de datos, cero ruido.** Interfaz de analista: texto 13 px, tablas compactas, negro casi puro, color solo para *señal* (verde semántico = activo/crece, rojo = cae; la marca no es verde).
+2. **El violeta es acción, no decoración.** `primary` (#A855F7) para CTA, estado activo, "Guardado", foco y gráficos. El fucsia (`brand-lime` = #E879F9) solo para upsell/marketing ("Ver demo", "Mejorar plan", "Nuevo"). El gradiente violeta→rosa solo en logo/tile/marketing, nunca en botones de formularios densos.
+3. **Neutros fríos (zinc).** Canvas #09090B, cards #121214, elevados #1C1C22, bordes #27272A 1 px; sombras casi nulas (borde blanco 6 %).
+4. **Sidebar negro puro, contenido casi negro.** El panel flotante #09090B/#121214 se separa del sidebar #000 por borde y radio, no por contraste claro/oscuro.
 5. **Píldoras para filtrar, rectángulos para actuar.** Chips/filtros/tabs = `rounded-full`; botones/inputs = `rounded-lg`; tarjetas = `rounded-xl`.
 6. **Todo número es tabular** (`tabular-nums`) y se abrevia: 1.2K, 3.4M, 480.2K $.
 7. **Tokenizado al 100 %:** nada de hex en JSX; solo clases semánticas (`bg-primary`, `text-muted-foreground`, `bg-platform-meta`).
@@ -91,54 +97,50 @@ Medidas **[P]** (escaladas desde capturas 1440 px):
 
 | Rol | Familia | Tamaño / LH | Peso | Clase |
 |---|---|---|---|---|
-| H1 página | Inter | 24/32, −0.01em | 600 | `text-2xl font-semibold` |
-| H2 sección/drawer | Inter | 20/28 | 600 | `text-xl font-semibold` |
-| H3 card | Inter | 16/24 | 600 | `text-md font-semibold` |
-| Cuerpo app (default) | Inter | 13/20 | 400 | `text-sm` |
-| Cuerpo formularios/botones | Inter | 14/22 | 500 | `text-base font-medium` |
-| Label/cabecera tabla | Inter | 12/16 | 500 | `text-xs font-medium text-muted-foreground` |
-| Meta/badges | Inter | 11/16 | 500 | `text-2xs font-medium` |
-| KPI | Inter | 30/36, −0.015em | 600 | `text-3xl font-semibold tabular` |
-| Cifras (tablas) | Inter tabular | 13 | 500 | `text-sm font-medium tabular` |
-| Marketing H1 (auth/pricing) | Instrument Sans [V web] o Inter | 38–68 / 1.1 | 600 | `text-4xl font-semibold` |
+| H1 página | Geist | 24/32, −0.01em | 600 | `text-2xl font-semibold` |
+| H2 sección/drawer | Geist | 20/28 | 600 | `text-xl font-semibold` |
+| H3 card | Geist | 16/24 | 600 | `text-md font-semibold` |
+| Cuerpo app (default) | Geist | 13/20 | 400 | `text-sm` |
+| Cuerpo formularios/botones | Geist | 14/22 | 500 | `text-base font-medium` |
+| Label/cabecera tabla | Geist | 12/16 | 500 | `text-xs font-medium text-muted-foreground` |
+| Meta/badges | Geist | 11/16 | 500 | `text-2xs font-medium` |
+| KPI | Geist | 30/36, −0.015em | 600 | `text-3xl font-semibold tabular` |
+| Cifras (tablas) | Geist tabular | 13 | 500 | `text-sm font-medium tabular` |
+| Marketing H1 (auth/pricing) | Geist (display, como Desmodus) | 38–68 / 1.1 | 600 | `text-4xl font-semibold` |
 
-Carga: `next/font/google` → `Inter({ subsets:['latin'], variable:'--font-inter' })` y `Geist_Mono` → `--font-geist-mono`. **[V]** la app usa Inter; la web usa Geist/Instrument Sans (opcional para landing).
+Carga: `next/font/google` → `Geist({ subsets:['latin'], variable:'--font-geist-sans' })` y `Geist_Mono` → `--font-geist-mono`. Se mantiene la fuente actual de la app (decisión CTO). v1 usaba Inter [V TrendTrack]; Martian Mono para métricas = opcional (Desmodus la usa como mono).
 
 ---
 
 ## 4. Color
 
-Ver valores en `tokens.css`. Resumen:
+Valores en `tokens.v4.css` (oklch) y `tokens.css` (HSL). v1 (verde TrendTrack, light) queda **sustituido**. Resumen v2:
 
-| Token | HSL | Hex | Uso | Fiab. |
-|---|---|---|---|---|
-| `brand` / `primary` | 107 98% 40% | #2DCA02 | CTA primario, activo, gráficos, "Guardado" | V |
-| `brand-lime` | 83 100% 50% | #9CFD00 | CTA upsell/demo, gradiente | V |
-| `brand-neon` | 133 100% 48% | #00F537 | fin de gradiente | V |
-| `brand-bright` / `brand-soft` | #72FD4E / #AAFE24 | | logo | V |
-| `foreground` | 240 3% 10% | #19191B | texto principal | V |
-| `muted-foreground` | 25 5.3% 44.7% | #78716C | texto secundario | V |
-| `border` | 20 5.9% 90% | #E7E5E4 | bordes 1 px | V |
-| `secondary`/`muted` | 60 4.8% 95.9% | #F5F5F4 | fondos de chip, hover | V |
-| `canvas` | 60 11% 96% | #F7F7F5 | fondo área contenido | P |
-| `sidebar` | 0 0% 0% | #000000 | sidebar | P (web #010808 V) |
-| `sidebar-accent` | 0 0% 14% | #232323 | item activo | P |
-| `inverse` | 240 3% 10% | #19191B | chip preset activo, botón "Más filtros" | P |
-| `success` | 142 71% 45% | #22C55E | dot activo, Δ+ | I (≈ captura) |
-| `success-subtle` | 141 79% 85% | #BBF7D0 | badge Δ+ | V |
-| `danger` | 359 87% 63% | #F34E52 | sparkline/Δ− | V |
-| `destructive` | 0 84.2% 60.2% | #EF4444 | acciones destructivas | V |
-| `info` | 211 100% 50% | #007AFF | links informativos | V |
-| `promo` | 25 95% 53% | #F97316 | "Q4 Replay", fuego/hot | V |
-| `platform-meta` | 217 100% 52% | #0866FF | icono Meta | I |
-| `platform-tiktok-*` | #FE2C55 / #25F4EE | | TikTok | V |
-| `platform-google` | #4285F4 | | Google | I |
-| `platform-shopify` | #95BF47 | | Shopify | I |
+| Token | Hex | oklch | Uso |
+|---|---|---|---|
+| `brand` / `primary` / `ring` | #A855F7 | oklch(0.6268 0.2325 303.90) | CTA primario, activo, "Guardado", foco, chart-1 |
+| `brand-foreground` / `primary-foreground` | #09090B | oklch(0.1408 0.0044 285.82) | texto sobre primario (5,03:1) |
+| `brand-hover` / `brand-bright` | #C084FC | oklch(0.7217 0.1767 305.50) | hover CTA; texto/icono de marca sobre negro (7,53:1) |
+| `brand-lime` (acento fucsia) | #E879F9 | oklch(0.7477 0.2070 322.16) | upsell, "Nuevo", chart-2 · texto encima #09090B (8,09:1) |
+| `brand-gradient-from` | #8B5CF6 | oklch(0.6056 0.2189 292.72) | gradiente logo/marketing |
+| `brand-gradient-to` / `brand-neon` | #F472B6 | oklch(0.7253 0.1752 349.76) | fin de gradiente |
+| `brand-subtle` | #1A1025 | oklch(0.1978 0.0429 304.75) | fondos "Guardado", banners, chips activos |
+| `brand-soft` | #2A1840 | oklch(0.2554 0.0742 302.20) | hover de chips de marca |
+| `background` / `canvas` | #09090B | oklch(0.1408 0.0044 285.82) | fondo |
+| `card` | #121214 | oklch(0.1831 0.0040 285.99) | surface |
+| `popover` / `secondary` / `muted` / `accent` | #1C1C22 | oklch(0.2291 0.0115 285.46) | surface elevada, hover neutro |
+| `border` / `input` | #27272A | oklch(0.2739 0.0055 286.03) | bordes 1 px |
+| `foreground` | #FAFAFA | oklch(0.9851 0 0) | texto principal (19,06:1) |
+| `muted-foreground` | #A1A1AA | oklch(0.7118 0.0129 286.07) | texto secundario (7,76:1) |
+| `sidebar` | #000000 | oklch(0 0 0) | sidebar |
+| `inverse` | #FAFAFA | oklch(0.9851 0 0) | chip preset activo, "Más filtros" (texto #09090B) |
+| `success` / `danger` / `destructive` / `warning` / `info` / `promo` | #22C55E / #F34E52 / #EF4444 / #F59E0B / #007AFF / #F97316 | — | **intactos**; sus `*-subtle` se oscurecen para fondo negro |
+| `platform-*` | #0866FF, #1877F2, #E4405F, #FE2C55/#25F4EE, #4285F4, #95BF47 | — | **intactos** |
 
-**Reglas:** texto sobre `primary` → negro (`primary-foreground` = negro [V]; contraste #000 sobre #2DCA02 = 9,6:1). Nunca texto blanco sobre verde. El verde #2DCA02 como texto sobre blanco da solo 2,2:1: permitido únicamente como acento en cifras acompañadas de etiqueta (p. ej. "**1 279** Duplicados", como hace TrendTrack) y en iconos; para texto con significado usar `text-success-strong` (#16A34A, 3,3:1, ≥ 14 px semibold) o negro + flecha verde.
+**Reglas:** texto sobre `primary` → **#09090B** (5,03:1, AA). El blanco sobre #A855F7 da 3,96:1 (solo valdría para texto grande ≥ 18 px/600, así que no se usa como default). Para un CTA con texto blanco habría que oscurecer el fondo a #9333EA (5,38:1); queda como alternativa si el CMO lo pide. El violeta como texto sobre canvas (#A855F7 sobre #09090B = 5,03:1; sobre card 4,73:1) está permitido; para texto pequeño de marca se prefiere `text-brand-bright` (#C084FC, 7,53:1).
 
 ### Dark mode
-La app real tiene `.dark` (valores en `tokens.css` **[V]**), pero todas las capturas oficiales están en light. **MVP: solo light**; dark preparado vía `next-themes` (`attribute="class"`) para v1.1. El sidebar es oscuro en ambos modos.
+**Solo dark** (decisión CTO, invierte "MVP solo light" de v1): la paleta oscura vive en `:root`, sin variante light ni bloque `.dark`, sin `next-themes`. `@custom-variant dark (&:where(*))` deja activas las clases `dark:*` de las primitivas shadcn.
 
 ---
 
@@ -199,7 +201,7 @@ app/
 │ [logo] Marca                 │                               │
 │                              │  Panel bg-sidebar (negro)      │
 │  Bienvenido de nuevo  (4xl)  │  con captura del producto      │
-│  Encuentra lo que gana…      │  inclinada + texto lima        │
+│  Encuentra la señal…         │  inclinada + texto fucsia      │
 │  [G  Continuar con Google]   │  "+1,2M tiendas analizadas"    │
 │  ──── o ────                 │  testimonios (avatar + ★)     │
 │  Email  [______________]     │                               │
@@ -212,7 +214,7 @@ Form `max-w-[400px]`, inputs `h-10`, botón `h-10 w-full`. Signup añade Nombre 
 
 ### 8.2 Dashboard / Inicio [I]
 ```
-Topbar: "Hola, Clem 👋"          [Search global ⌘K]       [Ver demo (lima)]
+Topbar: "Hola, Clem 👋"          [Search global ⌘K]       [Ver demo (fucsia)]
 ┌ KPI ─────┐┌ KPI ─────┐┌ KPI ─────┐┌ KPI ─────────┐
 │Tiendas   ││Ads guard.││Créditos  ││Tienda Shopify│
 │seguidas 12││  148     ││ 23/30 sem││ Conectada ●  │
@@ -292,7 +294,7 @@ Topbar: Tracker              [🔍 Buscar marcas…]       [? ] [+ Añadir al tr
 Carpetas: [📁 Todas] [📁 Carpeta por defecto] [📁 Carpeta 2] [+] [⇄]
 Tabs: Tiendas seguidas · Ads guardados · Productos guardados      vista [▤|⊞|☰]
 DataTable: Marca(logo 32+nombre) | Añadida | Ads (● 198 activos · 7 020 inactivos) | Formatos (🎥55 🖼81 ⧉62) | Ads nuevos (n + Δ badge) | Tráfico (n + Δ badge) | ⋯
-Ads guardados = grid AdCard (estado "Guardado" verde).
+Ads guardados = grid AdCard (estado "Guardado" violeta).
 ```
 
 ### 8.9 Ad generator [I]
@@ -326,7 +328,7 @@ Plan y facturación:
 Centrado max-w-xl, card p-8:
  [logo marca] ⇄ [logo Shopify]
  "Conecta tu tienda Shopify"
- Beneficios (3 filas check verde): importa productos para el generador · compara con competidores · métricas propias
+ Beneficios (3 filas check violeta): importa productos para el generador · compara con competidores · métricas propias
  Input: [ mitienda ].myshopify.com
  [Conectar con Shopify] (bg-platform-shopify text-white, h-10 w-full)
  Permisos solicitados (Accordion): read_products, read_orders…
@@ -347,7 +349,7 @@ Centrado max-w-xl, card p-8:
 2. Reemplazar `globals.css` variables por `tokens.css`; reemplazar `tailwind.config.ts`.
 3. `npx shadcn@latest add button input select command popover dropdown-menu tabs badge card table dialog sheet tooltip toast sonner skeleton slider calendar progress separator avatar scroll-area toggle-group checkbox switch accordion`.
 4. Charts: `recharts` (shadcn `chart`), sparklines con `recharts` `<LineChart>` sin ejes.
-5. Tailwind **v4** (si el proyecto lo usa): mantener `tokens.css` y añadir:
+5. Tailwind **v4** (es el caso del repo): usar directamente `tokens.v4.css`. Equivalente mínimo si se partiera de `tokens.css`:
 ```css
 @theme inline {
   --color-background: hsl(var(--background)); --color-foreground: hsl(var(--foreground));
@@ -358,7 +360,7 @@ Centrado max-w-xl, card p-8:
   --color-border: hsl(var(--border)); --color-sidebar: hsl(var(--sidebar-background));
   /* …mismo patrón para el resto de tokens de tailwind.config.ts */
   --radius-lg: var(--radius); --radius-xl: .75rem; --radius-2xl: 1rem;
-  --font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui;
 }
 ```
 
@@ -367,9 +369,9 @@ Centrado max-w-xl, card p-8:
 ## 11. Adaptación a `apps/web` (repo saas-mvp) — 05/11/2026
 
 - **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3.
-- **Marca provisional del repo: AdRadar** (no TrendTrack). Nombre en `apps/web/src/lib/brand.ts`; los hex TrendTrack viven **solo** en `tokens.v4.css` (bloque MARCA).
-- **Light por defecto**: el root layout fuerza hoy `className="dark"` → se quita en el prompt designer/01. `.dark` se mantiene preparado.
-- **Fuente**: hoy Geist (`--font-sans`) → Inter con `next/font` (`--font-inter`); Geist Mono se conserva para `--font-geist-mono`.
+- **Marca: Winsignal** (sustituye a AdRadar; brief v2 "Winsignal × Desmodus dark", 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex de marca viven **solo** en `tokens.v4.css` (bloque MARCA). Logo Pulse Mark en `docs/specs/design/logo-winsignal.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
+- **Solo dark** (decisión CTO; invierte la anterior "MVP solo light"): la paleta oscura es `:root`, no hay variante light ni bloque `.dark`. El `className="dark"` forzado del root layout se quita porque ya no hace falta; `@custom-variant dark (&:where(*))` mantiene activas las clases `dark:*` de shadcn.
+- **Fuente**: se mantiene **Geist** (la de la app hoy), expuesta como `--font-geist-sans`; Geist Mono en `--font-geist-mono`. Martian Mono para métricas = opcional/post-MVP. Las menciones a Inter en §3 quedan sustituidas por Geist.
 - **Pantallas MVP del repo** (rutas reales): `/ads`, `/ads/[id]`, `/collections`, `/shopify`, `/generator`, `/billing`, `/login`, `/onboarding`, `/settings/keys` (backend). Shops explorer, Shop detail, Products explorer avanzado y Tracker de §8 = **post-MVP**.
 - **Alcance MVP vs post-MVP de componentes**: ver tabla al inicio de `components.md`.
 - Prompts de implementación: `docs/prompts/designer/00-README.md`.
