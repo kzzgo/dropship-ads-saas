@@ -89,8 +89,11 @@ alter table ad_scores enable row level security;
 alter table scrape_jobs enable row level security;
 alter table proxies enable row level security;
 -- Placeholder: lectura para usuarios autenticados (afinar con CTO: planes/tenants).
+drop policy if exists ads_read on ads;
 create policy ads_read on ads for select to authenticated using (true);
+drop policy if exists snapshots_read on ad_snapshots;
 create policy snapshots_read on ad_snapshots for select to authenticated using (true);
+drop policy if exists scores_read on ad_scores;
 create policy scores_read on ad_scores for select to authenticated using (true);
 -- scrape_jobs y proxies: sin policies → solo service role.
 
@@ -101,7 +104,12 @@ create index if not exists ads_creative_hash_idx on ads (platform, creative_hash
 alter table ad_snapshots add column if not exists eu_total_reach bigint;
 
 alter table scrape_jobs add column if not exists countries text[] not null default '{}';
-update scrape_jobs set countries = array[country] where country is not null and countries = '{}';
+do $$ begin
+  if exists (select 1 from information_schema.columns
+             where table_schema = current_schema() and table_name = 'scrape_jobs' and column_name = 'country') then
+    update scrape_jobs set countries = array[country] where country is not null and countries = '{}';
+  end if;
+end $$;
 alter table scrape_jobs drop column if exists country;
 -- countries vacío ⇒ el worker usa DEFAULT_COUNTRIES (ES,GB,FR,DE,IT)
 
