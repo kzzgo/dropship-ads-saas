@@ -26,7 +26,7 @@
   --border: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 — hairline brief (≈ #1C1C1C sobre #000) */
   --border-strong: 0 0% 100% / 0.24; /* #FFFFFF / 0.24 — hairline fuerte brief (≈ #3D3D3D sobre #000) */
   --input: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 */
-  --ring: var(--action-face); /* brief: ring = #C8F54A (usar con /50) */
+  --ring: 0 0% 96%; /* #F5F5F5 — ink (ajuste CMO: el verde queda solo en action) */
 
   /* ---------- Primario NEUTRO (enlaces, checkbox, slider, foco de input, chips). El verde metálico es solo --action ---------- */
   --primary: 0 0% 96%; /* #F5F5F5 — 18,25:1 con #09090B */
@@ -130,7 +130,7 @@ body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
 [data-lucide]{width:16px;height:16px;stroke-width:1.75}
 .btn-action{background:linear-gradient(180deg,#E8FF8A 0%,#C8F54A 42%,#8FCE00 100%);color:#09090B;border:1px solid rgba(255,255,255,.18);background-clip:padding-box;box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 0 24px rgba(200,245,74,.25);font-weight:600;transition:filter .15s,box-shadow .15s}
 .btn-action:hover,.btn-action.is-hover{filter:brightness(1.06);box-shadow:inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(0,0,0,.25),0 0 36px rgba(200,245,74,.4)}
-.btn-action.is-focus{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 0 24px rgba(200,245,74,.25),0 0 0 3px rgba(200,245,74,.5)}
+.btn-action.is-focus{box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.25),0 0 24px rgba(200,245,74,.25),0 0 0 3px rgba(245,245,245,.5)}
 .btn-action:disabled{filter:brightness(.75) saturate(.5);box-shadow:none;opacity:.5}
 .btn-chrome{background:linear-gradient(180deg,#FFFFFF 0%,#E8EAED 42%,#B8BCC1 100%);color:#09090B;border:1px solid #3DDC84;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,0,0,.2),0 0 20px rgba(61,220,132,.3);font-weight:600}
 .glow-white{box-shadow:0 0 0 1px rgba(255,255,255,.11),0 0 24px rgba(255,255,255,.08)}

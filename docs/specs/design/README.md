@@ -43,7 +43,7 @@ No verificado (detrás de login): pantalla Home/dashboard interno real, Settings
 ## 1. Principios
 
 1. **Densidad de datos, cero ruido.** Interfaz de analista: texto 13 px, tablas compactas, negro puro. Jerarquía por luminancia (negro → #0A0A0A → #121212 → #1A1A1A, texto #F5F5F5 / #C4C4C4 / #9A9A9A), no por color.
-2. **El verde metálico es solo acción.** `variant="action"` (gradiente `bg-action`) en el CTA principal, Guardar, Conectar con Shopify y Generar; nada más lleva color de marca. `primary` es **blanco** (checkbox, slider, foco, chips, botón por defecto). El verde restante es semántico (`success`, Δ+) o `chart-1`.
+2. **El verde metálico es solo acción.** `variant="action"` (gradiente `bg-action`) en el CTA principal, Guardar, Conectar con Shopify y Generar; nada más lleva color de marca. `primary` y `ring` son **blanco** (checkbox, slider, foco, chips, botón por defecto). El verde restante es semántico (`success`, Δ+) o `chart-1`.
 3. **Glows, no sombras.** Bordes hairline blancos al 11 % (`border`) y 24 % (`border-strong`); realce con `shadow-glow-white` (halo blanco 8 %). Sombras oscuras casi nulas.
 4. **Sidebar negro puro, panel paper.** Fondo/sidebar #000; el panel flotante de contenido es `bg-canvas` (#0A0A0A, paper) con cards #121212; se separa por hairline y radio.
 5. **Píldoras para filtrar, rectángulos para actuar.** Chips/filtros/tabs = `rounded-full`; botones/inputs = `rounded-lg`; tarjetas = `rounded-xl`.
@@ -126,13 +126,13 @@ Valores en `tokens.v4.css` (oklch, verificados hex → oklch → hex) y `tokens.
 | `popover` / `secondary` / `muted` / `accent` / `sidebar-accent` | #1A1A1A | oklch(0.2178 0 0) | elevated, hover neutro |
 | `brand-subtle` | #141414 | oklch(0.1913 0 0) | "Guardado", banners, chips activos |
 | `brand-soft` | #1F1F1F | oklch(0.2393 0 0) | hover de chips |
-| `foreground` / `primary` / `inverse` / `brand` / `brand-lime` | #F5F5F5 | oklch(0.9702 0 0) | ink; botón default y chips activos blancos |
+| `foreground` / `primary` / `ring` / `sidebar-ring` / `inverse` / `brand` / `brand-lime` | #F5F5F5 | oklch(0.9702 0 0) | ink; botón default y chips activos blancos |
 | `ink-secondary` / `brand-bright` / `chart-3` | #C4C4C4 | oklch(0.8203 0 0) | texto secundario fuerte |
 | `muted-foreground` / `brand-neon` / `chart-4` | #9A9A9A | oklch(0.6862 0 0) | texto secundario |
 | `chart-5` | #5C5C5C | oklch(0.4748 0 0) | serie terciaria |
 | `*-foreground` sobre claro / `action-foreground` | #09090B | oklch(0.1408 0.0044 285.82) | texto sobre blanco y sobre metal |
 | `action-highlight` | #E8FF8A | oklch(0.9588 0.1446 118.36) | brillo superior del metal (0 %) |
-| `action-face` / `ring` / `chart-1` | #C8F54A | oklch(0.9082 0.1965 123.25) | cara del metal (42 %), foco /50 |
+| `action-face` / `chart-1` | #C8F54A | oklch(0.9082 0.1965 123.25) | cara del metal (42 %), serie principal de gráficos |
 | `action-mid` | #8FCE00 | oklch(0.7789 0.2049 128.43) | cara inferior (100 %) |
 | `border` / `input` / `sidebar-border` | #FFFFFF 11 % | oklch(1 0 0 / 0.11) | hairline (≈ #1C1C1C sobre #000, #252525 sobre paper) — del brief, no hace falta derivar #262626 |
 | `border-strong` | #FFFFFF 24 % | oklch(1 0 0 / 0.24) | hairline fuerte, hover de cards, chips activos |
@@ -154,11 +154,11 @@ Compuestos: `--action` = `linear-gradient(180deg, action-highlight 0%, action-fa
 | #F5F5F5 sobre #000 / #0A0A0A / #121212 / #1A1A1A | 19,26 / 18,16 / 17,18 / 15,96 : 1 |
 | #9A9A9A sobre #000 / #0A0A0A / #121212 / #1A1A1A | 7,46 / 7,04 / 6,66 / 6,19 : 1 (AA) |
 | #C4C4C4 sobre #121212 | 10,74 : 1 |
-| ring #C8F54A sobre #000 / #0A0A0A | 16,62 / 15,66 : 1 (≥ 3:1 no-texto) |
+| ring #F5F5F5 sobre #000 / #0A0A0A | 19,26 / 18,16 : 1; con `ring-ring/50` ≈ #7B7B7B → 4,96 / 5,01 : 1 (≥ 3:1 no-texto) |
 | hairline 11 % (#1C1C1C) / 24 % (#3D3D3D) sobre #000 | 1,23 / 1,93 : 1 (decorativo; los controles se identifican por texto/relleno) |
 | #F5F5F5 sobre #EF4444 (destructive) | 3,45 : 1 → solo texto ≥ 14 px semibold |
 
-**Reglas:** nada de hex en JSX; el verde sólo vía `variant="action"`, `ring` o `chart-1`. Texto sobre metal y sobre blanco siempre #09090B. Un único `action` por zona visible. Sin gradientes de color fuera del botón (logo, favicon y OG son mono).
+**Reglas:** nada de hex en JSX; el verde sólo vía `variant="action"` o `chart-1` (el foco es blanco). Texto sobre metal y sobre blanco siempre #09090B. Un único `action` por zona visible. Sin gradientes de color fuera del botón (logo, favicon y OG son mono).
 
 ### Dark mode
 **Solo dark** (decisión CTO, invierte "MVP solo light" de v1): la paleta oscura vive en `:root`, sin variante light ni bloque `.dark`, sin `next-themes`. `@custom-variant dark (&:where(*))` deja activas las clases `dark:*` de las primitivas shadcn.

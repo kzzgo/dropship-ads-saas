@@ -3,7 +3,7 @@
 > **Rebrand v3 definitivo (CMO, 05/11/2026):** las clases no cambian de nombre (decisión CTO). **Todo es monocromo** (negro/blanco/grises + glows blancos);
 > la **única** excepción cromática es la variante **`action`** (metal verde "Metal Signal": gradiente #E8FF8A → #C8F54A → #8FCE00, texto #09090B).
 > Valores: `primary` = #F5F5F5 con texto #09090B (neutro: checkbox, slider, foco de input, chips, barras) · `brand`, `brand-lime` = #F5F5F5 (alias neutros) ·
-> `brand-subtle` = #141414 · `ring` = #C8F54A (/50) · `inverse` = #F5F5F5 / #09090B · `border` = blanco 11 % · superficies `:root` dark.
+> `brand-subtle` = #141414 · `ring` = #F5F5F5 (ink, /50; el foco no es verde) · `inverse` = #F5F5F5 / #09090B · `border` = blanco 11 % · superficies `:root` dark.
 > Toda clase que antes pedía "lime/fucsia" para un CTA pasa a **`variant="action"`**. Verde fuera de `action`: solo semántico (`success`, Δ+) y `chart-1`. Ver README §4.
 
 > **Alcance acordado con Frontend (05/11/2026).** Cada sección lleva etiqueta **[MVP]**, **[MVP parcial]** o **[POST-MVP]**.

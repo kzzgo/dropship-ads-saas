@@ -33,16 +33,16 @@ Reemplaza `globals.css` **entero** por `docs/specs/design/tokens.v4.css`:
 | `--canvas` (paper, panel) | #0A0A0A | `oklch(0.1448 0 0)` |
 | `--card` | #121212 | `oklch(0.1822 0 0)` |
 | `--popover` / `--secondary` / `--muted` / `--accent` / `--sidebar-accent` | #1A1A1A | `oklch(0.2178 0 0)` |
-| `--foreground`, `--primary`, `--inverse`, `--brand`, `--brand-lime` | #F5F5F5 | `oklch(0.9702 0 0)` |
+| `--foreground`, `--primary`, `--ring` (y `--sidebar-ring`), `--inverse`, `--brand`, `--brand-lime` | #F5F5F5 | `oklch(0.9702 0 0)` |
 | `--ink-secondary` | #C4C4C4 | `oklch(0.8203 0 0)` |
 | `--muted-foreground` | #9A9A9A | `oklch(0.6862 0 0)` |
 | `--primary-foreground`, `--action-foreground` | #09090B | `oklch(0.1408 0.0044 285.82)` |
 | `--border` / `--input` / `--border-strong` | blanco 11 % / 11 % / 24 % | `oklch(1 0 0 / 0.11)` · `/ 0.24` |
 | `--action-highlight` | #E8FF8A | `oklch(0.9588 0.1446 118.36)` |
-| `--action-face` (= `--ring`, `--chart-1`) | #C8F54A | `oklch(0.9082 0.1965 123.25)` |
+| `--action-face` (= `--chart-1`) | #C8F54A | `oklch(0.9082 0.1965 123.25)` |
 | `--action-mid` | #8FCE00 | `oklch(0.7789 0.2049 128.43)` |
 
-`primary` es **blanco**, no verde: lo usan checkbox, slider, progress, foco de inputs, chips y el Button `default`, y todo eso debe quedar monocromo. El verde vive solo en `--action*`, `--ring` y `--chart-1`. `success`, `danger`, `warning`, `info`, `promo` y `platform-*` no cambian.
+`primary` es **blanco**, no verde: lo usan checkbox, slider, progress, foco de inputs, chips y el Button `default`, y todo eso debe quedar monocromo. El foco (`--ring`) también es blanco #F5F5F5. El verde vive solo en `--action*` y `--chart-1`. `success`, `danger`, `warning`, `info`, `promo` y `platform-*` no cambian.
 
 ## 2. Fuente: de Inter a Geist (paquete `geist`)
 - `npm i geist` en `apps/web` (única dependencia nueva).

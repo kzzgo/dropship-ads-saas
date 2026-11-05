@@ -27,7 +27,7 @@
     --border: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 — hairline brief (≈ #1C1C1C sobre #000) */
     --border-strong: 0 0% 100% / 0.24; /* #FFFFFF / 0.24 — hairline fuerte brief (≈ #3D3D3D sobre #000) */
     --input: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 */
-    --ring: var(--action-face); /* brief: ring = #C8F54A (usar con /50) */
+    --ring: 0 0% 96%; /* #F5F5F5 — ink (ajuste CMO: el verde queda solo en action) */
 
     /* ---------- Primario NEUTRO (enlaces, checkbox, slider, foco de input, chips). El verde metálico es solo --action ---------- */
     --primary: 0 0% 96%; /* #F5F5F5 — 18,25:1 con #09090B */
