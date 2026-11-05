@@ -140,16 +140,39 @@ div.ws-fx {
 }
 
 /* ---------- Hero ---------- */
-.ws-ribbons {
-  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 48%);
-  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 48%);
-  will-change: transform, opacity;
+.ws-hero-wrap {
+  position: relative;
+  height: calc(100svh + 70svh);
 }
-@media (max-width: 767px) {
-  .ws-ribbons {
-    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), #000 45%);
-    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), #000 45%);
-  }
+@media (min-width: 768px) {
+  .ws-hero-wrap { height: calc(100svh + 120svh); }
+}
+.ws-hero {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+.ws-h1 {
+  letter-spacing: calc(-0.04em + 0.02em * var(--hp, 0));
+}
+.ws-sub {
+  opacity: calc(1 - 0.15 * var(--hp, 0));
+}
+@media (min-width: 768px) {
+  .ws-sub { transform: translate3d(0, calc(var(--hp, 0) * -12px), 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ws-hero-wrap { height: auto; }
+  .ws-hero { position: relative; height: auto; }
+  .ws-h1, .ws-sub { --hp: 1; }
+}
+/* Franja de stats: entrada coreografiada (IO once) */
+[data-stats="hidden"] .ws-stat {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+.ws-stat {
+  transition: opacity 700ms var(--ease) calc(var(--i, 0) * 80ms), transform 700ms var(--ease) calc(var(--i, 0) * 80ms);
 }
 .ws-hint {
   position: absolute;

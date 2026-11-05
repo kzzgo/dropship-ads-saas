@@ -63,3 +63,37 @@ export function ScrollFade({ children, className }: { children: ReactNode; class
     </div>
   );
 }
+
+/**
+ * Scrub tipográfico del hero: fija `--hp` (0→1 en ~0.6·vh) en el propio nodo.
+ * El CSS (.ws-h1/.ws-sub) lo traduce a tracking, opacidad y Y. Texto real en DOM.
+ * Reduced-motion: el CSS fija --hp:1 (estado final estático).
+ */
+export function HeroScrub({ children, className }: { children: ReactNode; className?: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const p = Math.min(1, Math.max(0, window.scrollY / (window.innerHeight * 0.6)));
+      el.style.setProperty("--hp", p.toFixed(3));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    tick();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+  return (
+    <div ref={ref} className={className}>
+      {children}
+    </div>
+  );
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { FlujoMetricas } from "./flujo-metricas";
 
 const STEPS = [
   ["Detecta", "Señales de Meta, TikTok y Google antes de que se saturen."],
@@ -18,7 +19,7 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
  * variables CSS (--v/--o/--g) que solo mueven transform y opacity.
  */
 export function Producto() {
-  const sec = useRef<HTMLElement>(null);
+  const sec = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const score = useRef<HTMLSpanElement>(null);
 
@@ -67,7 +68,8 @@ export function Producto() {
   }, []);
 
   return (
-    <section id="producto" ref={sec} className="ws-pin scroll-mt-0">
+    <section id="producto" className="scroll-mt-0">
+    <div ref={sec} className="ws-pin">
       <div ref={stage} className="ws-stage">
         <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-6 py-[clamp(6rem,14vh,10rem)] md:grid-cols-2 md:gap-16 ws-pin-grid">
           <div>
@@ -148,6 +150,8 @@ export function Producto() {
           </div>
         </div>
       </div>
+    </div>
+    <FlujoMetricas />
     </section>
   );
 }

@@ -45,7 +45,7 @@ export function Precios() {
                 <p className="mt-6 text-[clamp(2.75rem,6vw,4.25rem)] leading-none font-medium tracking-[-0.03em] tabular-nums">
                   {p.price} $
                   <span className="ml-2 text-base font-normal tracking-normal text-muted-foreground">
-                    /mes
+                    /mes · USD
                   </span>
                 </p>
                 <ul className="mt-8 flex max-w-xs flex-col gap-2 text-lg text-ink-secondary">
