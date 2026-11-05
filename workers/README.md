@@ -8,7 +8,7 @@ Scraping propio y proveedores terceros (Apify, SearchAPI…): fase 2, sin códig
 pip install -r requirements.txt   # Playwright opcional (comentado)
 cp .env.example .env
 # Schema (fuente de verdad): ../supabase/migrations/ (p. ej. 0002_data_ads.sql) vía supabase db push / psql.
-# LEGACY: workers/sql/*.sql — solo referencia histórica; NO aplicar ni ampliar. Cualquier cambio de esquema va a supabase/migrations/.
+# El schema vive SOLO en supabase/migrations/ (el antiguo workers/sql fue eliminado en chore/cleanup-2026-11-05). Cambios de esquema = nueva migración.
 ```
 ## Ejecutar
 - En seco (sin DB ni Meta, usa `fixtures/sample_ad.json`): `DRY_RUN=1 python -m src.worker --dry`

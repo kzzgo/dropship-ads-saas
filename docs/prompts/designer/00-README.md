@@ -53,7 +53,7 @@ Grafo: `01 → 02 → 03 → {04, 05} ; 05 → 06 → 07 ; 03 → 08 (tras integ
 4. Marca **WinSignal** (S mayúscula) desde `@/lib/brand` (creado en 01, valores del 10). No uses nombre ni logo de TrendTrack/AdRadar. Tema **solo dark** (`:root`), monocromo; el verde metálico solo en `variant="action"`.
 5. Textos de UI en español (tuteo), números `Intl.NumberFormat("es-ES")` vía `@/lib/format` (creado en 02).
 6. Accesibilidad: `aria-label` en botones de solo icono, foco visible y navegación por teclado (Radix).
-7. **No tocar** salvo que el prompt lo diga: `src/app/api/**`, `src/lib/{supabase,shopify,ai,crypto*,auth,user-keys}*`, `src/middleware.ts`, `supabase/**`, `workers/**`, `_reference/**`, `.env*`.
+7. **No tocar** salvo que el prompt lo diga: `src/app/api/**`, `src/lib/{supabase,shopify,ai,crypto*,auth,user-keys}*`, `src/middleware.ts`, `supabase/**`, `workers/**`, `.env*`. (`_reference/**` eliminado en chore/cleanup-2026-11-05.)
 8. Sin commits ni push. Sin `npm audit fix` ni upgrades de dependencias existentes. Solo se instalan las dependencias que el prompt indique.
 9. Verificación obligatoria al final de cada prompt: `cd apps/web && npm run typecheck && npm run lint && npm test && npm run build`. Si algo falla por un error previo ajeno, no lo empeores y anótalo en el resumen.
 

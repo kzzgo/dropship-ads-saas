@@ -33,7 +33,7 @@ Meta insights (**por verificar** versión): `GET /{act_id}/insights?level=campai
 TikTok (**por verificar**): `GET /open_api/v1.3/report/integrated/get/` con `report_type=BASIC`, `data_level=AUCTION_CAMPAIGN`, métrica `spend`.
 
 ## Tablas
-Existentes: `shopify_stores` (0004). **Por añadir en 0006** (diseño en `docs/reference/schema-design-v0.sql`): `ad_accounts` (tokens cifrados mismo formato), `ad_spend_daily`, `campaign_product_map`, vista `roas_daily`. Pedidos: MVP los consulta en vivo vía GraphQL (`stats`); persistir `shopify_orders` solo si el cálculo por producto lo exige.
+Existentes: `shopify_stores` (0004). **Pendiente de una migración futura (fase 2)** — 0006 ya es security_hardening; diseño pendiente en `docs/reference/schema-design-v0.sql`: `ad_accounts` (tokens cifrados mismo formato), `ad_spend_daily`, `campaign_product_map`, vista `roas_daily`. Pedidos: MVP los consulta en vivo vía GraphQL (`stats`); persistir `shopify_orders` solo si el cálculo por producto lo exige.
 
 ## Jobs
 `ads_spend_sync` diario (backfill 30 días al conectar) en el worker o Vercel Cron.

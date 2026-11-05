@@ -63,8 +63,8 @@ async function listAdsDb(filters: AdFilters): Promise<AdSearchResult> {
 }
 
 /**
- * Hoy filtra mocks; mañana consultará la búsqueda real.
- * // INTEGRATION(ad-search): GET /api/ads/search — mapear 402 {code:"quota_exceeded"} a `quotaExceeded: true`.
+ * Lista anuncios desde Supabase vía `listAdsDb` (filtros, paginación y score).
+ * Los mocks solo se usan cuando `shouldUseMocks()` es verdadero.
  */
 export async function listAds(
   filters: AdFilters = {},
