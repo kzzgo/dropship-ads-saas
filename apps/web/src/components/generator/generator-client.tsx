@@ -8,12 +8,13 @@ import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState } from "@/components/layout/empty-state";
-import { GeneratorForm, type GeneratorValues } from "@/components/generator/generator-form";
+import { GeneratorForm, type GeneratorErrors, type GeneratorValues } from "@/components/generator/generator-form";
 import { MissingKeysBanner } from "@/components/generator/missing-keys-banner";
 import { PresetImport } from "@/components/generator/preset-import";
 import { PresetPicker, type PresetRow } from "@/components/generator/preset-picker";
 import { RunCard, type RunView } from "@/components/generator/run-card";
 import { SourceAdCard } from "@/components/generator/source-ad-card";
+import { fieldErrors, parseGeneratorFields } from "@/lib/ai/schemas";
 import type { Generation, GenerationStatus } from "@/lib/ai/types";
 import type { Ad } from "@/types";
 
@@ -31,6 +32,7 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
   const [source, setSource] = useState<Ad | null>(sourceAd);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [fieldErrs, setFieldErrs] = useState<GeneratorErrors>({});
   const [missingKeys, setMissingKeys] = useState(false);
   const runsRef = useRef<RunView[]>([]);
   runsRef.current = runs;
@@ -146,6 +148,12 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
 
   async function onGenerate(e: FormEvent) {
     e.preventDefault();
+    const parsed = parseGeneratorFields({ product_url: productUrl, format: aspectRatio });
+    if (!parsed.success) {
+      setFieldErrs(fieldErrors(parsed.error));
+      return;
+    }
+    setFieldErrs({});
     setBusy(true);
     setError(null);
     try {
@@ -155,10 +163,24 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
         body: JSON.stringify({
           presetId,
           kind: "static",
-          input: { product_name: productName, brief },
+          ...(source ? { source_ad_id: source.id } : {}),
+          input: {
+            product_name: productName,
+            brief,
+            product_url: parsed.data.product_url,
+            format: parsed.data.format,
+          },
         }),
       });
-      const j = (await res.json()) as { error?: string; generation?: RunView };
+      const j = (await res.json()) as {
+        error?: string;
+        fields?: GeneratorErrors;
+        generation?: RunView;
+      };
+      if (res.status === 400 && j.error === "invalid_input") {
+        setFieldErrs(j.fields ?? {});
+        return;
+      }
       if (res.status === 400 && j.error === "missing_keys") {
         setMissingKeys(true);
         return;
@@ -185,7 +207,6 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
           <form onSubmit={onGenerate} className="space-y-5">
             {missingKeys && <MissingKeysBanner />}
             {source && (
-              // INTEGRATION(generator): enviar source_ad_id en CreateRunBody cuando el API lo acepte
               <SourceAdCard ad={source} onRemove={() => setSource(null)} />
             )}
             <div className="space-y-2">
@@ -193,8 +214,7 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
               <PresetPicker presets={presets} value={presetId} onChange={setPresetId} />
               <PresetImport onImport={onImport} error={error} />
             </div>
-            {/* INTEGRATION(generator): product_url y aspect_ratio aún no se envían en CreateRunBody */}
-            <GeneratorForm values={values} onChange={patchValues} />
+            <GeneratorForm values={values} onChange={patchValues} errors={fieldErrs} />
             <Button
               type="submit"
               variant="action"

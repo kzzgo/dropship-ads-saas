@@ -52,7 +52,9 @@ export type Generation = {
 export type CreateRunBody = {
   presetId: string;
   kind: "static" | "video";
+  source_ad_id?: string;
   input: {
+    format?: string;
     product_name?: string;
     product_url?: string;
     brief?: string;

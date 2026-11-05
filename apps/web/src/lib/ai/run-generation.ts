@@ -15,6 +15,36 @@ function publicAppUrl(): string {
   );
 }
 
+/** Builds the Claude orchestration prompt; product_url/format reach the plan here. */
+export function buildGenerationPrompt(opts: {
+  kind: "static" | "video";
+  preset: Pick<Preset, "name" | "frontmatter" | "content">;
+  input: Record<string, unknown>;
+}): { system: string; userMsg: string } {
+  const { kind, preset, input } = opts;
+  const format = typeof input.format === "string" ? input.format : undefined;
+  const productUrl = typeof input.product_url === "string" ? input.product_url : undefined;
+  const system = [
+    "You are an ad creative orchestrator.",
+    "Read the preset and product inputs, then call exactly one kie tool to start generation.",
+    "Do not invent results; only call the tool.",
+    `Preset name: ${preset.name}`,
+    `Preset frontmatter: ${JSON.stringify(preset.frontmatter)}`,
+  ].join("\n");
+  const userMsg = [
+    "Preset body:",
+    preset.content,
+    "",
+    "Run input:",
+    JSON.stringify(input, null, 2),
+    "",
+    ...(productUrl ? [`Product URL: ${productUrl}`] : []),
+    ...(format ? [`Format: ${format}. Use aspect_ratio "${format}" in the kie tool call.`] : []),
+    `Kind: ${kind}. Call the appropriate kie tool once.`,
+  ].join("\n");
+  return { system, userMsg };
+}
+
 /**
  * After POST creates the row: Claude tool-calls kie createTask (no waiting for render).
  * Returns updated kie_task_id / status. Polling happens on GET or webhook.
@@ -41,23 +71,7 @@ export async function launchGeneration(opts: {
     ? `${callbackBase}/api/generator/webhooks/kie`
     : undefined;
 
-  const system = [
-    "You are an ad creative orchestrator.",
-    "Read the preset and product inputs, then call exactly one kie tool to start generation.",
-    "Do not invent results; only call the tool.",
-    `Preset name: ${preset.name}`,
-    `Preset frontmatter: ${JSON.stringify(preset.frontmatter)}`,
-  ].join("\n");
-
-  const userMsg = [
-    "Preset body:",
-    preset.content,
-    "",
-    "Run input:",
-    JSON.stringify(generation.input, null, 2),
-    "",
-    `Kind: ${kind}. Call the appropriate kie tool once.`,
-  ].join("\n");
+  const { system, userMsg } = buildGenerationPrompt({ kind, preset, input: generation.input });
 
   const messages: ClaudeMessage[] = [{ role: "user", content: userMsg }];
   const first = await createClaudeMessage({
@@ -93,6 +107,9 @@ export async function launchGeneration(opts: {
   } else {
     throw new Error(`Unexpected tool: ${tool.name}`);
   }
+
+  const format = typeof generation.input?.format === "string" ? generation.input.format : null;
+  if (format) input = { ...input, aspect_ratio: format };
 
   const { taskId } = await createKieTask(kieKey, {
     model,
