@@ -6,7 +6,8 @@ import {
   OAUTH_STATE_COOKIE,
   SCOPES_STRING,
 } from "@/lib/shopify/constants";
-import { encryptAccessToken } from "@/lib/shopify/token-crypto";
+import { encryptTokenColumns } from "@/lib/shopify/token-store";
+import { getUserIdFromRequest } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { registerMandatoryWebhooks } from "@/lib/shopify/webhooks-register";
 
@@ -46,6 +47,33 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "State sin user_id" }, { status: 400 });
   }
 
+  const sessionUserId = await getUserIdFromRequest(req);
+  if (!sessionUserId || sessionUserId !== userId) {
+    return NextResponse.json(
+      { error: "La sesión no coincide con el state" },
+      { status: 403 },
+    );
+  }
+
+  const supabase = createServiceClient();
+  const { data: existing, error: existingError } = await supabase
+    .from("shopify_stores")
+    .select("user_id, uninstalled_at")
+    .eq("shop_domain", shop)
+    .maybeSingle();
+  if (existingError) {
+    return NextResponse.json(
+      { error: `DB lookup: ${existingError.message}` },
+      { status: 500 },
+    );
+  }
+  if (existing && existing.user_id !== userId && !existing.uninstalled_at) {
+    return NextResponse.json(
+      { error: "La tienda ya está instalada por otro usuario" },
+      { status: 409 },
+    );
+  }
+
   const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
@@ -69,10 +97,9 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "Sin access_token" }, { status: 502 });
   }
 
-  const encrypted = encryptAccessToken(tokenJson.access_token);
+  const encrypted = encryptTokenColumns(tokenJson.access_token);
   const scopes = tokenJson.scope || SCOPES_STRING;
 
-  const supabase = createServiceClient();
   const { error: upsertError } = await supabase.from("shopify_stores").upsert(
     {
       user_id: userId,
@@ -99,7 +126,7 @@ export async function GET(req: NextRequest) {
   }
 
   const res = NextResponse.redirect(
-    `${appUrl}/dashboard?shop=${encodeURIComponent(shop)}`,
+    `${appUrl}/shopify?shop=${encodeURIComponent(shop)}`,
   );
   res.cookies.set(OAUTH_STATE_COOKIE, "", {
     httpOnly: true,

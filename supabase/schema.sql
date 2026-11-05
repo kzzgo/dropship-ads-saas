@@ -674,3 +674,16 @@ alter function public.handle_new_user() set search_path = '';
 
 -- handle_new_user ya cualifica public.profiles; con search_path vacío sigue funcionando.
 -- jobs, proxies, scrape_jobs y stripe_events: RLS activado sin políticas a propósito (solo service_role).
+
+-- ===== supabase/migrations/0007_shopify_stores_align.sql =====
+-- 0007: shopify_stores.user_id -> profiles(id); trigger updated_at con handle_updated_at()
+alter table public.shopify_stores
+  drop constraint if exists shopify_stores_user_id_fkey;
+alter table public.shopify_stores
+  add constraint shopify_stores_user_id_fkey
+  foreign key (user_id) references public.profiles (id) on delete cascade;
+
+drop trigger if exists shopify_stores_set_updated_at on public.shopify_stores;
+create trigger shopify_stores_set_updated_at
+  before update on public.shopify_stores
+  for each row execute function public.handle_updated_at();
