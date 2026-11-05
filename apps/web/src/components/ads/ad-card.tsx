@@ -4,6 +4,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { Copy, ExternalLink, Eye, Gauge, MoreHorizontal, Play } from "lucide-react";
 import { toast } from "sonner";
+import {
+  addAdToCollectionAction,
+  removeAdFromCollectionAction,
+} from "@/app/(app)/collections/actions";
 import type { Ad, Advertiser, Collection } from "@/types";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -46,12 +50,15 @@ export function AdCard({
   collections = [],
   saved = false,
   density = "default",
+  removeFromCollection,
 }: {
   ad: Ad;
   advertiser?: Advertiser | null;
   collections?: Pick<Collection, "id" | "name" | "adIds">[];
   saved?: boolean;
   density?: "default" | "compact";
+  /** Si se pasa, el menú ofrece "Quitar de la colección" (vista de colección). */
+  removeFromCollection?: { id: string; name: string };
 }) {
   const compact = density === "compact";
   const active = ad.days_active > 0;
@@ -67,6 +74,25 @@ export function AdCard({
     } catch {
       toast.error("No se pudo copiar el texto");
     }
+  }
+
+  async function removeFromCurrent() {
+    if (!removeFromCollection) return;
+    const { id, name } = removeFromCollection;
+    const res = await removeAdFromCollectionAction(id, ad.id);
+    if (!res.ok) {
+      toast.error("No se pudo quitar el anuncio");
+      return;
+    }
+    toast(`Quitado de «${name}»`, {
+      action: {
+        label: "Deshacer",
+        onClick: async () => {
+          const undo = await addAdToCollectionAction(id, ad.id);
+          if (!undo.ok) toast.error("No se pudo deshacer");
+        },
+      },
+    });
   }
 
   return (
@@ -115,6 +141,11 @@ export function AdCard({
                 </a>
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={copyText}>Copiar texto</DropdownMenuItem>
+              {removeFromCollection ? (
+                <DropdownMenuItem variant="destructive" onSelect={removeFromCurrent}>
+                  Quitar de la colección
+                </DropdownMenuItem>
+              ) : null}
             </DropdownMenuContent>
           </DropdownMenu>
         </div>
