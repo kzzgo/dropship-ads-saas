@@ -20,8 +20,9 @@ export async function listAds(
   if (filters.country && filters.country !== "all") {
     items = items.filter((a) => a.country === filters.country);
   }
-  if (filters.platform && filters.platform !== "all") {
-    items = items.filter((a) => a.platforms.includes(filters.platform!));
+  const platform = filters.platform;
+  if (platform && platform !== "all") {
+    items = items.filter((a) => a.platforms.includes(platform));
   }
   if (filters.format && filters.format !== "all") {
     items = items.filter((a) => a.format === filters.format);
