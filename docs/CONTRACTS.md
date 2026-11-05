@@ -17,7 +17,7 @@ Lectura en la app: **Server Components** con supabase-js + RLS sobre el catálog
 `shopify_stores(user_id, shop_domain, access_token_ciphertext, access_token_iv, key_version, scopes, uninstalled_at)`; scopes `read_products,read_orders`; Admin API `2026-10`. `/api/shopify/stats` → `{range, currency, totalSales, orderCount, aov, topProducts[]}` (ver `lib/shopify/stats.ts`); además incluye `shop`, `from`, `to` (ISO). `topProducts[]` = `{productId,title,quantity,revenue}`. Errores stats: `400` shop/range · `401` · `404` tienda ajena/inexistente · `409` desinstalada o `{code:"shopify_reauth_required"}` (Admin API 401) · `429` rate limit · `502` proveedor.
 
 ## Generador
-Rutas reales: `GET/POST /api/generator/presets`, `POST /api/generator/runs {preset_id, variables, source_ad_id?}` → `{id, status}`, `GET /api/generator/runs/:id`, `POST /api/generator/webhooks/kie`. Estados en `lib/ai/types.ts`. Storage: `generations/{user_id}/{run_id}/...`.
+Rutas reales: `GET/POST /api/generator/presets`, `POST /api/generator/runs {presetId, kind: "static"|"video", input: {product_url?: http(s), format: "1:1"|"3:4"|"9:16", ...variables}}` → `{id, status}` (`400 {error:"invalid_input", fields}`; `format` también fija `aspect_ratio`; se guarda en `generations.input` jsonb), `GET /api/generator/runs/:id`, `POST /api/generator/webhooks/kie`. Estados en `lib/ai/types.ts`. Storage: `generations/{user_id}/{run_id}/...`.
 
 ## Errores HTTP comunes
 `401` sin sesión · `402 {code:"quota_exceeded"}` · `403` sin permiso · `409` integración desinstalada · `422` validación · `502` proveedor externo.
