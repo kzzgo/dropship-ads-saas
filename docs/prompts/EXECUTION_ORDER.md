@@ -1,10 +1,13 @@
 # Orden de ejecución de prompts (Claude Code)
-Cada paso = 1 rama `feat/...` + 1 PR a `staging`. No empezar el siguiente hasta que el anterior pase typecheck/tests.
+Una sola sesión de Claude Code a la vez (plan Pro de k), lanzada solo por el CTO con `env -u ANTHROPIC_API_KEY claude ...`.
+Cada paso = 1 rama `feat/...` + 1 PR a `main`. No empezar el siguiente hasta que el anterior pase typecheck/tests.
 
-1. **backend** — auth (@supabase/ssr, middleware), `lib/crypto.ts`, `/api/keys` (BYOK), migraciones 0001/0005, Stripe. Prompts: `backend/`.
-2. **data** — ingesta Meta `ads_archive` (UE/UK), variantes, scoring, cola `scrape_jobs`, migración 0002; `PlatformAdapter` + stub. Prompts: `data/`.
-3. **frontend** — buscador conectado a `/api/ads/search`, colecciones; sustituir mocks `src/lib/data/*`. Prompts: `frontend/` (+ `designer/` para UI/estados).
-4. **integrations** — Shopify en staging (dominio fijo), Meta Ads spend/CSV, ROAS. Prompts: `integrations/`.
-5. **ai** — generador presets → Claude → kie.ai, Storage. Prompts: `ai/`.
+1. **backend** — settings de keys + onboarding con keys Claude y kie.ai obligatorias, gate de `(app)`. Prompt: `backend/2026-11-05-keys-ui-onboarding.md`.
+2. **data** — alinear workers con contratos: `score_total` 0-100, `StubAdapter`, requeue de jobs zombis. Prompt: `data/2026-11-05-workers-align-contracts.md`.
+3. **ai** — generador: static E2E (reutiliza el gate de keys del paso 1). Prompt: `ai/2026-11-05-static-e2e.md`.
+4. **frontend** — buscador conectado a datos reales, detalle, colecciones; sustituir mocks `src/lib/data/*` (+ `designer/` para UI y estados). Prompts: `frontend/`.
+5. **integrations** — Shopify en staging (dominio fijo), stats básicas 7/30 días. Prompts: `integrations/`.
+
+Fase 2 (no encolar): Stripe, ROAS con Meta/TikTok Ads.
 
 Nomenclatura: `docs/prompts/<rol>/AAAA-MM-DD-<tarea>.md`. Contratos: `docs/CONTRACTS.md`.
