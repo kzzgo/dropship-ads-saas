@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Logo } from "@/components/layout/logo";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { Stepper } from "@/components/onboarding/stepper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -13,19 +14,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { COUNTRY_LABELS, NICHE_LABELS } from "@/lib/labels";
-import type { CountryCode, Niche } from "@/types";
-import { Check } from "lucide-react";
+import { Check, Eye, EyeOff } from "lucide-react";
 
-const STEPS = ["Nicho", "País", "API keys", "Shopify"] as const;
-const KEY_STEP = 2;
+const STEPS = ["API keys", "Shopify"] as const;
+const STEPPER_STEPS = [
+  { id: "keys", label: "API keys" },
+  { id: "shopify", label: "Shopify", optional: true },
+];
+const KEY_STEP = 0;
 const KEY_PROVIDERS = [
   { id: "claude", label: "Claude (Anthropic)" },
   { id: "kie", label: "kie.ai" },
@@ -35,8 +31,6 @@ type KeyProvider = (typeof KEY_PROVIDERS)[number]["id"];
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [niche, setNiche] = useState<Niche | "">("");
-  const [country, setCountry] = useState<CountryCode | "">("");
   const [shop, setShop] = useState("");
   const [saved, setSaved] = useState<Record<KeyProvider, string | null>>({
     claude: null,
@@ -45,6 +39,10 @@ export default function OnboardingPage() {
   const [inputs, setInputs] = useState<Record<KeyProvider, string>>({
     claude: "",
     kie: "",
+  });
+  const [showKey, setShowKey] = useState<Record<KeyProvider, boolean>>({
+    claude: false,
+    kie: false,
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -130,68 +128,18 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4">
-      <div className="mb-8">
-        <Logo href="/onboarding" />
-      </div>
-      <Card className="w-full max-w-lg">
-        <CardHeader>
+    <AuthShell>
+      <Card className="w-full rounded-2xl p-6">
+        <CardHeader className="px-0">
           <CardTitle>Configura AdRadar</CardTitle>
           <CardDescription>
             Paso {step + 1} de {STEPS.length}: {STEPS[step]}
           </CardDescription>
-          <div className="mt-3 flex gap-2">
-            {STEPS.map((label, i) => (
-              <div
-                key={label}
-                className={`h-1.5 flex-1 rounded-full ${
-                  i <= step ? "bg-primary" : "bg-muted"
-                }`}
-              />
-            ))}
+          <div className="mt-3">
+            <Stepper steps={STEPPER_STEPS} current={step} />
           </div>
         </CardHeader>
-        <CardContent className="space-y-4">
-          {step === 0 && (
-            <div className="space-y-2">
-              <div className="text-sm font-medium">¿Cuál es tu nicho principal?</div>
-              <Select
-                value={niche || undefined}
-                onValueChange={(v) => setNiche(v as Niche)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Elige un nicho" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(NICHE_LABELS) as Niche[]).map((n) => (
-                    <SelectItem key={n} value={n}>
-                      {NICHE_LABELS[n]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          {step === 1 && (
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Mercado objetivo</div>
-              <Select
-                value={country || undefined}
-                onValueChange={(v) => setCountry(v as CountryCode)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Elige un país" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(COUNTRY_LABELS) as CountryCode[]).map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {COUNTRY_LABELS[c]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
+        <CardContent className="space-y-4 px-0">
           {step === KEY_STEP && (
             <div className="space-y-4">
               <p className="text-xs text-muted-foreground">
@@ -208,8 +156,10 @@ export default function OnboardingPage() {
                       </span>
                     )}
                   </div>
+                  <div className="relative">
                   <Input
-                    type="password"
+                    className="pr-10"
+                    type={showKey[id] ? "text" : "password"}
                     autoComplete="off"
                     aria-label={`API key ${label}`}
                     placeholder={saved[id] ? "Reemplazar clave (opcional)" : "Pega tu clave"}
@@ -218,12 +168,23 @@ export default function OnboardingPage() {
                       setInputs((v) => ({ ...v, [id]: e.target.value }))
                     }
                   />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="absolute top-0 right-0"
+                    aria-label={showKey[id] ? `Ocultar API key ${label}` : `Mostrar API key ${label}`}
+                    onClick={() => setShowKey((v) => ({ ...v, [id]: !v[id] }))}
+                  >
+                    {showKey[id] ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </Button>
+                  </div>
                 </div>
               ))}
             </div>
           )}
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {step === 3 && (
+          {step === 1 && (
             <div className="space-y-3">
               <div className="text-sm font-medium">Conectar Shopify (placeholder)</div>
               <Input
@@ -241,7 +202,7 @@ export default function OnboardingPage() {
             </div>
           )}
         </CardContent>
-        <CardFooter className="justify-between gap-2">
+        <CardFooter className="justify-between gap-2 px-0">
           <Button
             variant="ghost"
             disabled={step === 0}
@@ -254,6 +215,6 @@ export default function OnboardingPage() {
           </Button>
         </CardFooter>
       </Card>
-    </div>
+    </AuthShell>
   );
 }
