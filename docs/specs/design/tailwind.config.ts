@@ -7,6 +7,8 @@ import { fontFamily } from "tailwindcss/defaultTheme";
  * Fuentes: cargar con next/font → variables --font-geist-sans / --font-geist-mono.
  */
 const hsl = (v: string) => `hsl(var(--${v}) / <alpha-value>)`;
+// Tokens que ya llevan alfa en la variable (hairlines blancas del brief v3): sin <alpha-value>.
+const hslA = (v: string) => `hsl(var(--${v}))`;
 
 const config: Config = {
   darkMode: ["class"], // sin uso: dark es :root (no se añade clase .dark)
@@ -15,8 +17,8 @@ const config: Config = {
     container: { center: true, padding: "1.5rem", screens: { "2xl": "1440px" } },
     extend: {
       colors: {
-        border: hsl("border"),
-        input: hsl("input"),
+        border: hslA("border"),
+        input: hslA("input"),
         ring: hsl("ring"),
         background: hsl("background"),
         foreground: hsl("foreground"),
@@ -29,6 +31,12 @@ const config: Config = {
         popover: { DEFAULT: hsl("popover"), foreground: hsl("popover-foreground") },
         card: { DEFAULT: hsl("card"), foreground: hsl("card-foreground") },
         inverse: { DEFAULT: hsl("inverse"), foreground: hsl("inverse-foreground") },
+        action: {
+          face: hsl("action-face"), mid: hsl("action-mid"), highlight: hsl("action-highlight"),
+          foreground: hsl("action-foreground"), border: hslA("action-border"), glow: hslA("action-glow"),
+        },
+        "border-strong": hslA("border-strong"),
+        "ink-secondary": hsl("ink-secondary"),
         brand: {
           DEFAULT: hsl("brand"),
           foreground: hsl("brand-foreground"),
@@ -101,6 +109,9 @@ const config: Config = {
         card: "var(--shadow-card)",
         pop: "var(--shadow-pop)",
         "glow-brand": "var(--shadow-glow-brand)",
+        "glow-white": "var(--shadow-glow-white)",
+        action: "var(--shadow-action)",
+        "action-hover": "var(--shadow-action-hover)",
       },
       spacing: {
         sidebar: "var(--sidebar-width)",
@@ -109,8 +120,9 @@ const config: Config = {
         inset: "var(--content-inset)",
       },
       backgroundImage: {
+        action: "var(--action)",
         "brand-gradient": "linear-gradient(90deg, hsl(var(--brand-gradient-from)), hsl(var(--brand-gradient-to)))",
-        "logo-gradient": "linear-gradient(135deg, hsl(var(--brand-gradient-from)), hsl(var(--brand-gradient-to)))",
+        "logo-gradient": "linear-gradient(180deg, hsl(var(--brand-gradient-from)), hsl(var(--brand-gradient-to)))",
         "chart-fill": "linear-gradient(180deg, hsl(var(--chart-1) / 0.25), hsl(var(--chart-1) / 0))",
       },
       keyframes: {

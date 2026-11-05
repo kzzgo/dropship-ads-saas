@@ -1,60 +1,69 @@
 /* =====================================================================
-   tokens.css — Winsignal × Desmodus dark (brief v2) · formato shadcn v3
+   tokens.css — WinSignal × Desmodus B/N (brief CMO v3 definitivo) · shadcn v3
    HSL SIN hsl() (se consume como hsl(var(--x) / <alpha>) en tailwind.config.ts).
    Referencia v3: el repo (Tailwind v4, oklch) usa tokens.v4.css.
-   · Dark es :root. El MVP no tiene variante light ni clase .dark.
-   · HSL calculado desde el hex con los decimales necesarios para volver
-     exactamente al hex (los valores enteros del brief se desvían ±1).
+   · Dark es :root, sin variante light. Monocromo + glows blancos.
+   · Única excepción cromática: --action-* (Metal Signal, opción A).
    ===================================================================== */
 
 @layer base {
   :root {
     color-scheme: dark;
-    /* ---------- MARCA — Winsignal × Desmodus dark (brief v2) · único bloque a tocar en un rebrand ---------- */
-    --brand: 271 91% 65%; /* #A855F7 — primary violeta */
-    --brand-foreground: 240 10% 4%; /* #09090B — tinta oscura: 5,03:1 sobre #A855F7 (blanco = 3,96:1, no AA) */
-    --brand-hover: 270 95.2% 75.3%; /* #C084FC — hover CTA (aclara en dark) · #09090B 7,53:1 */
-    --brand-lime: 292 91.4% 72.5%; /* #E879F9 — acento fucsia (nombre heredado de la lima) · upsell/"Nuevo" */
-    --brand-lime-foreground: 240 10% 4%; /* #09090B — 8,09:1 sobre #E879F9 */
-    --brand-bright: 270 95.2% 75.3%; /* #C084FC — violeta claro: texto/icono de marca sobre negro (7,53:1) */
-    --brand-neon: 328.6 85.5% 70.2%; /* #F472B6 — rosa (extremo del gradiente) */
-    --brand-soft: 267 45.5% 17.3%; /* #2A1840 — violeta tintado más fuerte que subtle (hover de chips) */
-    --brand-subtle: 268.6 39.6% 10.4%; /* #1A1025 — fondos "Saved", banners, chips activos */
-    --brand-ring: var(--brand); /* #A855F7 · 5,03:1 sobre canvas */
-    --brand-gradient-from: 258.3 89.5% 66.3%; /* #8B5CF6 — gradiente 135° (logo, tile, marketing) */
-    --brand-gradient-to: var(--brand-neon); /* #F472B6 */
-    --logo-gradient-from: var(--brand-gradient-from);
-    --logo-gradient-to: var(--brand-gradient-to);
+    /* ---------- Superficies · monocromo B/N (brief v3: bg #000, paper #0A0A0A, card #121212, elevated #1A1A1A) ---------- */
+    --background: 0 0% 0%; /* #000000 — canvas global / topbar */
+    --canvas: 0 0% 4%; /* #0A0A0A — paper: panel de contenido flotante */
+    --foreground: 0 0% 96%; /* #F5F5F5 — ink · 19,26:1 sobre #000 */
+    --card: 0 0% 7%; /* #121212 — surface */
+    --card-foreground: 0 0% 96%; /* #F5F5F5 */
+    --popover: 0 0% 10%; /* #1A1A1A — elevated */
+    --popover-foreground: 0 0% 96%; /* #F5F5F5 */
+    --secondary: 0 0% 10%; /* #1A1A1A */
+    --secondary-foreground: 0 0% 96%; /* #F5F5F5 */
+    --muted: 0 0% 10%; /* #1A1A1A */
+    --muted-foreground: 0 0% 60.4%; /* #9A9A9A — 6,19:1 sobre elevated · 7,46:1 sobre #000 */
+    --ink-secondary: 0 0% 77%; /* #C4C4C4 — texto secundario fuerte (brief "secondary text") */
+    --accent: 0 0% 10%; /* #1A1A1A — hover neutro shadcn */
+    --accent-foreground: 0 0% 96%; /* #F5F5F5 */
+    --border: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 — hairline brief (≈ #1C1C1C sobre #000) */
+    --border-strong: 0 0% 100% / 0.24; /* #FFFFFF / 0.24 — hairline fuerte brief (≈ #3D3D3D sobre #000) */
+    --input: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 */
+    --ring: var(--action-face); /* brief: ring = #C8F54A (usar con /50) */
 
-    /* ---------- Superficies — dark es :root (no hay variante light en el MVP) ---------- */
-    --background: 240 10% 4%; /* #09090B — canvas */
-    --foreground: 0 0% 98%; /* #FAFAFA — 19,06:1 sobre canvas */
-    --canvas: 240 10% 4%; /* #09090B */
-    --card: 240 5.3% 7.5%; /* #121214 — surface */
-    --card-foreground: 0 0% 98%; /* #FAFAFA */
-    --popover: 240 10% 12%; /* #1C1C22 — surface elevated */
-    --popover-foreground: 0 0% 98%; /* #FAFAFA */
-    --primary: var(--brand);
-    --primary-foreground: var(--brand-foreground);
-    --secondary: 240 10% 12%; /* #1C1C22 */
-    --secondary-foreground: 0 0% 98%; /* #FAFAFA */
-    --muted: 240 10% 12%; /* #1C1C22 */
-    --muted-foreground: 240 5% 65%; /* #A1A1AA — 7,76:1 canvas · 6,62:1 sobre muted */
-    --accent: 240 10% 12%; /* #1C1C22 — hover neutro shadcn (no es el acento fucsia) */
-    --accent-foreground: 0 0% 98%; /* #FAFAFA */
-    --destructive: 0 84.2% 60.2%; /* #EF4444 */
-    --destructive-foreground: 0 0% 98%; /* #FAFAFA */
-    --border: 240 4% 16%; /* #27272A */
-    --input: 240 4% 16%; /* #27272A */
-    --ring: var(--brand-ring);
-    --inverse: 0 0% 98%; /* #FAFAFA — chip activo / "Más filtros" */
+    /* ---------- Primario NEUTRO (enlaces, checkbox, slider, foco de input, chips). El verde metálico es solo --action ---------- */
+    --primary: 0 0% 96%; /* #F5F5F5 — 18,25:1 con #09090B */
+    --primary-foreground: 240 10% 4%; /* #09090B */
+    --inverse: 0 0% 96%; /* #F5F5F5 */
     --inverse-foreground: 240 10% 4%; /* #09090B */
 
-    /* ---------- Semánticos (tonos intactos; *-subtle oscurecidos para fondo negro) ---------- */
+    /* ---------- ACCIÓN — Metal Signal (opción A, brief v3 definitivo). Única excepción cromática ---------- */
+    --action-face: 75.8 89.5% 62.5%; /* #C8F54A — cara · #09090B 15,74:1 */
+    --action-mid: 78.3 100% 40.4%; /* #8FCE00 — cara inferior · #09090B 10,42:1 */
+    --action-highlight: 72 100% 77%; /* #E8FF8A — brillo superior · #09090B 18,10:1 */
+    --action-foreground: 240 10% 4%; /* #09090B */
+    --action-border: 0 0% 100% / 0.18; /* #FFFFFF / 0.18 */
+    --action-glow: 75.8 89.5% 62.5% / 0.35; /* #C8F54A / 0.35 */
+
+    /* ---------- MARCA (alias heredados → neutros; sin violeta/fucsia/lima) ---------- */
+    --brand: 0 0% 96%; /* #F5F5F5 — badge "Nuevo" (bg-brand) blanco */
+    --brand-foreground: 240 10% 4%; /* #09090B */
+    --brand-hover: 0 0% 100%; /* #FFFFFF */
+    --brand-lime: 0 0% 96%; /* #F5F5F5 — alias heredado: ya no es color; los CTA usan variant="action" */
+    --brand-lime-foreground: 240 10% 4%; /* #09090B */
+    --brand-bright: 0 0% 77%; /* #C4C4C4 */
+    --brand-neon: 0 0% 60.4%; /* #9A9A9A */
+    --brand-soft: 0 0% 12%; /* #1F1F1F */
+    --brand-subtle: 0 0% 8%; /* #141414 — fondos "Guardado", banners, chips activos */
+    --brand-gradient-from: 0 0% 96%; /* #F5F5F5 */
+    --brand-gradient-to: 0 0% 60.4%; /* #9A9A9A */
+    --logo-gradient-from: 0 0% 10%; /* #1A1A1A — chip del logo (vertical, como el SVG mono del CMO) */
+    --logo-gradient-to: 0 0% 4%; /* #0A0A0A */
+    --glow-white: 0 0% 100% / 0.55; /* #FFFFFF / 0.55 — brief */
+
+    /* ---------- Semánticos (tonos intactos; *-subtle oscuros) ---------- */
     --success: 142.1 70.6% 45.3%; /* #22C55E */
     --success-foreground: 240 10% 4%; /* #09090B */
     --success-subtle: 144.4 47.4% 11.2%; /* #0F2A1A */
-    --success-strong: 142 69% 58%; /* #4ADE80 — texto de Δ positivo sobre dark */
+    --success-strong: 142 69% 58%; /* #4ADE80 */
     --danger: 358.5 87.3% 62.9%; /* #F34E52 */
     --danger-subtle: 353.6 43.8% 12.5%; /* #2E1215 */
     --warning: 37.7 92.1% 50.2%; /* #F59E0B */
@@ -62,6 +71,8 @@
     --info: 211.3 100% 50%; /* #007AFF */
     --info-subtle: 218 55% 13%; /* #0F1C33 */
     --promo: 24.6 95% 53.1%; /* #F97316 */
+    --destructive: 0 84.2% 60.2%; /* #EF4444 */
+    --destructive-foreground: 0 0% 96%; /* #F5F5F5 — 3,45:1 (solo texto ≥ 14 px semibold) */
 
     /* ---------- Plataformas (intactas) ---------- */
     --platform-meta: 217.2 100% 51.6%; /* #0866FF */
@@ -72,45 +83,49 @@
     --platform-google: 217.4 89% 60.8%; /* #4285F4 */
     --platform-shopify: 81 48.4% 51.4%; /* #95BF47 */
 
-    /* ---------- Charts (dependen de marca) ---------- */
-    --chart-1: var(--brand); /* #A855F7 */
-    --chart-2: var(--brand-lime); /* #E879F9 */
-    --chart-3: 258.3 89.5% 66.3%; /* #8B5CF6 */
-    --chart-4: 328.6 85.5% 70.2%; /* #F472B6 */
-    --chart-5: 240 4% 46%; /* #71717A — neutro */
+    /* ---------- Charts: escala de grises + verde de acción ---------- */
+    --chart-1: var(--action-face); /* #C8F54A */
+    --chart-2: 0 0% 96%; /* #F5F5F5 */
+    --chart-3: 0 0% 77%; /* #C4C4C4 */
+    --chart-4: 0 0% 60.4%; /* #9A9A9A */
+    --chart-5: 0 0% 36%; /* #5C5C5C */
     --chart-up: var(--success);
     --chart-down: var(--danger);
 
-    /* ---------- Sidebar (negro) ---------- */
+    /* ---------- Sidebar ---------- */
     --sidebar-background: 0 0% 0%; /* #000000 */
-    --sidebar-foreground: 0 0% 98%; /* #FAFAFA */
-    --sidebar-muted-foreground: 240 5% 65%; /* #A1A1AA */
-    --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: var(--brand-foreground);
-    --sidebar-accent: 240 10% 12%; /* #1C1C22 — item activo/hover */
-    --sidebar-accent-foreground: 0 0% 98%; /* #FAFAFA */
-    --sidebar-border: 0 0% 100% / 0.06; /* #FFFFFF / 0.06 */
-    --sidebar-ring: var(--brand);
+    --sidebar-foreground: 0 0% 96%; /* #F5F5F5 */
+    --sidebar-muted-foreground: 0 0% 60.4%; /* #9A9A9A */
+    --sidebar-primary: var(--primary);
+    --sidebar-primary-foreground: var(--primary-foreground);
+    --sidebar-accent: 0 0% 10%; /* #1A1A1A — item activo/hover */
+    --sidebar-accent-foreground: 0 0% 96%; /* #F5F5F5 */
+    --sidebar-border: 0 0% 100% / 0.11; /* #FFFFFF / 0.11 */
+    --sidebar-ring: var(--ring);
+
+    /* Metal Signal (A, activa) */
+    --action: linear-gradient(180deg, hsl(var(--action-highlight)) 0%, hsl(var(--action-face)) 42%, hsl(var(--action-mid)) 100%);
+    --shadow-action: inset 0 1px 0 rgb(255 255 255 / .55), inset 0 -1px 0 rgb(0 0 0 / .25), 0 0 24px rgb(200 245 74 / .25);
+    --shadow-action-hover: inset 0 1px 0 rgb(255 255 255 / .65), inset 0 -1px 0 rgb(0 0 0 / .25), 0 0 36px rgb(200 245 74 / .4);
+    /* Metal Chrome (B, NO activa): --action-face: 216 12% 92% (#E8EAED); --action-mid: 214 7% 74% (#B8BCC2);
+       --action-highlight: 0 0% 100%; --action-border: 146.8 69.4% 55.1% (#3DDC84); --action-glow: 146.8 69.4% 55.1% / 0.3 */
 
     --radius: 0.5rem;
-
-    /* ---------- Layout ---------- */
-    --sidebar-width: 15rem;            /* 240px */
-    --sidebar-width-collapsed: 4.5rem; /* 72px */
-    --topbar-height: 3.5rem;           /* 56px */
-    --content-inset: 0.5rem;           /* panel flotante sobre sidebar negro */
+    --sidebar-width: 15rem;
+    --sidebar-width-collapsed: 4.5rem;
+    --topbar-height: 3.5rem;
+    --content-inset: 0.5rem;
     --content-radius: 1rem;
 
-    /* ---------- Sombras (dark) ---------- */
-    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.5);
     --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.5);
-    --shadow-pop: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
-    --shadow-glow-brand: 0 0 0 4px hsl(271 91% 65% / 0.25);
+    --shadow-pop: 0 12px 32px -6px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.11);
+    --shadow-glow-white: 0 0 0 1px rgb(255 255 255 / 0.11), 0 0 24px rgb(255 255 255 / 0.08);
+    --shadow-glow-brand: var(--shadow-glow-white);
 
-    /* ---------- Tipografía ---------- */
-    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;        /* fuente actual de apps/web (se mantiene) */
-    --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;     /* display/marketing (Desmodus usa Geist Variable) */
-    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* opcional: "Martian Mono" para métricas */
+    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
 

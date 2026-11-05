@@ -1,8 +1,10 @@
-# Sistema de diseño v2 — Winsignal (layout tipo TrendTrack · look Desmodus dark)
+# Sistema de diseño v3 — WinSignal (layout tipo TrendTrack · look desmodus.co B/N)
 
-> **v2 (05/11/2026):** marca **Winsignal**, tema **solo dark** (paleta en `:root`), primario violeta `#A855F7`,
-> acento fucsia `#E879F9`, gradiente `#8B5CF6 → #F472B6`, logo **Pulse Mark** (`logo-winsignal.svg`, `logo/`).
-> Fuente de verdad del color: brief CMO v2 + `tokens.v4.css` (oklch) / `tokens.css` (HSL). Estilo: `desmodus-research.md`.
+> **v3 DEFINITIVO (brief CMO v3, 05/11/2026):** marca **WinSignal** (S mayúscula), tema **solo dark** (paleta en `:root`),
+> **monocromo** negro/blanco con glows blancos sutiles; **única excepción cromática: los botones de acción** en metal verde
+> "Metal Signal" (`--action`: #E8FF8A → #C8F54A → #8FCE00, texto #09090B). Opción B "Metal Chrome" documentada, inactiva.
+> Logo **Pulse Mark mono** blanco (`currentColor`) sobre chip negro, sin gradientes de color (`logo-winsignal.svg`, `logo/`).
+> Fuente de verdad: brief CMO v3 + `tokens.v4.css` (oklch) / `tokens.css` (HSL). Estilo: `desmodus-research.md`. Violeta/fucsia de v2: **descartados**.
 > Layout, densidad, componentes y medidas siguen siendo los de v1 (base TrendTrack, §0 y §2 conservan la investigación).
 > Todo está tokenizado: el rebranding se hace cambiando el bloque **MARCA** de `tokens.v4.css`, el logo
 > (`apps/web/src/components/layout/logo.tsx`) y `BRAND_NAME` (`apps/web/src/lib/brand.ts`). Ningún componente usa hex literales.
@@ -14,11 +16,11 @@ Archivos de esta carpeta:
 | `README.md` | Esta guía: principios, layout, tipografía, color, estados, accesibilidad, mapa de pantallas + wireframes |
 | `tokens.v4.css` | **Repo (Tailwind v4):** reemplazo completo de `apps/web/src/app/globals.css`, colores oklch, dark en `:root` |
 | `tokens.css` | Referencia v3: variables formato shadcn (HSL sin `hsl()`) |
-| `logo-winsignal.svg`, `logo/` | Pulse Mark: símbolo, mono (`currentColor`), horizontal, favicon SVG/PNG/ICO, apple-icon |
+| `logo-winsignal.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/winsignal-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal "WinSignal", favicon SVG/PNG/ICO, apple-icon, icon-512 |
 | `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
 | `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
-| `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta v2 dark, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
+| `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta v3 B/N + botones metal, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
 | `refs/` | Capturas oficiales descargadas de trendtrack.io + CSS fuente (`app1.css`, `page.css`, `shared.css`) |
 
 Leyenda de fiabilidad usada en todo el sistema: **[V]** verificado en el CSS real · **[P]** medido por píxel en capturas oficiales · **[I]** inferido / decisión nuestra.
@@ -40,10 +42,10 @@ No verificado (detrás de login): pantalla Home/dashboard interno real, Settings
 
 ## 1. Principios
 
-1. **Densidad de datos, cero ruido.** Interfaz de analista: texto 13 px, tablas compactas, negro casi puro, color solo para *señal* (verde semántico = activo/crece, rojo = cae; la marca no es verde).
-2. **El violeta es acción, no decoración.** `primary` (#A855F7) para CTA, estado activo, "Guardado", foco y gráficos. El fucsia (`brand-lime` = #E879F9) solo para upsell/marketing ("Ver demo", "Mejorar plan", "Nuevo"). El gradiente violeta→rosa solo en logo/tile/marketing, nunca en botones de formularios densos.
-3. **Neutros fríos (zinc).** Canvas #09090B, cards #121214, elevados #1C1C22, bordes #27272A 1 px; sombras casi nulas (borde blanco 6 %).
-4. **Sidebar negro puro, contenido casi negro.** El panel flotante #09090B/#121214 se separa del sidebar #000 por borde y radio, no por contraste claro/oscuro.
+1. **Densidad de datos, cero ruido.** Interfaz de analista: texto 13 px, tablas compactas, negro puro. Jerarquía por luminancia (negro → #0A0A0A → #121212 → #1A1A1A, texto #F5F5F5 / #C4C4C4 / #9A9A9A), no por color.
+2. **El verde metálico es solo acción.** `variant="action"` (gradiente `bg-action`) en el CTA principal, Guardar, Conectar con Shopify y Generar; nada más lleva color de marca. `primary` es **blanco** (checkbox, slider, foco, chips, botón por defecto). El verde restante es semántico (`success`, Δ+) o `chart-1`.
+3. **Glows, no sombras.** Bordes hairline blancos al 11 % (`border`) y 24 % (`border-strong`); realce con `shadow-glow-white` (halo blanco 8 %). Sombras oscuras casi nulas.
+4. **Sidebar negro puro, panel paper.** Fondo/sidebar #000; el panel flotante de contenido es `bg-canvas` (#0A0A0A, paper) con cards #121212; se separa por hairline y radio.
 5. **Píldoras para filtrar, rectángulos para actuar.** Chips/filtros/tabs = `rounded-full`; botones/inputs = `rounded-lg`; tarjetas = `rounded-xl`.
 6. **Todo número es tabular** (`tabular-nums`) y se abrevia: 1.2K, 3.4M, 480.2K $.
 7. **Tokenizado al 100 %:** nada de hex en JSX; solo clases semánticas (`bg-primary`, `text-muted-foreground`, `bg-platform-meta`).
@@ -108,36 +110,55 @@ Medidas **[P]** (escaladas desde capturas 1440 px):
 | Cifras (tablas) | Geist tabular | 13 | 500 | `text-sm font-medium tabular` |
 | Marketing H1 (auth/pricing) | Geist (display, como Desmodus) | 38–68 / 1.1 | 600 | `text-4xl font-semibold` |
 
-Carga: `next/font/google` → `Geist({ subsets:['latin'], variable:'--font-geist-sans' })` y `Geist_Mono` → `--font-geist-mono`. Se mantiene la fuente actual de la app (decisión CTO). v1 usaba Inter [V TrendTrack]; Martian Mono para métricas = opcional (Desmodus la usa como mono).
+Carga: paquete **`geist`** (aprobado por el CTO) → `import { GeistSans } from "geist/font/sans"` y `import { GeistMono } from "geist/font/mono"`, que exponen `--font-geist-sans` / `--font-geist-mono` (next/font local, sin CDN). Sustituye a `Inter` + `Geist_Mono` de `next/font/google` que hay hoy en `apps/web/src/app/layout.tsx` (prompt designer/10). Wordmark «WinSignal»: Geist 600, tracking −0.02em. Martian Mono para métricas = opcional.
 
 ---
 
 ## 4. Color
 
-Valores en `tokens.v4.css` (oklch) y `tokens.css` (HSL). v1 (verde TrendTrack, light) queda **sustituido**. Resumen v2:
+Valores en `tokens.v4.css` (oklch, verificados hex → oklch → hex) y `tokens.css` (HSL). v1 (verde TrendTrack) y v2 (violeta/fucsia) quedan **sustituidos**. Resumen v3:
 
 | Token | Hex | oklch | Uso |
 |---|---|---|---|
-| `brand` / `primary` / `ring` | #A855F7 | oklch(0.6268 0.2325 303.90) | CTA primario, activo, "Guardado", foco, chart-1 |
-| `brand-foreground` / `primary-foreground` | #09090B | oklch(0.1408 0.0044 285.82) | texto sobre primario (5,03:1) |
-| `brand-hover` / `brand-bright` | #C084FC | oklch(0.7217 0.1767 305.50) | hover CTA; texto/icono de marca sobre negro (7,53:1) |
-| `brand-lime` (acento fucsia) | #E879F9 | oklch(0.7477 0.2070 322.16) | upsell, "Nuevo", chart-2 · texto encima #09090B (8,09:1) |
-| `brand-gradient-from` | #8B5CF6 | oklch(0.6056 0.2189 292.72) | gradiente logo/marketing |
-| `brand-gradient-to` / `brand-neon` | #F472B6 | oklch(0.7253 0.1752 349.76) | fin de gradiente |
-| `brand-subtle` | #1A1025 | oklch(0.1978 0.0429 304.75) | fondos "Guardado", banners, chips activos |
-| `brand-soft` | #2A1840 | oklch(0.2554 0.0742 302.20) | hover de chips de marca |
-| `background` / `canvas` | #09090B | oklch(0.1408 0.0044 285.82) | fondo |
-| `card` | #121214 | oklch(0.1831 0.0040 285.99) | surface |
-| `popover` / `secondary` / `muted` / `accent` | #1C1C22 | oklch(0.2291 0.0115 285.46) | surface elevada, hover neutro |
-| `border` / `input` | #27272A | oklch(0.2739 0.0055 286.03) | bordes 1 px |
-| `foreground` | #FAFAFA | oklch(0.9851 0 0) | texto principal (19,06:1) |
-| `muted-foreground` | #A1A1AA | oklch(0.7118 0.0129 286.07) | texto secundario (7,76:1) |
-| `sidebar` | #000000 | oklch(0 0 0) | sidebar |
-| `inverse` | #FAFAFA | oklch(0.9851 0 0) | chip preset activo, "Más filtros" (texto #09090B) |
-| `success` / `danger` / `destructive` / `warning` / `info` / `promo` | #22C55E / #F34E52 / #EF4444 / #F59E0B / #007AFF / #F97316 | — | **intactos**; sus `*-subtle` se oscurecen para fondo negro |
+| `background` / `sidebar` | #000000 | oklch(0.0000 0 0) | fondo global, sidebar, topbar |
+| `canvas` (paper) | #0A0A0A | oklch(0.1448 0 0) | panel de contenido flotante |
+| `card` | #121212 | oklch(0.1822 0 0) | surface |
+| `popover` / `secondary` / `muted` / `accent` / `sidebar-accent` | #1A1A1A | oklch(0.2178 0 0) | elevated, hover neutro |
+| `brand-subtle` | #141414 | oklch(0.1913 0 0) | "Guardado", banners, chips activos |
+| `brand-soft` | #1F1F1F | oklch(0.2393 0 0) | hover de chips |
+| `foreground` / `primary` / `inverse` / `brand` / `brand-lime` | #F5F5F5 | oklch(0.9702 0 0) | ink; botón default y chips activos blancos |
+| `ink-secondary` / `brand-bright` / `chart-3` | #C4C4C4 | oklch(0.8203 0 0) | texto secundario fuerte |
+| `muted-foreground` / `brand-neon` / `chart-4` | #9A9A9A | oklch(0.6862 0 0) | texto secundario |
+| `chart-5` | #5C5C5C | oklch(0.4748 0 0) | serie terciaria |
+| `*-foreground` sobre claro / `action-foreground` | #09090B | oklch(0.1408 0.0044 285.82) | texto sobre blanco y sobre metal |
+| `action-highlight` | #E8FF8A | oklch(0.9588 0.1446 118.36) | brillo superior del metal (0 %) |
+| `action-face` / `ring` / `chart-1` | #C8F54A | oklch(0.9082 0.1965 123.25) | cara del metal (42 %), foco /50 |
+| `action-mid` | #8FCE00 | oklch(0.7789 0.2049 128.43) | cara inferior (100 %) |
+| `border` / `input` / `sidebar-border` | #FFFFFF 11 % | oklch(1 0 0 / 0.11) | hairline (≈ #1C1C1C sobre #000, #252525 sobre paper) — del brief, no hace falta derivar #262626 |
+| `border-strong` | #FFFFFF 24 % | oklch(1 0 0 / 0.24) | hairline fuerte, hover de cards, chips activos |
+| `action-border` | #FFFFFF 18 % | oklch(1 0 0 / 0.18) | borde del botón metal |
+| `action-glow` | #C8F54A 35 % | oklch(0.9082 0.1965 123.25 / 0.35) | halo del metal |
+| `glow-white` | #FFFFFF 55 % | oklch(1 0 0 / 0.55) | brillo interior (inset) |
+| `success` / `danger` / `destructive` / `warning` / `info` / `promo` | #22C55E / #F34E52 / #EF4444 / #F59E0B / #007AFF / #F97316 | — | **intactos**; `*-subtle` oscuros |
 | `platform-*` | #0866FF, #1877F2, #E4405F, #FE2C55/#25F4EE, #4285F4, #95BF47 | — | **intactos** |
 
-**Reglas:** texto sobre `primary` → **#09090B** (5,03:1, AA). El blanco sobre #A855F7 da 3,96:1 (solo valdría para texto grande ≥ 18 px/600, así que no se usa como default). Para un CTA con texto blanco habría que oscurecer el fondo a #9333EA (5,38:1); queda como alternativa si el CMO lo pide. El violeta como texto sobre canvas (#A855F7 sobre #09090B = 5,03:1; sobre card 4,73:1) está permitido; para texto pequeño de marca se prefiere `text-brand-bright` (#C084FC, 7,53:1).
+Compuestos: `--action` = `linear-gradient(180deg, action-highlight 0%, action-face 42%, action-mid 100%)` (utilidad `bg-action`); `--shadow-action` = `inset 0 1px 0 blanco 55 %, inset 0 -1px 0 negro 25 %, 0 0 24px #C8F54A 25 %`; hover `--shadow-action-hover` (inset 65 %, glow 36 px 40 %) + `brightness(1.06)`; `--shadow-glow-white` = `0 0 0 1px blanco 11 %, 0 0 24px blanco 8 %`. Opción B "Metal Chrome" (inactiva): cara #E8EAED (oklch(0.9364 0.0046 258.33)), inferior #B8BCC1, borde #3DDC84 (oklch(0.7930 0.1803 154.00)), texto #09090B.
+
+**Contrastes (WCAG):**
+
+| Par | Ratio |
+|---|---|
+| #09090B sobre #C8F54A / #8FCE00 / #E8FF8A (metal A) | **15,74 / 10,42 / 18,10 : 1** (AAA en todo el gradiente) |
+| #09090B sobre #E8EAED (metal B) | 16,51 : 1 |
+| #09090B sobre #F5F5F5 (botón default/inverse) | 18,25 : 1 |
+| #F5F5F5 sobre #000 / #0A0A0A / #121212 / #1A1A1A | 19,26 / 18,16 / 17,18 / 15,96 : 1 |
+| #9A9A9A sobre #000 / #0A0A0A / #121212 / #1A1A1A | 7,46 / 7,04 / 6,66 / 6,19 : 1 (AA) |
+| #C4C4C4 sobre #121212 | 10,74 : 1 |
+| ring #C8F54A sobre #000 / #0A0A0A | 16,62 / 15,66 : 1 (≥ 3:1 no-texto) |
+| hairline 11 % (#1C1C1C) / 24 % (#3D3D3D) sobre #000 | 1,23 / 1,93 : 1 (decorativo; los controles se identifican por texto/relleno) |
+| #F5F5F5 sobre #EF4444 (destructive) | 3,45 : 1 → solo texto ≥ 14 px semibold |
+
+**Reglas:** nada de hex en JSX; el verde sólo vía `variant="action"`, `ring` o `chart-1`. Texto sobre metal y sobre blanco siempre #09090B. Un único `action` por zona visible. Sin gradientes de color fuera del botón (logo, favicon y OG son mono).
 
 ### Dark mode
 **Solo dark** (decisión CTO, invierte "MVP solo light" de v1): la paleta oscura vive en `:root`, sin variante light ni bloque `.dark`, sin `next-themes`. `@custom-variant dark (&:where(*))` deja activas las clases `dark:*` de las primitivas shadcn.
@@ -201,7 +222,7 @@ app/
 │ [logo] Marca                 │                               │
 │                              │  Panel bg-sidebar (negro)      │
 │  Bienvenido de nuevo  (4xl)  │  con captura del producto      │
-│  Encuentra la señal…         │  inclinada + texto fucsia      │
+│  Encuentra la señal…         │  inclinada + glow blanco       │
 │  [G  Continuar con Google]   │  "+1,2M tiendas analizadas"    │
 │  ──── o ────                 │  testimonios (avatar + ★)     │
 │  Email  [______________]     │                               │
@@ -214,7 +235,7 @@ Form `max-w-[400px]`, inputs `h-10`, botón `h-10 w-full`. Signup añade Nombre 
 
 ### 8.2 Dashboard / Inicio [I]
 ```
-Topbar: "Hola, Clem 👋"          [Search global ⌘K]       [Ver demo (fucsia)]
+Topbar: "Hola, Clem 👋"          [Search global ⌘K]       [Mejorar plan (action)]
 ┌ KPI ─────┐┌ KPI ─────┐┌ KPI ─────┐┌ KPI ─────────┐
 │Tiendas   ││Ads guard.││Créditos  ││Tienda Shopify│
 │seguidas 12││  148     ││ 23/30 sem││ Conectada ●  │
@@ -294,7 +315,7 @@ Topbar: Tracker              [🔍 Buscar marcas…]       [? ] [+ Añadir al tr
 Carpetas: [📁 Todas] [📁 Carpeta por defecto] [📁 Carpeta 2] [+] [⇄]
 Tabs: Tiendas seguidas · Ads guardados · Productos guardados      vista [▤|⊞|☰]
 DataTable: Marca(logo 32+nombre) | Añadida | Ads (● 198 activos · 7 020 inactivos) | Formatos (🎥55 🖼81 ⧉62) | Ads nuevos (n + Δ badge) | Tráfico (n + Δ badge) | ⋯
-Ads guardados = grid AdCard (estado "Guardado" violeta).
+Ads guardados = grid AdCard (estado "Guardado" blanco: `bg-brand-subtle border-border-strong`).
 ```
 
 ### 8.9 Ad generator [I]
@@ -328,7 +349,7 @@ Plan y facturación:
 Centrado max-w-xl, card p-8:
  [logo marca] ⇄ [logo Shopify]
  "Conecta tu tienda Shopify"
- Beneficios (3 filas check violeta): importa productos para el generador · compara con competidores · métricas propias
+ Beneficios (3 filas check blanco): importa productos para el generador · compara con competidores · métricas propias
  Input: [ mitienda ].myshopify.com
  [Conectar con Shopify] (bg-platform-shopify text-white, h-10 w-full)
  Permisos solicitados (Accordion): read_products, read_orders…
@@ -369,9 +390,9 @@ Centrado max-w-xl, card p-8:
 ## 11. Adaptación a `apps/web` (repo saas-mvp) — 05/11/2026
 
 - **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3.
-- **Marca: Winsignal** (sustituye a AdRadar; brief v2 "Winsignal × Desmodus dark", 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex de marca viven **solo** en `tokens.v4.css` (bloque MARCA). Logo Pulse Mark en `docs/specs/design/logo-winsignal.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
-- **Solo dark** (decisión CTO; invierte la anterior "MVP solo light"): la paleta oscura es `:root`, no hay variante light ni bloque `.dark`. El `className="dark"` forzado del root layout se quita porque ya no hace falta; `@custom-variant dark (&:where(*))` mantiene activas las clases `dark:*` de shadcn.
-- **Fuente**: se mantiene **Geist** (la de la app hoy), expuesta como `--font-geist-sans`; Geist Mono en `--font-geist-mono`. Martian Mono para métricas = opcional/post-MVP. Las menciones a Inter en §3 quedan sustituidas por Geist.
+- **Marca: WinSignal** (S mayúscula; sustituye a AdRadar; brief CMO v3 definitivo, 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex viven **solo** en `tokens.v4.css`. Monocromo + `variant="action"` (metal verde) para CTA/Guardar/Conectar Shopify/Generar. Logo Pulse Mark mono en `docs/specs/design/logo-winsignal.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
+- **Solo dark** (decisión CTO; invierte la anterior "MVP solo light"): la paleta oscura es `:root`, no hay variante light ni bloque `.dark`, ni `className="dark"` en el root layout; `@custom-variant dark (&:where(*))` mantiene activas las clases `dark:*` de shadcn.
+- **Fuente**: **Geist** vía paquete `geist` (`GeistSans`/`GeistMono` → `--font-geist-sans`/`--font-geist-mono`); hoy la app carga `Inter` + `Geist_Mono` de `next/font/google`, el prompt 10 lo cambia. Martian Mono = opcional/post-MVP.
 - **Pantallas MVP del repo** (rutas reales): `/ads`, `/ads/[id]`, `/collections`, `/shopify`, `/generator`, `/billing`, `/login`, `/onboarding`, `/settings/keys` (backend). Shops explorer, Shop detail, Products explorer avanzado y Tracker de §8 = **post-MVP**.
 - **Alcance MVP vs post-MVP de componentes**: ver tabla al inicio de `components.md`.
 - Prompts de implementación: `docs/prompts/designer/00-README.md`.

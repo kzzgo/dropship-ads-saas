@@ -1,9 +1,10 @@
-# Componentes v1 — especificación (paleta v2 Winsignal dark)
+# Componentes v1 — especificación (paleta v3 WinSignal · B/N + metal verde)
 
-> **Rebrand v2 (05/11/2026):** las clases no cambian de nombre (decisión CTO: sin renombrar). Lo que cambia es el valor de los tokens:
-> `primary`/`brand` = violeta #A855F7 con texto #09090B · variante **`lime`** = acento **fucsia** #E879F9 (upsell, "Ver demo", "Mejorar plan", "Nuevo") ·
-> `brand-subtle` = #1A1025 · `ring` = violeta · `inverse` = #FAFAFA con texto #09090B · superficies dark (`:root`). Ningún componente lleva verde de marca;
-> el verde que queda es semántico (`success`, sparkline Δ+). Ver README §4.
+> **Rebrand v3 definitivo (CMO, 05/11/2026):** las clases no cambian de nombre (decisión CTO). **Todo es monocromo** (negro/blanco/grises + glows blancos);
+> la **única** excepción cromática es la variante **`action`** (metal verde "Metal Signal": gradiente #E8FF8A → #C8F54A → #8FCE00, texto #09090B).
+> Valores: `primary` = #F5F5F5 con texto #09090B (neutro: checkbox, slider, foco de input, chips, barras) · `brand`, `brand-lime` = #F5F5F5 (alias neutros) ·
+> `brand-subtle` = #141414 · `ring` = #C8F54A (/50) · `inverse` = #F5F5F5 / #09090B · `border` = blanco 11 % · superficies `:root` dark.
+> Toda clase que antes pedía "lime/fucsia" para un CTA pasa a **`variant="action"`**. Verde fuera de `action`: solo semántico (`success`, Δ+) y `chart-1`. Ver README §4.
 
 > **Alcance acordado con Frontend (05/11/2026).** Cada sección lleva etiqueta **[MVP]**, **[MVP parcial]** o **[POST-MVP]**.
 > El scaffold actual (`apps/web/src/components/ads/ad-filters.tsx`) usa un **panel lateral de filtros con Selects**: se mantiene en el MVP.
@@ -34,7 +35,7 @@ Convenciones: medidas en px (equivalente Tailwind entre paréntesis). Todo compo
 
 ```ts
 type ButtonProps = {
-  variant?: "primary" | "lime" | "inverse" | "secondary" | "outline" | "ghost" | "destructive" | "link";
+  variant?: "action" | "primary" | "lime" | "inverse" | "secondary" | "outline" | "ghost" | "destructive" | "link";
   size?: "xs" | "sm" | "md" | "lg" | "icon-sm" | "icon";
   loading?: boolean; leftIcon?: LucideIcon; rightIcon?: LucideIcon; asChild?: boolean;
 } & React.ButtonHTMLAttributes<HTMLButtonElement>
@@ -44,8 +45,9 @@ Base: `inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded
 
 | Variante | Clases | Uso |
 |---|---|---|
-| primary | `bg-primary text-primary-foreground hover:bg-primary/90` | Acción principal, "Guardado" |
-| lime [P] | `bg-brand-lime text-brand-lime-foreground hover:bg-brand-lime/90` | "Ver demo", "Mejorar plan" |
+| **action** | ver bloque `action` abajo | **Única variante con color.** CTA principal de pantalla, Guardar, Conectar con Shopify, Generar |
+| primary (`default`) | `bg-primary text-primary-foreground hover:bg-primary/90` → **blanco** #F5F5F5 con texto #09090B (estilo desmodus) | botón sin variante: "Reintentar", "Volver", estados vacíos, login secundario |
+| lime (alias heredado) | = `action` (mantener la clave en cva para no romper; no usar en código nuevo) | — |
 | inverse [P] | `bg-inverse text-inverse-foreground hover:bg-inverse/90` | "Más filtros", "Añadir al tracker" |
 | secondary [P] | `bg-secondary text-secondary-foreground hover:bg-secondary/80` | "Shop now/Learn more" en ad card, "Guardar en favoritos" |
 | outline | `border border-input bg-background shadow-xs hover:bg-accent` | Exportar CSV, carpetas |
@@ -61,6 +63,49 @@ Base: `inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded
 | lg | 40 | 20 | 14 | `h-10 px-5 text-base` |
 | icon-sm | 28×28 | — | — | `size-7 [&_svg]:size-3.5` |
 | icon | 32×32 | — | — | `size-8` |
+
+### Variante `action` — "Metal Signal" (opción A, activa)  `.btn-action`
+
+Tokens (tokens.v4.css): `--action` (gradiente 180°: `--action-highlight` #E8FF8A 0 % → `--action-face` #C8F54A 42 % → `--action-mid` #8FCE00 100 %), `--action-foreground` #09090B, `--action-border` blanco 18 %, `--action-glow` #C8F54A 35 %, `--shadow-action`, `--shadow-action-hover`. Utilidad `bg-action` (`@utility`, es `background-image`).
+
+Clases exactas (cva, se añaden a la base del `button.tsx` actual, que ya trae `rounded-lg border border-transparent bg-clip-padding … focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50`):
+
+```ts
+action:
+  "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
+  "transition-[filter,box-shadow] duration-150 " +
+  "hover:brightness-106 hover:shadow-action-hover " +
+  "active:brightness-95 active:shadow-action " +
+  "focus-visible:border-action-border focus-visible:ring-ring/50 " +
+  "disabled:brightness-75 disabled:saturate-50 disabled:shadow-none " +
+  "aria-expanded:brightness-106 [&_svg]:text-action-foreground",
+```
+
+- `border-action-border` sustituye a `border-transparent` (tailwind-merge resuelve el conflicto porque viene después). `bg-clip-padding` se mantiene: el borde blanco 18 % queda sobre el gradiente.
+- No usar `bg-action/90` (es una imagen, no un color): el hover es `brightness-106` + glow 36 px, tal como el brief.
+- Texto #09090B: 15,74:1 sobre #C8F54A, 10,42:1 sobre #8FCE00 (peor caso, parte inferior), 18,10:1 sobre #E8FF8A → AA/AAA en todo el gradiente.
+- `default` se queda **neutro** (blanco sobre negro): hay ~30 `<Button>` sin variante en la app (Reintentar, not-found, onboarding…) y teñirlos todos rompería la regla monocroma. Los botones de acción se marcan **explícitamente** con `variant="action"`. `link` = `text-foreground underline-offset-4 hover:underline` (neutro). `lime` = alias de `action`.
+- Máximo **un** botón `action` por zona visible (topbar, cabecera de página, footer de modal). Las secundarias son `outline` / `ghost` / `inverse` (blanco).
+
+**Dónde se usa `action` (MVP, rutas reales de `apps/web/src`):**
+
+| Pantalla / componente | Botón |
+|---|---|
+| `app/(app)/ads/page.tsx` (banner de cuota) | "Mejorar plan" |
+| `components/layout/plan-usage-card.tsx` | "Mejorar plan" (la barra de progreso pasa a `bg-foreground`) |
+| `components/ads/save-to-collection.tsx` | "Guardar" del diálogo y "Mejorar plan" (el trigger "Guardar en colección/Guardado" es `outline`/`secondary`) |
+| `components/collections/collection-name-dialog.tsx` | "Guardar" / "Crear" |
+| `app/(app)/settings/keys/page.tsx` | "Guardar" |
+| `components/shopify/connect-shopify-card.tsx` | "Conectar con Shopify" (deja de usar `bg-platform-shopify`; el logo de Shopify puede ir como icono) |
+| `app/(app)/ads/[id]/page.tsx` | "Generar variante" |
+| `components/generator/generator-client.tsx` | "Generar imagen" |
+| login / onboarding / pricing | CTA principal ("Entrar", "Continuar", "Empezar gratis") |
+
+Todo lo demás es monocromo: chips activos `bg-brand-subtle border-border-strong text-foreground`, checkbox/slider/progress en `primary` (blanco), badges neutros, avatar `bg-secondary`, barras de tabla `bg-foreground/80`.
+
+### Opción B "Metal Chrome" (documentada, NO activa)
+
+Mismas clases; solo cambian tokens: `--action-highlight` #FFFFFF, `--action-face` #E8EAED, `--action-mid` #B8BCC1, `--action-border` #3DDC84 (filo verde), `--action-glow` #3DDC84 30 %. Texto #09090B 16,51:1 sobre #E8EAED. Bloque comentado en tokens.v4.css.
 
 Estados: hover/focus/disabled como base; `loading` → `Loader2 animate-spin` sustituye `leftIcon`, `aria-busy`, `disabled`.
 
@@ -161,7 +206,7 @@ type RangeSliderProps = { min: number; max: number; step?: number; value: [numbe
 ```
 - Inputs Min/Max arriba: grid 2 col gap-3, label `text-xs text-muted-foreground`, Input sm `tabular`.
 - Slider (shadcn `slider`): track `h-1 rounded-full bg-muted`, range `bg-primary`, thumbs `size-4 rounded-full border-2 border-primary bg-background shadow-xs focus-visible:ring-4 ring-primary/20`.
-- Debajo opcional "Periodo": ToggleGroup 4 segmentos `h-8 text-xs` (Hoy · Media 7d · Media 30d · Todo); activo `bg-brand-lime text-brand-lime-foreground` [P: "All Time" lima].
+- Debajo opcional "Periodo": ToggleGroup 4 segmentos `h-8 text-xs` (Hoy · Media 7d · Media 30d · Todo); activo `bg-inverse text-inverse-foreground` (blanco) [P: "All Time" lima en la referencia].
 
 ---
 
@@ -327,7 +372,7 @@ type SidebarProps = { sections: { title?: string; items: NavItem[] }[]; footerIt
 - Título sección `px-2 mt-4 mb-1 text-xs font-medium text-sidebar-muted` ("Resumen", "Análisis", "Favoritos", "Equipo").
 - Item `h-9 px-2 rounded-lg flex items-center gap-2.5 text-sm font-medium text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-foreground`; icono `size-[18px]`; activo `bg-sidebar-accent text-sidebar-foreground` (+ opcional barra 2 px `bg-brand` izquierda — **no** en la referencia, no usar); badge "Nuevo" `ml-auto` Badge brand sm; "Pronto" → item `opacity-50 pointer-events-none` + Badge soon.
 - Grupos colapsables (Favoritos → Anuncios/Tiendas/Carpetas): `ChevronRight size-4 ml-auto transition-transform data-[state=open]:rotate-90`; hijos `pl-8 h-8 text-sm`; "+ Nueva carpeta" `text-sidebar-muted`.
-- Footer `mt-auto pt-3 border-t border-sidebar-border space-y-0.5`: Afiliados, Feature request, "Consigue 1 mes gratis" (icono `Gift text-brand-lime`), y bloque usuario `h-12 px-2 rounded-lg hover:bg-sidebar-accent flex gap-2.5`: Avatar 32 `rounded-lg`, nombre `text-sm font-medium` + email `text-2xs text-sidebar-muted truncate`, `ChevronsUpDown` → menú (Ajustes, Facturación, Tema, Cerrar sesión).
+- Footer `mt-auto pt-3 border-t border-sidebar-border space-y-0.5`: Afiliados, Feature request, "Consigue 1 mes gratis" (icono `Gift text-foreground`), y bloque usuario `h-12 px-2 rounded-lg hover:bg-sidebar-accent flex gap-2.5`: Avatar 32 `rounded-lg`, nombre `text-sm font-medium` + email `text-2xs text-sidebar-muted truncate`, `ChevronsUpDown` → menú (Ajustes, Facturación, Tema, Cerrar sesión).
 - Colapsado (rail 2026 [P]): items `flex-col h-14 w-14 gap-1 justify-center rounded-xl text-2xs`, icono 20 px; Tooltip a la derecha.
 
 ---
@@ -340,7 +385,7 @@ type TopbarProps = { title: string; count?: number; countLabel?: string; search?
 - `h-14 px-6 flex items-center gap-4 border-b bg-background sticky top-0 z-20`.
 - Izquierda: (opcional `Button ghost icon` ← back) + `h1 text-2xl font-semibold tracking-tight` + Badge outline md con contador.
 - Centro: SearchInput `flex-1 max-w-[400px] mx-auto`.
-- Derecha `flex items-center gap-2`: icon buttons ghost (EyeOff "Ocultar vistos", HelpCircle, Bell con dot `size-2 bg-brand absolute`), CTA lime/fucsia sm ("Ver demo") o inverse.
+- Derecha `flex items-center gap-2`: icon buttons ghost (EyeOff "Ocultar vistos", HelpCircle, Bell con dot `size-2 bg-brand absolute`), CTA `action` sm ("Mejorar plan") o `inverse`.
 - Móvil: `Menu` icon abre Sidebar en Sheet; search colapsa a icono.
 
 ---
@@ -394,7 +439,7 @@ Datos verificados: Starter 49/41/34 € · Pro 89/76/62 € · Business 159/135/
 - Nombre `text-lg font-semibold`; tagline `text-sm muted min-h-10`; precio `text-4xl font-semibold tabular` + `text-sm muted` "€/mes, facturado anualmente"; ahorro Badge success.
 - CTA Button lg w-full: primary (destacada) / outline (resto) / "Plan actual" disabled.
 - Features `space-y-2.5 text-sm` con `Check size-4 text-primary` o `Minus size-4 text-muted-foreground`; valores a la derecha `font-medium tabular`.
-- Enterprise: `bg-sidebar text-sidebar-foreground border border-primary/40` (en dark, `bg-inverse` sería una tarjeta blanca) + CTA lime (fucsia) "Contactar ventas".
+- Enterprise: `bg-sidebar text-sidebar-foreground border border-border-strong shadow-glow-white` + CTA `inverse` (blanco) "Contactar ventas" (el `action` de la fila es el "Empezar gratis" del plan destacado).
 
 ---
 
@@ -403,10 +448,10 @@ Datos verificados: Starter 49/41/34 € · Pro 89/76/62 € · Business 159/135/
 ```ts
 type PaywallBannerProps = { variant: "inline"|"overlay"|"sidebar"|"quota"; title: string; description?: string; feature?: string; requiredPlan?: "pro"|"business"; usage?: { used: number; limit: number; period: string }; onUpgrade(): void; onDismiss?(): void }
 ```
-- **inline** (arriba de resultados): `rounded-xl border border-primary/30 bg-brand-subtle px-4 py-3 flex items-center gap-3`; icono `Sparkles size-5 text-primary`; texto `text-sm` **título** + desc muted; Button lime sm "Mejorar a Pro" `ml-auto`; X dismiss ghost icon-sm.
+- **inline** (arriba de resultados): `rounded-xl border border-border-strong bg-brand-subtle px-4 py-3 flex items-center gap-3`; icono `Sparkles size-5 text-foreground`; texto `text-sm` **título** + desc muted; Button `action` sm "Mejorar a Pro" `ml-auto`; X dismiss ghost icon-sm.
 - **overlay** (sobre contenido bloqueado: filas 26+, filtros avanzados, métricas): contenedor `relative`; contenido `blur-sm pointer-events-none select-none`; overlay `absolute inset-0 grid place-items-center bg-gradient-to-b from-background/0 via-background/80 to-background`; card central `rounded-2xl border bg-background p-6 shadow-pop max-w-sm text-center space-y-3` + `Lock` en `size-10 rounded-xl bg-muted`.
-- **sidebar**: tarjeta en footer del sidebar `rounded-xl bg-sidebar-accent p-3 space-y-2`: `text-sm font-semibold` "Plan Starter", Progress `h-1.5 bg-white/10 [&>div]:bg-brand-lime` "23/30 búsquedas esta semana", Button lime xs w-full "Mejorar plan".
-- **quota** (al agotar): Modal md con título "Has alcanzado tu límite semanal", uso, comparativa mini Starter vs Pro y CTA lime (fucsia).
+- **sidebar**: tarjeta en footer del sidebar `rounded-xl bg-sidebar-accent p-3 space-y-2`: `text-sm font-semibold` "Plan Starter", Progress `h-1.5 bg-white/10 [&>div]:bg-foreground` "23/30 búsquedas esta semana", Button `action` xs w-full "Mejorar plan".
+- **quota** (al agotar): Modal md con título "Has alcanzado tu límite semanal", uso, comparativa mini Starter vs Pro y CTA `action`.
 
 ---
 
