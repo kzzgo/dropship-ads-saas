@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -101,7 +102,7 @@ export default function KeysSettingsPage() {
         <h1 className="text-xl font-semibold">API keys</h1>
         <p className="text-sm text-muted-foreground">
           Se cifran en el servidor (AES-256-GCM). Solo verás los últimos 4
-          caracteres. Claude y kie.ai son obligatorias para usar el generador.
+          caracteres. Claude y kie.ai solo hacen falta para el generador. <Link href="/onboarding" className="underline">Volver a la configuración inicial</Link>.
         </p>
       </div>
       {error && <p className="text-sm text-destructive">{error}</p>}

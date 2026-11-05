@@ -1,8 +1,7 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
-import { listUserProviderKeys } from "@/lib/user-keys";
 
-/** POST — marks onboarding done. Requires both claude and kie keys saved. */
+/** POST — marks onboarding done. Las keys son opcionales. */
 export async function POST() {
   const supabase = await createClient();
   const {
@@ -14,13 +13,6 @@ export async function POST() {
   }
 
   try {
-    const providers = (await listUserProviderKeys(user.id)).map((k) => k.provider);
-    if (!providers.includes("claude") || !providers.includes("kie")) {
-      return NextResponse.json(
-        { error: "missing_keys", message: "Claude y kie.ai son obligatorias." },
-        { status: 400 },
-      );
-    }
     const { error: uErr } = await supabase
       .from("profiles")
       .update({ onboarded_at: new Date().toISOString() })

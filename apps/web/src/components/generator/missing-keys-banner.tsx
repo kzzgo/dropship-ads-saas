@@ -10,9 +10,9 @@ export function MissingKeysBanner() {
     >
       <KeyRound className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
       <div className="space-y-2">
-        <p>Añade tus API keys de Claude y kie.ai para generar</p>
+        <p>Conecta tus API keys de Claude y kie.ai para generar</p>
         <Button size="xs" asChild>
-          <Link href="/settings/keys">Configurar keys</Link>
+          <Link href="/settings/keys">Conecta tus API keys</Link>
         </Button>
       </div>
     </div>
