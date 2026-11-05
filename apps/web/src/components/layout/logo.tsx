@@ -2,7 +2,7 @@ import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 import { cn } from "@/lib/utils";
 
-// = docs/specs/design/logo/winsignal-pulse-mark-mono.svg
+// = docs/specs/design/logo/ (Pulse Mark mono)
 export function PulseMark({ className }: { className?: string }) {
   return (
     <svg
