@@ -1,9 +1,11 @@
 "use client";
 
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useState, useTransition } from "react";
+import { useState, useTransition } from "react";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { MultiSelect } from "@/components/ui/multi-select";
+import { SearchInput } from "@/components/ui/search-input";
 import {
   Select,
   SelectContent,
@@ -12,27 +14,39 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
+import { csv } from "@/components/ads/filter-params";
+import { DEFAULT_COUNTRIES, EU_UK_COUNTRIES } from "@/lib/countries";
+import { DAYS_ACTIVE_MAX } from "@/lib/ads-constants";
 import {
-  COUNTRY_LABELS,
   CTA_LABELS,
+  DATE_PRESET_LABELS,
   FORMAT_LABELS,
   NICHE_LABELS,
   PLATFORM_LABELS,
+  SORT_LABELS,
 } from "@/lib/labels";
-import type {
-  AdCta,
-  AdFormat,
-  AdSort,
-  CountryCode,
-  Niche,
-  Platform,
-} from "@/types";
-import { Separator } from "@/components/ui/separator";
+import { cn } from "@/lib/utils";
+import type { AdCta, AdFormat, AdSort, DatePreset, Niche, Platform } from "@/types";
+
+const COUNTRY_OPTIONS = EU_UK_COUNTRIES.map((c) => ({
+  value: c.code,
+  label: `${c.flag} ${c.name}`,
+}));
+
+// TikTok y Google llegarán después del MVP (solo Meta).
+const PLATFORM_OPTIONS = (Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => ({
+  value: p,
+  label: PLATFORM_LABELS[p],
+  disabled: p !== "meta",
+  badge: p !== "meta" ? (
+    <Badge variant="soon" size="sm">
+      Pronto
+    </Badge>
+  ) : undefined,
+}));
 
 function FieldLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="text-xs font-medium text-muted-foreground">{children}</div>
-  );
+  return <div className="text-xs font-medium text-muted-foreground">{children}</div>;
 }
 
 export function AdFiltersPanel() {
@@ -42,21 +56,20 @@ export function AdFiltersPanel() {
   const [pending, startTransition] = useTransition();
 
   const daysMin = Number(searchParams.get("daysMin") ?? 0);
-  const daysMax = Number(searchParams.get("daysMax") ?? 90);
-  const [range, setRange] = useState<[number, number]>([daysMin, daysMax]);
+  const daysMax = Number(searchParams.get("daysMax") ?? DAYS_ACTIVE_MAX);
+  // Borrador mientras se arrastra; al confirmar se vuelve al valor de la URL.
+  const [draft, setDraft] = useState<[number, number] | null>(null);
+  const range = draft ?? [daysMin, daysMax];
 
-  useEffect(() => {
-    setRange([daysMin, daysMax]);
-  }, [daysMin, daysMax]);
+  function push(params: URLSearchParams) {
+    const qs = params.toString();
+    startTransition(() => {
+      router.push(qs ? `${pathname}?${qs}` : pathname);
+    });
+  }
 
   function setParam(key: string, value?: string) {
-    const params = new URLSearchParams(searchParams.toString());
-    if (!value || value === "all") params.delete(key);
-    else params.set(key, value);
-    params.delete("page");
-    startTransition(() => {
-      router.push(`${pathname}?${params.toString()}`);
-    });
+    setMany({ [key]: value });
   }
 
   function setMany(entries: Record<string, string | undefined>) {
@@ -66,84 +79,67 @@ export function AdFiltersPanel() {
       else params.set(k, v);
     });
     params.delete("page");
-    startTransition(() => {
-      router.push(`${pathname}?${params.toString()}`);
-    });
+    push(params);
   }
 
   function clearAll() {
     startTransition(() => router.push(pathname));
   }
 
+  const countries = csv(searchParams.get("countries"));
+  const platforms = csv(searchParams.get("platforms"));
+
   return (
-    <div className={`space-y-4 ${pending ? "opacity-70" : ""}`}>
+    <div
+      className={cn(
+        "space-y-4 rounded-xl border bg-card p-4",
+        pending && "opacity-70",
+      )}
+    >
       <div className="flex items-center justify-between">
         <h2 className="text-sm font-semibold">Filtros</h2>
-        <Button variant="ghost" size="sm" onClick={clearAll}>
+        <Button variant="ghost" size="xs" onClick={clearAll}>
           Limpiar
         </Button>
       </div>
 
       <div className="space-y-2">
         <FieldLabel>Texto</FieldLabel>
-        <Input
+        <SearchInput
           key={searchParams.get("q") ?? "q"}
           defaultValue={searchParams.get("q") ?? ""}
           placeholder="Headline, copy, página…"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              setParam("q", (e.target as HTMLInputElement).value);
-            }
-          }}
+          className="[&_input]:h-8 [&_input]:text-sm"
+          onSearch={(v) => setParam("q", v.trim())}
+          onClear={() => setParam("q", undefined)}
         />
       </div>
 
       <div className="space-y-2">
-        <FieldLabel>País</FieldLabel>
-        <Select
-          value={searchParams.get("country") ?? "all"}
-          onValueChange={(v) => setParam("country", v)}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue placeholder="Todos" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todos</SelectItem>
-            {(Object.keys(COUNTRY_LABELS) as CountryCode[]).map((c) => (
-              <SelectItem key={c} value={c}>
-                {COUNTRY_LABELS[c]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <FieldLabel>Países</FieldLabel>
+        <MultiSelect
+          options={COUNTRY_OPTIONS}
+          value={countries}
+          onChange={(v) => setParam("countries", v.join(","))}
+          placeholder={`${DEFAULT_COUNTRIES.join(", ")} (por defecto)`}
+          searchPlaceholder="Buscar país…"
+        />
       </div>
 
       <div className="space-y-2">
-        <FieldLabel>Plataforma</FieldLabel>
-        <Select
-          value={searchParams.get("platform") ?? "all"}
-          onValueChange={(v) => setParam("platform", v)}
-        >
-          <SelectTrigger className="w-full">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">Todas</SelectItem>
-            {(Object.keys(PLATFORM_LABELS) as Platform[]).map((p) => (
-              <SelectItem key={p} value={p}>
-                {PLATFORM_LABELS[p]}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <FieldLabel>Plataformas</FieldLabel>
+        <MultiSelect
+          options={PLATFORM_OPTIONS}
+          value={platforms}
+          onChange={(v) => setParam("platforms", v.join(","))}
+          placeholder="Todas"
+          searchPlaceholder="Buscar plataforma…"
+        />
       </div>
 
       <div className="space-y-2">
         <FieldLabel>Formato</FieldLabel>
-        <Select
-          value={searchParams.get("format") ?? "all"}
-          onValueChange={(v) => setParam("format", v)}
-        >
+        <Select value={searchParams.get("format") ?? "all"} onValueChange={(v) => setParam("format", v)}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -160,10 +156,7 @@ export function AdFiltersPanel() {
 
       <div className="space-y-2">
         <FieldLabel>Nicho</FieldLabel>
-        <Select
-          value={searchParams.get("niche") ?? "all"}
-          onValueChange={(v) => setParam("niche", v)}
-        >
+        <Select value={searchParams.get("niche") ?? "all"} onValueChange={(v) => setParam("niche", v)}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -180,10 +173,7 @@ export function AdFiltersPanel() {
 
       <div className="space-y-2">
         <FieldLabel>CTA</FieldLabel>
-        <Select
-          value={searchParams.get("cta") ?? "all"}
-          onValueChange={(v) => setParam("cta", v)}
-        >
+        <Select value={searchParams.get("cta") ?? "all"} onValueChange={(v) => setParam("cta", v)}>
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
@@ -198,61 +188,64 @@ export function AdFiltersPanel() {
         </Select>
       </div>
 
-      <div className="space-y-3">
-        <FieldLabel>
-          Días activos: {range[0]} – {range[1]}
-        </FieldLabel>
-        <Slider
-          min={0}
-          max={90}
-          step={1}
-          value={range}
-          onValueChange={(v) => setRange([v[0] ?? 0, v[1] ?? 90])}
-          onValueCommit={(v) =>
-            setMany({
-              daysMin: String(v[0] ?? 0),
-              daysMax: String(v[1] ?? 90),
-            })
-          }
-        />
-      </div>
-
-      <div className="grid grid-cols-2 gap-2">
-        <div className="space-y-2">
-          <FieldLabel>Desde</FieldLabel>
-          <Input
-            type="date"
-            key={`from-${searchParams.get("dateFrom")}`}
-            defaultValue={searchParams.get("dateFrom") ?? ""}
-            onChange={(e) => setParam("dateFrom", e.target.value || undefined)}
-          />
-        </div>
-        <div className="space-y-2">
-          <FieldLabel>Hasta</FieldLabel>
-          <Input
-            type="date"
-            key={`to-${searchParams.get("dateTo")}`}
-            defaultValue={searchParams.get("dateTo") ?? ""}
-            onChange={(e) => setParam("dateTo", e.target.value || undefined)}
-          />
-        </div>
-      </div>
-
-      <Separator />
-
       <div className="space-y-2">
-        <FieldLabel>Ordenar</FieldLabel>
+        <FieldLabel>Fecha</FieldLabel>
         <Select
-          value={(searchParams.get("sort") as AdSort) ?? "days_active"}
-          onValueChange={(v) => setParam("sort", v)}
+          value={searchParams.get("datePreset") ?? "all"}
+          onValueChange={(v) => setParam("datePreset", v)}
         >
           <SelectTrigger className="w-full">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="days_active">Días activos</SelectItem>
-            <SelectItem value="recent">Más recientes</SelectItem>
-            <SelectItem value="engagement">Engagement</SelectItem>
+            {(Object.keys(DATE_PRESET_LABELS) as DatePreset[]).map((d) => (
+              <SelectItem key={d} value={d}>
+                {DATE_PRESET_LABELS[d]}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <FieldLabel>Días activos</FieldLabel>
+          <span className="text-xs tabular">
+            {range[0]} – {range[1] >= DAYS_ACTIVE_MAX ? `${DAYS_ACTIVE_MAX}+` : range[1]}
+          </span>
+        </div>
+        <Slider
+          min={0}
+          max={DAYS_ACTIVE_MAX}
+          step={1}
+          value={range}
+          aria-label="Días activos"
+          onValueChange={(v) => setDraft([v[0] ?? 0, v[1] ?? DAYS_ACTIVE_MAX])}
+          onValueCommit={(v) => {
+            setDraft(null);
+            setMany({
+              daysMin: v[0] ? String(v[0]) : undefined,
+              daysMax: (v[1] ?? DAYS_ACTIVE_MAX) < DAYS_ACTIVE_MAX ? String(v[1]) : undefined,
+            });
+          }}
+        />
+      </div>
+
+      <div className="space-y-2">
+        <FieldLabel>Ordenar</FieldLabel>
+        <Select
+          value={searchParams.get("sort") ?? "score_total"}
+          onValueChange={(v) => setParam("sort", v === "score_total" ? undefined : v)}
+        >
+          <SelectTrigger className="w-full">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {(Object.keys(SORT_LABELS) as AdSort[]).map((s) => (
+              <SelectItem key={s} value={s}>
+                {SORT_LABELS[s]}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
