@@ -7,7 +7,7 @@ ad_creative_link_descriptions, ad_snapshot_url, publisher_platforms, languages, 
 eu_total_reach (proxy engagement, solo UE/UK).
 Nota: la API no expone CTA, landing_url ni media urls directas → quedan None/[] (snapshot_url en media_urls).
 """
-import asyncio, json
+import asyncio, json, re
 from datetime import datetime, date, timezone
 from pathlib import Path
 from typing import Optional
@@ -19,6 +19,7 @@ from ..models import Ad, Snapshot
 from ..proxies import ProxyPool, backoff_delay
 from ..variants import creative_hash
 
+VIDEO_RE = re.compile(r"\.(mp4|mov|webm|m3u8)(\?|$)", re.I)
 FIXTURE = Path(__file__).resolve().parents[2] / "fixtures" / "sample_ad.json"
 FIELDS = ("id,page_id,page_name,ad_delivery_start_time,ad_delivery_stop_time,ad_creative_bodies,"
           "ad_creative_link_titles,ad_creative_link_captions,ad_creative_link_descriptions,ad_snapshot_url,"
@@ -49,12 +50,16 @@ class MetaAdapter(PlatformAdapter):
             url, params = data.get("paging", {}).get("next"), None  # 'next' ya incluye params
         return out[:limit]
 
-    async def search_ads(self, query, countries=None, limit=200):
+    async def search_ads(self, query, countries=None, limit=200, niche: Optional[str] = None,
+                         media_type: Optional[str] = None):
+        """`niche` = scrape_jobs.niche; `media_type` (IMAGE|VIDEO) = filtro de la búsqueda, si el job lo fijó."""
         cs = self._countries(countries)
-        rows = self._fixture() if self.s.dry_run else await self._paginate(
-            {"search_terms": query, "ad_reached_countries": json.dumps(cs),
-             "ad_active_status": "ALL", "ad_type": "ALL"}, limit)
-        return [self._normalize(r, cs) for r in rows[:limit]]
+        mt = media_type.upper() if media_type and media_type.upper() in ("IMAGE", "VIDEO") else None
+        params = {"search_terms": query, "ad_reached_countries": json.dumps(cs),
+                  "ad_active_status": "ALL", "ad_type": "ALL"}
+        if mt: params["media_type"] = mt
+        rows = self._fixture() if self.s.dry_run else await self._paginate(params, limit)
+        return [self._normalize(r, cs, niche=niche, media_type=mt) for r in rows[:limit]]
 
     async def fetch_ad(self, ad_archive_id, page_id: Optional[str] = None, countries=None):
         """ads_archive no tiene filtro por id. Estrategia:
@@ -92,7 +97,27 @@ class MetaAdapter(PlatformAdapter):
                     if attempt == max_attempts - 1: raise
             await asyncio.sleep(backoff_delay(attempt))
 
-    def _normalize(self, r: dict, countries: list[str]) -> tuple[Ad, Snapshot]:
+    @staticmethod
+    def _format(r: dict, media: list[str], media_type: Optional[str]) -> Optional[str]:
+        """carousel (>1 card/imagen) > video > image según señales del creative; si no hay, media_type de la
+        búsqueda; si tampoco, None (no se inventa). El snapshot_url (página HTML) no cuenta como señal."""
+        cards = r.get("cards") if isinstance(r.get("cards"), list) else []
+        images = r.get("images") if isinstance(r.get("images"), list) else []
+        videos = r.get("videos") if isinstance(r.get("videos"), list) else []
+        direct = [] if media == [r.get("ad_snapshot_url")] else media
+        vid_urls = [u for u in direct if VIDEO_RE.search(u)]
+        img_urls = [u for u in direct if u not in vid_urls]
+        n_imgs = len(images) + len(img_urls)
+        if len(cards) > 1 or n_imgs > 1:
+            return "carousel"
+        if videos or vid_urls:
+            return "video"
+        if images or img_urls or len(cards) == 1:
+            return "image"
+        return {"IMAGE": "image", "VIDEO": "video"}.get(media_type or "")
+
+    def _normalize(self, r: dict, countries: list[str], niche: Optional[str] = None,
+                   media_type: Optional[str] = None) -> tuple[Ad, Snapshot]:
         now = datetime.now(timezone.utc)
         start = date.fromisoformat(r["ad_delivery_start_time"][:10]) if r.get("ad_delivery_start_time") else None
         stop = r.get("ad_delivery_stop_time")
@@ -109,7 +134,8 @@ class MetaAdapter(PlatformAdapter):
                 body=body, title=(r.get("ad_creative_link_titles") or [None])[0], cta=r.get("cta_text"),
                 media_urls=media, landing_url=landing, landing_domain=urlparse(landing).netloc if landing else None,
                 countries=locs or countries, creative_hash=creative_hash(body, page_id),
-                variants_count=1, eu_total_reach=reach, raw=r)
+                variants_count=1, eu_total_reach=reach, niche=niche,
+                format=self._format(r, media, media_type), raw=r)
         snap = Snapshot(ad_archive_id=ad.ad_archive_id, captured_at=now, is_active=ad.is_active,
                         days_active=days, eu_total_reach=reach)
         return ad, snap

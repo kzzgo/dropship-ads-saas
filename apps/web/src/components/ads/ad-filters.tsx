@@ -17,6 +17,7 @@ import { Slider } from "@/components/ui/slider";
 import { csv } from "@/components/ads/filter-params";
 import { DEFAULT_COUNTRIES, EU_UK_COUNTRIES } from "@/lib/countries";
 import { DAYS_ACTIVE_MAX } from "@/lib/ads-constants";
+import { SCORE_MIN_MAX, SCORE_MIN_STEP, parseAdFilters } from "@/lib/ads/filters";
 import {
   CTA_LABELS,
   DATE_PRESET_LABELS,
@@ -60,6 +61,9 @@ export function AdFiltersPanel() {
   // Borrador mientras se arrastra; al confirmar se vuelve al valor de la URL.
   const [draft, setDraft] = useState<[number, number] | null>(null);
   const range = draft ?? [daysMin, daysMax];
+  const scoreMinUrl = parseAdFilters({ score_min: searchParams.get("score_min") ?? undefined }).scoreMin ?? 0;
+  const [scoreDraft, setScoreDraft] = useState<number | null>(null);
+  const scoreMin = scoreDraft ?? scoreMinUrl;
 
   function push(params: URLSearchParams) {
     const qs = params.toString();
@@ -205,6 +209,25 @@ export function AdFiltersPanel() {
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <FieldLabel>Score mínimo</FieldLabel>
+          <span className="text-xs tabular">{scoreMin}</span>
+        </div>
+        <Slider
+          min={0}
+          max={SCORE_MIN_MAX}
+          step={SCORE_MIN_STEP}
+          value={[scoreMin]}
+          aria-label="Score mínimo"
+          onValueChange={(v) => setScoreDraft(v[0] ?? 0)}
+          onValueCommit={(v) => {
+            setScoreDraft(null);
+            setParam("score_min", v[0] ? String(v[0]) : undefined);
+          }}
+        />
       </div>
 
       <div className="space-y-3">

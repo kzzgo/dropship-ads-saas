@@ -146,6 +146,8 @@ export interface AdFilters {
   format?: AdFormat;
   niche?: Niche;
   cta?: AdCta;
+  /** Score mínimo 0-100 (`score_total >= scoreMin`). */
+  scoreMin?: number;
   daysMin?: number;
   daysMax?: number;
   datePreset?: DatePreset;

@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { csv } from "@/components/ads/filter-params";
 import { DAYS_ACTIVE_MAX } from "@/lib/ads-constants";
+import { parseAdFilters } from "@/lib/ads/filters";
 import { countryName } from "@/lib/countries";
 import { formatNumber } from "@/lib/format";
 import {
@@ -63,6 +64,15 @@ export function ActiveFilterChips({ total }: { total: number }) {
   for (const [key, label, map] of simple) {
     const v = get(key);
     if (v) chips.push({ key, label, text: map[v] ?? v, remove: { [key]: undefined } });
+  }
+  const scoreMin = parseAdFilters({ score_min: get("score_min") }).scoreMin;
+  if (scoreMin) {
+    chips.push({
+      key: "score_min",
+      label: "Score mínimo",
+      text: `Score ≥ ${scoreMin}`,
+      remove: { score_min: undefined },
+    });
   }
   const preset = get("datePreset");
   if (preset && preset !== "all") {

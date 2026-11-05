@@ -29,6 +29,8 @@ export type AdRow = {
   creative_hash: string | null;
   eu_total_reach: number | string | null;
   score_total: number | string | null;
+  niche?: string | null;
+  format?: string | null;
   publisher_platforms: string[] | null;
   raw?: Record<string, unknown> | null;
 };
@@ -54,14 +56,14 @@ function rawString(raw: AdRow["raw"], key: string): string | undefined {
   return typeof v === "string" ? v : undefined;
 }
 
-/** Mapper DB → contrato `Ad`. Campos sin columna en 0002 (niche, format) salen de `raw` o defaults. */
+/** Mapper DB → contrato `Ad`. `niche`/`format`: columnas (0013) primero, luego `raw`, luego defaults. */
 export function mapAdRow(row: AdRow): Ad {
   const media = row.media_urls ?? [];
   const isVideo = media.some((u) => VIDEO_RE.test(u));
-  const rawFormat = rawString(row.raw, "format");
+  const storedFormat = (row.format ?? rawString(row.raw, "format") ?? "").toLowerCase();
   const format: AdFormat =
-    rawFormat === "image" || rawFormat === "video" || rawFormat === "carousel"
-      ? rawFormat
+    storedFormat === "image" || storedFormat === "video" || storedFormat === "carousel"
+      ? storedFormat
       : isVideo
         ? "video"
         : media.length > 1
@@ -80,7 +82,7 @@ export function mapAdRow(row: AdRow): Ad {
     body: row.body ?? "",
     cta: normalizeCta(row.cta),
     format,
-    niche: (rawString(row.raw, "niche") as Ad["niche"]) ?? "gadgets",
+    niche: ((row.niche ?? rawString(row.raw, "niche")) as Ad["niche"]) ?? "gadgets",
     days_active: row.days_active ?? 0,
     variants_count: row.variants_count ?? 1,
     creative_hash: row.creative_hash ?? "",
@@ -114,7 +116,7 @@ export function sanitizeSearch(q: string): string {
 }
 
 export const AD_SELECT =
-  "id,platform,ad_archive_id,page_id,advertiser,first_seen,last_seen,days_active,body,title,cta,media_urls,landing_url,countries,variants_count,creative_hash,eu_total_reach,score_total,publisher_platforms,raw";
+  "id,platform,ad_archive_id,page_id,advertiser,first_seen,last_seen,days_active,body,title,cta,media_urls,landing_url,countries,variants_count,creative_hash,eu_total_reach,score_total,niche,format,publisher_platforms,raw";
 
 export type FilterBuilder = {
   or(f: string): FilterBuilder;
@@ -134,8 +136,9 @@ export function applyAdFilters(qb: FilterBuilder, f: AdFilters): FilterBuilder {
   if (f.countries?.length) q = q.overlaps("countries", f.countries);
   if (f.platforms?.length) q = q.in("platform", f.platforms);
   if (f.cta) q = q.ilike("cta", f.cta);
-  if (f.niche) q = q.eq("raw->>niche", f.niche);
-  if (f.format) q = q.eq("raw->>format", f.format);
+  if (f.niche) q = q.eq("niche", f.niche);
+  if (f.format) q = q.eq("format", f.format);
+  if (typeof f.scoreMin === "number" && f.scoreMin > 0) q = q.gte("score_total", f.scoreMin);
   if (typeof f.daysMin === "number") q = q.gte("days_active", f.daysMin);
   if (typeof f.daysMax === "number") q = q.lte("days_active", f.daysMax);
   if (f.datePreset && f.datePreset !== "all") {

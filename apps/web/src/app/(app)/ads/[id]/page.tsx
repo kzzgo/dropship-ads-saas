@@ -99,7 +99,7 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
                     <p className="text-xs text-muted-foreground">{advertiser.activeAds} ads activos</p>
                   ) : null}
                 </div>
-                {advertiser ? (
+                {advertiser?.storeUrl ? (
                   <Button variant="outline" size="sm" asChild>
                     <a href={advertiser.storeUrl} target="_blank" rel="noopener noreferrer">
                       Ver tienda <ExternalLink />

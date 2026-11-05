@@ -11,74 +11,9 @@ import {
   type SnapshotRow,
 } from "@/lib/data/ads-db";
 import { ADS_PAGE_SIZE } from "@/lib/ads-constants";
-import { isEuUkCountry } from "@/lib/countries";
-import { CTA_LABELS, FORMAT_LABELS, NICHE_LABELS } from "@/lib/labels";
-import type {
-  Ad,
-  AdCta,
-  AdFilters,
-  AdFormat,
-  AdSnapshot,
-  AdSort,
-  DatePreset,
-  Niche,
-  PaginatedResult,
-  Platform,
-} from "@/types";
+export { parseAdFilters } from "@/lib/ads/filters";
+import type { Ad, AdFilters, AdSnapshot, AdSort, PaginatedResult } from "@/types";
 
-
-const PLATFORMS: Platform[] = ["meta", "tiktok", "google"];
-const SORTS: AdSort[] = ["score_total", "days_active", "recent"];
-const PRESETS: DatePreset[] = ["7", "30", "90", "all"];
-
-type RawParams = Record<string, string | string[] | undefined>;
-
-function first(v: string | string[] | undefined): string | undefined {
-  return Array.isArray(v) ? v[0] : v;
-}
-
-function list(v: string | string[] | undefined): string[] {
-  const raw = Array.isArray(v) ? v.join(",") : (v ?? "");
-  return [...new Set(raw.split(",").map((x) => x.trim()).filter(Boolean))];
-}
-
-function oneOf<T extends string>(
-  v: string | undefined,
-  allowed: readonly T[],
-): T | undefined {
-  return allowed.find((a) => a === v);
-}
-
-function int(v: string | undefined): number | undefined {
-  if (v === undefined || v.trim() === "") return undefined;
-  const n = Number(v);
-  return Number.isInteger(n) && n >= 0 ? n : undefined;
-}
-
-/** Parsea los `searchParams` de /ads (CSV en multi-valor) al contrato `AdFilters`. */
-export function parseAdFilters(params: RawParams): AdFilters {
-  const q = first(params.q)?.trim();
-  const countries = list(params.countries)
-    .map((c) => c.toUpperCase())
-    .filter(isEuUkCountry);
-  const platforms = list(params.platforms).filter((p): p is Platform =>
-    PLATFORMS.includes(p as Platform),
-  );
-  const page = int(first(params.page));
-  return {
-    q: q || undefined,
-    countries: countries.length ? countries : undefined,
-    platforms: platforms.length ? platforms : undefined,
-    format: oneOf(first(params.format), Object.keys(FORMAT_LABELS) as AdFormat[]),
-    niche: oneOf(first(params.niche), Object.keys(NICHE_LABELS) as Niche[]),
-    cta: oneOf(first(params.cta), Object.keys(CTA_LABELS) as AdCta[]),
-    daysMin: int(first(params.daysMin)),
-    daysMax: int(first(params.daysMax)),
-    datePreset: oneOf(first(params.datePreset), PRESETS),
-    sort: oneOf(first(params.sort), SORTS),
-    page: page && page > 0 ? page : undefined,
-  };
-}
 
 export type AdSearchResult = PaginatedResult<Ad> & {
   /** `true` si la búsqueda devolvió 402 quota_exceeded. */
@@ -157,6 +92,9 @@ export async function listAds(
   if (filters.format) items = items.filter((a) => a.format === filters.format);
   if (filters.niche) items = items.filter((a) => a.niche === filters.niche);
   if (filters.cta) items = items.filter((a) => a.cta === filters.cta);
+  if (typeof filters.scoreMin === "number") {
+    items = items.filter((a) => a.score_total >= filters.scoreMin!);
+  }
   if (typeof filters.daysMin === "number") {
     items = items.filter((a) => a.days_active >= filters.daysMin!);
   }
