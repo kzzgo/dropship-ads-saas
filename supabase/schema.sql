@@ -722,3 +722,52 @@ revoke execute on function public.upsert_shopify_store(uuid, text, bytea, bytea,
   from public, anon, authenticated;
 grant execute on function public.upsert_shopify_store(uuid, text, bytea, bytea, int, text)
   to service_role;
+
+-- 0008_ads_search_view.sql
+create or replace view public.ads_search
+with (security_invoker = true) as
+select
+  a.*,
+  coalesce(s.score_total, 0)::real as score_total,
+  coalesce(
+    array(select jsonb_array_elements_text(
+      case when jsonb_typeof(a.raw->'publisher_platforms') = 'array'
+           then a.raw->'publisher_platforms' else '[]'::jsonb end)),
+    '{}'
+  ) as publisher_platforms
+from public.ads a
+left join public.ad_scores s on s.ad_id = a.id and s.version = 'v1';
+grant select on public.ads_search to authenticated;
+
+-- 0009_collections_multi.sql
+
+alter table public.saved_ads drop constraint if exists saved_ads_user_id_ad_id_key;
+create unique index if not exists saved_ads_user_collection_ad_key
+  on public.saved_ads (user_id, collection_id, ad_id);
+create index if not exists saved_ads_collection_idx on public.saved_ads (collection_id);
+
+alter table public.collections add column if not exists updated_at timestamptz not null default now();
+create unique index if not exists collections_user_name_key
+  on public.collections (user_id, lower(name));
+alter table public.collections drop constraint if exists collections_name_len;
+alter table public.collections add constraint collections_name_len
+  check (char_length(btrim(name)) between 1 and 60);
+
+drop trigger if exists collections_set_updated_at on public.collections;
+create trigger collections_set_updated_at
+  before update on public.collections
+  for each row execute function public.handle_updated_at();
+
+drop policy if exists saved_ads_own on public.saved_ads;
+create policy saved_ads_own on public.saved_ads for all
+  using (auth.uid() = user_id)
+  with check (
+    auth.uid() = user_id
+    and (
+      collection_id is null
+      or exists (
+        select 1 from public.collections c
+        where c.id = collection_id and c.user_id = auth.uid()
+      )
+    )
+  );

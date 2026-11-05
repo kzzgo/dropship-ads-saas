@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import { SearchX } from "lucide-react";
+import { DatabaseZap, SearchX } from "lucide-react";
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActiveFilterChips } from "@/components/ads/active-filter-chips";
@@ -58,7 +58,13 @@ async function AdsExplorer({ searchParams }: { searchParams: SearchParams }) {
               </Button>
             </div>
           ) : null}
-          {result.items.length === 0 ? (
+          {result.catalogEmpty ? (
+            <EmptyState
+              icon={DatabaseZap}
+              title="Aún no hay ads: el worker está cargando datos"
+              description="En cuanto el worker importe anuncios de la Biblioteca de anuncios de Meta aparecerán aquí."
+            />
+          ) : result.items.length === 0 ? (
             <EmptyState
               icon={SearchX}
               title="Sin resultados con estos filtros"

@@ -1,4 +1,15 @@
 import { ads as mockAds } from "@/lib/mocks";
+import { createClient } from "@/lib/supabase/server";
+import { shouldUseMocks } from "@/lib/data/source";
+import {
+  AD_SELECT,
+  applyAdFilters,
+  mapAdRow,
+  mapSnapshotRows,
+  type AdRow,
+  type FilterBuilder,
+  type SnapshotRow,
+} from "@/lib/data/ads-db";
 import { ADS_PAGE_SIZE } from "@/lib/ads-constants";
 import { isEuUkCountry } from "@/lib/countries";
 import { CTA_LABELS, FORMAT_LABELS, NICHE_LABELS } from "@/lib/labels";
@@ -72,7 +83,49 @@ export function parseAdFilters(params: RawParams): AdFilters {
 export type AdSearchResult = PaginatedResult<Ad> & {
   /** `true` si la búsqueda devolvió 402 quota_exceeded. */
   quotaExceeded?: boolean;
+  /** `true` si la tabla `ads` está vacía (sin filtros): el worker aún no ha cargado datos. */
+  catalogEmpty?: boolean;
 };
+
+export { shouldUseMocks as shouldUseMockAds } from "@/lib/data/source";
+
+const SORT_COLUMN: Record<AdSort, string> = {
+  score_total: "score_total",
+  days_active: "days_active",
+  recent: "last_seen",
+};
+
+async function listAdsDb(filters: AdFilters): Promise<AdSearchResult> {
+  const supabase = await createClient();
+  const pageSize = filters.pageSize ?? ADS_PAGE_SIZE;
+  const page = Math.max(1, filters.page ?? 1);
+  const from = (page - 1) * pageSize;
+  const base = supabase.from("ads_search").select(AD_SELECT, { count: "exact" });
+  // Los filtros de supabase-js mutan el builder y devuelven `this`.
+  applyAdFilters(base as unknown as FilterBuilder, filters);
+  const query = base
+    .order(SORT_COLUMN[filters.sort ?? "score_total"], { ascending: false })
+    .order("id", { ascending: false })
+    .range(from, from + pageSize - 1);
+  const { data, count, error } = await query;
+  if (error) throw new Error(`ads_search: ${error.message}`);
+  const total = count ?? 0;
+  let catalogEmpty = false;
+  if (total === 0) {
+    const { count: all } = await supabase
+      .from("ads")
+      .select("id", { count: "exact", head: true });
+    catalogEmpty = (all ?? 0) === 0;
+  }
+  return {
+    items: ((data ?? []) as unknown as AdRow[]).map(mapAdRow),
+    total,
+    page,
+    pageSize,
+    pageCount: Math.max(1, Math.ceil(total / pageSize)),
+    catalogEmpty,
+  };
+}
 
 /**
  * Hoy filtra mocks; mañana consultará la búsqueda real.
@@ -81,7 +134,7 @@ export type AdSearchResult = PaginatedResult<Ad> & {
 export async function listAds(
   filters: AdFilters = {},
 ): Promise<AdSearchResult> {
-  await Promise.resolve();
+  if (!shouldUseMocks()) return listAdsDb(filters);
   let items = [...mockAds];
 
   const q = filters.q?.trim().toLowerCase();
@@ -140,7 +193,17 @@ export async function listAds(
 }
 
 export async function getAdById(id: string): Promise<Ad | null> {
-  await Promise.resolve();
+  if (!shouldUseMocks()) {
+    if (!/^\d+$/.test(id)) return null;
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("ads_search")
+      .select(AD_SELECT)
+      .eq("id", id)
+      .maybeSingle();
+    if (error) throw new Error(`ads_search: ${error.message}`);
+    return data ? mapAdRow(data as unknown as AdRow) : null;
+  }
   return mockAds.find((a) => a.id === id) ?? null;
 }
 
@@ -148,18 +211,36 @@ export async function listAdsByAdvertiser(
   advertiserId: string,
   excludeAdId?: string,
 ): Promise<Ad[]> {
-  await Promise.resolve();
+  if (!shouldUseMocks()) {
+    const supabase = await createClient();
+    let q = supabase.from("ads_search").select(AD_SELECT).eq("page_id", advertiserId);
+    if (excludeAdId) q = q.neq("id", excludeAdId);
+    const { data, error } = await q.order("score_total", { ascending: false }).limit(8);
+    if (error) throw new Error(`ads_search: ${error.message}`);
+    return ((data ?? []) as unknown as AdRow[]).map(mapAdRow);
+  }
   return mockAds.filter(
     (a) => a.page_id === advertiserId && a.id !== excludeAdId,
   );
 }
 
 /**
- * Histórico del alcance UE por snapshot (mock determinista, acumulativo hasta `eu_total_reach`).
- * // INTEGRATION(GET /api/ads/:id): snapshots
+ * Histórico del alcance UE. BD: `ad_snapshots` reales (sin datos → [] y el detalle oculta el gráfico).
+ * Mocks: serie determinista solo para desarrollo.
  */
 export async function getAdSnapshots(id: string): Promise<AdSnapshot[]> {
-  await Promise.resolve();
+  if (!shouldUseMocks()) {
+    if (!/^\d+$/.test(id)) return [];
+    const supabase = await createClient();
+    const { data, error } = await supabase
+      .from("ad_snapshots")
+      .select("captured_at,eu_total_reach")
+      .eq("ad_id", id)
+      .order("captured_at", { ascending: true })
+      .limit(120);
+    if (error) throw new Error(`ad_snapshots: ${error.message}`);
+    return mapSnapshotRows((data ?? []) as SnapshotRow[]);
+  }
   const ad = mockAds.find((a) => a.id === id);
   if (!ad || ad.eu_total_reach === null) return [];
   const points = Math.min(Math.max(ad.days_active, 2), 12);
