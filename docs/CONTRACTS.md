@@ -14,7 +14,7 @@ AES-256-GCM. `ENCRYPTION_KEY` = 32 bytes base64 (v1), rotación con `ENCRYPTION_
 Respuesta `/api/ads/search`: `{items: Ad[], next_cursor?, job_id?, source:"cache"|"queued"}`.
 
 ## Shopify
-`shopify_stores(user_id, shop_domain, access_token_ciphertext, access_token_iv, key_version, scopes, uninstalled_at)`; scopes `read_products,read_orders`; Admin API `2026-10`. `/api/shopify/stats` → `{range, currency, totalSales, orderCount, aov, topProducts[]}` (ver `lib/shopify/stats.ts`).
+`shopify_stores(user_id, shop_domain, access_token_ciphertext, access_token_iv, key_version, scopes, uninstalled_at)`; scopes `read_products,read_orders`; Admin API `2026-10`. `/api/shopify/stats` → `{range, currency, totalSales, orderCount, aov, topProducts[]}` (ver `lib/shopify/stats.ts`); además incluye `shop`, `from`, `to` (ISO). `topProducts[]` = `{productId,title,quantity,revenue}`. Errores stats: `400` shop/range · `401` · `404` tienda ajena/inexistente · `409` desinstalada o `{code:"shopify_reauth_required"}` (Admin API 401) · `429` rate limit · `502` proveedor.
 
 ## Generador
 `POST /api/generator/runs {preset_id, variables, source_ad_id?}` → `{id, status}`; estados en `lib/ai/types.ts`. Storage: `generations/{user_id}/{run_id}/...`.

@@ -4,6 +4,20 @@ import { getUserIdFromRequest } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { decryptTokenColumns } from "@/lib/shopify/token-store";
 import { fetchStoreStats, type StatsRange } from "@/lib/shopify/stats";
+import { ShopifyAuthError } from "@/lib/shopify/graphql";
+
+// Rate limit in-memory (por instancia): máx. 20 peticiones/min por usuario.
+const RATE_LIMIT = 20;
+const RATE_WINDOW_MS = 60_000;
+const hits = new Map<string, number[]>();
+
+function rateLimited(userId: string): boolean {
+  const now = Date.now();
+  const recent = (hits.get(userId) ?? []).filter((t) => now - t < RATE_WINDOW_MS);
+  recent.push(now);
+  hits.set(userId, recent);
+  return recent.length > RATE_LIMIT;
+}
 
 /**
  * GET /api/shopify/stats?shop=tienda.myshopify.com&range=7d|30d
@@ -13,6 +27,10 @@ export async function GET(req: NextRequest) {
     const userId = await getUserIdFromRequest(req);
     if (!userId) {
       return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+    }
+
+    if (rateLimited(userId)) {
+      return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
     }
 
     const shop = normalizeShopDomain(req.nextUrl.searchParams.get("shop"));
@@ -38,7 +56,8 @@ export async function GET(req: NextRequest) {
       .maybeSingle();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error("shopify stats: lookup failed", error.message);
+      return NextResponse.json({ error: "Error interno" }, { status: 500 });
     }
     if (!data || data.user_id !== userId) {
       return NextResponse.json({ error: "Tienda no encontrada" }, { status: 404 });
@@ -59,10 +78,30 @@ export async function GET(req: NextRequest) {
       access_token_iv: data.access_token_iv,
       key_version: data.key_version,
     });
-    const stats = await fetchStoreStats(shop, accessToken, range);
-    return NextResponse.json(stats);
+    try {
+      const stats = await fetchStoreStats(shop, accessToken, range);
+      return NextResponse.json(stats);
+    } catch (err) {
+      if (err instanceof ShopifyAuthError) {
+        await supabase
+          .from("shopify_stores")
+          .update({
+            access_token_ciphertext: null,
+            access_token_iv: null,
+            uninstalled_at: new Date().toISOString(),
+          })
+          .eq("shop_domain", shop)
+          .eq("user_id", userId);
+        return NextResponse.json(
+          { error: "Hay que volver a autorizar la tienda", code: "shopify_reauth_required" },
+          { status: 409 },
+        );
+      }
+      console.error("shopify stats: provider error", err instanceof Error ? err.message : err);
+      return NextResponse.json({ error: "Shopify no responde" }, { status: 502 });
+    }
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error interno";
-    return NextResponse.json({ error: message }, { status: 500 });
+    console.error("shopify stats: unexpected", err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: "Error interno" }, { status: 500 });
   }
 }

@@ -106,7 +106,23 @@ export interface Collection {
   updatedAt: string;
 }
 
+/** Contrato `/api/shopify/stats` (fase 1, sin ROAS). */
+export type ShopifyStatsRange = "7d" | "30d";
+
 export interface ShopifyStats {
+  shop?: string;
+  range: ShopifyStatsRange;
+  from?: string;
+  to?: string;
+  currency: string;
+  totalSales: number;
+  orderCount: number;
+  aov: number;
+  topProducts: { productId: string; title: string; quantity: number; revenue: number }[];
+}
+
+/** Forma antigua (con ROAS) usada solo por el mock legado. */
+export interface ShopifyMockStats {
   storeName: string;
   currency: string;
   revenue30d: number;

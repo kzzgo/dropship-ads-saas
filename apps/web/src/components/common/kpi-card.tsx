@@ -12,20 +12,27 @@ export function KpiCard({
   delta,
   variant = "default",
   loading = false,
+  className,
+  children,
 }: {
   label: ReactNode;
-  value: ReactNode;
+  value?: ReactNode;
   hint?: string;
   icon?: LucideIcon;
   delta?: number;
   variant?: "default" | "mini";
   loading?: boolean;
+  className?: string;
+  /** Contenido libre en lugar de value (p. ej. tarjeta bloqueada). */
+  children?: ReactNode;
 }) {
   const mini = variant === "mini";
   return (
     <div
       className={cn(
+        "relative overflow-hidden",
         mini ? "rounded-lg bg-muted/50 p-3" : "min-h-[104px] rounded-xl border bg-card p-4",
+        className,
       )}
     >
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
@@ -42,7 +49,7 @@ export function KpiCard({
               mini ? "text-lg" : "text-3xl tracking-tight",
             )}
           >
-            {value}
+            {children ?? value}
           </div>
         )}
         {delta !== undefined && !loading ? (
