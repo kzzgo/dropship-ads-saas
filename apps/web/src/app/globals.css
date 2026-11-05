@@ -283,6 +283,126 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* ===================== GLASS (addendum v3) ===================== */
+:root {
+  /* relleno: blanco 3 / 4,5 / 6 % sobre negro */
+  --glass-bg-subtle: oklch(1 0 0 / 0.03);
+  --glass-bg: oklch(1 0 0 / 0.045);
+  --glass-bg-strong: oklch(1 0 0 / 0.06);
+  /* desenfoque del fondo (se usa en backdrop-filter) */
+  --glass-blur: blur(16px) saturate(140%);
+  --glass-blur-strong: blur(20px) saturate(160%);
+  /* borde hairline 1 px blanco 10 % (8–12 %) */
+  --glass-border: oklch(1 0 0 / 0.10);
+  --glass-border-hover: oklch(1 0 0 / 0.16);
+  /* brillo superior: línea + degradado que muere al 40 % */
+  --glass-highlight: linear-gradient(180deg, oklch(1 0 0 / 0.20) 0%, oklch(1 0 0 / 0.04) 18%, oklch(1 0 0 / 0) 40%);
+  --glass-highlight-line: oklch(1 0 0 / 0.22);
+  /* borde metal plata (gris, nunca verde): #FFFFFF → #9A9A9A → #3D3D3D → #D4D4D4 */
+  --glass-border-metal: linear-gradient(160deg,
+    oklch(1 0 0 / 0.55) 0%,
+    oklch(0.6862 0 0 / 0.35) 28%,
+    oklch(0.3500 0 0 / 0.20) 55%,
+    oklch(0.8699 0 0 / 0.45) 100%);
+  /* fallback opaco sin backdrop-filter / reduced-transparency */
+  --glass-fallback: oklch(0.1822 0 0);         /* #121212 = card */
+  --glass-fallback-strong: oklch(0.2178 0 0);  /* #1A1A1A = elevated */
+  /* sombras */
+  --shadow-glass:
+    inset 0 1px 0 oklch(1 0 0 / 0.08),
+    0 1px 2px oklch(0 0 0 / 0.5),
+    0 12px 32px -12px oklch(0 0 0 / 0.7);
+  --shadow-glass-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.12),
+    0 0 0 1px oklch(1 0 0 / 0.06),
+    0 0 32px oklch(1 0 0 / 0.06),
+    0 20px 48px -16px oklch(0 0 0 / 0.8);
+}
+
+@theme inline {
+  --color-glass: var(--glass-bg);
+  --color-glass-subtle: var(--glass-bg-subtle);
+  --color-glass-strong: var(--glass-bg-strong);
+  --color-glass-border: var(--glass-border);
+  --color-glass-border-hover: var(--glass-border-hover);
+  --shadow-glass: var(--shadow-glass);
+  --shadow-glass-hover: var(--shadow-glass-hover);
+}
+
+/* Cristal base: fondo + blur + hairline + brillo superior */
+@utility glass {
+  background-color: var(--glass-bg);
+  background-image: var(--glass-highlight);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-glass);
+}
+@utility glass-subtle { background-color: var(--glass-bg-subtle); }
+@utility glass-strong {
+  background-color: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur-strong);
+  backdrop-filter: var(--glass-blur-strong);
+}
+
+/* Cristal con borde metal plata (técnica padding-box / border-box).
+   El fondo interior debe ser OPACO en la capa padding-box para que el
+   gradiente solo asome en el borde: se mezcla el cristal sobre #0A0A0A. */
+@utility glass-metal {
+  border: 1px solid transparent;
+  background:
+    var(--glass-highlight) padding-box,
+    linear-gradient(var(--glass-bg-strong), var(--glass-bg-strong)) padding-box,
+    linear-gradient(oklch(0.1448 0 0 / 0.72), oklch(0.1448 0 0 / 0.72)) padding-box,
+    var(--glass-border-metal) border-box;
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-glass);
+}
+
+/* Alternativa si el interior debe ser 100 % transparente (sin velo #0A0A0A):
+   borde con máscara en un ::before (no usar junto con overflow-hidden en el padre). */
+.glass-metal-mask { position: relative; isolation: isolate; }
+.glass-metal-mask::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1px;
+  background: var(--glass-border-metal);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+  pointer-events: none; z-index: -1;
+}
+
+/* Fallback: navegadores sin backdrop-filter → superficie opaca */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-strong, .glass-metal { background-color: var(--glass-fallback); }
+  .glass-strong { background-color: var(--glass-fallback-strong); }
+}
+/* Accesibilidad: el usuario pide menos transparencia → opaco, sin blur */
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-subtle, .glass-strong, .glass-metal {
+    background-color: var(--glass-fallback);
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  .glass-metal {
+    background:
+      linear-gradient(var(--glass-fallback), var(--glass-fallback)) padding-box,
+      var(--glass-border-metal) border-box;
+  }
+}
+
+/* Hover tilt + glare (glass.md §c) — solo cards de presentación */
+.glass-tilt { transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
+  transition: transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 200ms, border-color 200ms; position: relative; }
+.glass-tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.10), transparent 60%);
+  transition: opacity 200ms; }
+@media (hover: hover) and (pointer: fine) {
+  .glass-tilt:hover { box-shadow: var(--shadow-glass-hover); }
+  .glass-tilt:hover::after { opacity: 1; }
+  .glass-tilt[data-tilting="true"] { transition: box-shadow 200ms, border-color 200ms; }
+}
+@media (prefers-reduced-motion: reduce) { .glass-tilt { transform: none !important; } }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND_NAME, BRAND_SUPPORT_EMAIL, BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
 import { Reveal } from "./fx/reveal";
+import { TiltCard } from "./tilt-card";
 import { Display, H2, Label, Lede } from "./typography";
 
 const frame = "mx-auto w-(--ws-frame)";
@@ -197,10 +198,10 @@ export function WhyUs() {
                 ["02 · Shopify", "Tu tienda como verdad: pedidos, AOV y catálogo cruzados con la señal."],
                 ["03 · BYO keys", "Claude + kie.ai con tus propias API keys, en tu workspace."],
               ].map(([l, p]) => (
-                <div key={l} className="rounded-lg border border-border bg-canvas px-5 py-6">
+                <TiltCard key={l} className="px-5 py-6">
                   <Label>{l}</Label>
                   <p className="mt-3.5 text-[0.975rem] text-ink-secondary">{p}</p>
-                </div>
+                </TiltCard>
               ))}
             </div>
             <p className="mt-16 font-mono text-[clamp(1.25rem,2.8vw,2rem)] tracking-[0.28em] text-foreground">

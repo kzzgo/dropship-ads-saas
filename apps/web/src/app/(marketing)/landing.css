@@ -42,37 +42,74 @@
   opacity: 1;
 }
 
-/* Radar del hero */
-.ws-signal-glow { animation: ws-pulse-glow 4.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
-.ws-ring { transform-origin: 240px 240px; }
-.ws-r1 { animation: ws-spin 48s linear infinite; }
-.ws-r2 { animation: ws-spin 36s linear infinite reverse; }
-.ws-r3 { animation: ws-spin 28s linear infinite; }
-.ws-r4 { animation: ws-pulse-ring 3.2s ease-in-out infinite; }
-.ws-sweep { transform-origin: 0 0; animation: ws-spin 6s linear infinite; }
-.ws-arc { stroke-dasharray: 420; stroke-dashoffset: 80; animation: ws-dash 5s ease-in-out infinite; }
-.ws-a2 { animation-delay: 0.4s; }
-.ws-a3 { animation-delay: 0.8s; }
-.ws-blip { animation: ws-blip 2.8s ease-in-out infinite; }
-.ws-b2 { animation-delay: 0.7s; }
-.ws-b3 { animation-delay: 1.4s; }
+/* Quiet Radar del hero (glass.md §b): anillos estáticos, barrido cónico sobre el centro real. */
+.ws-radar {
+  --size: min(520px, 90vw);
+  --ring: rgba(255,255,255,0.07);
+  position: relative; width: min(var(--size), 100%); aspect-ratio: 1; margin-inline: auto;
+  border-radius: 50%; color: #F5F5F5; isolation: isolate;
+}
+.ws-radar__glow {
+  position: absolute; inset: 18%; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 45%, transparent 70%);
+  filter: blur(24px);
+}
+/* 4 anillos de 1 px y retícula muy tenue, dibujados con gradientes (sin SVG) */
+.ws-radar__rings {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent calc(24% - 1px), rgba(255,255,255,0.10) 24%, transparent calc(24% + 1px)),
+    radial-gradient(circle, transparent calc(36% - 1px), rgba(255,255,255,0.08) 36%, transparent calc(36% + 1px)),
+    radial-gradient(circle, transparent calc(48% - 1px), rgba(255,255,255,0.07) 48%, transparent calc(48% + 1px)),
+    radial-gradient(circle, transparent calc(60% - 1px), rgba(255,255,255,0.06) 60%, transparent calc(60% + 1px));
+  -webkit-mask: radial-gradient(circle, #000 70%, transparent 71%);
+          mask: radial-gradient(circle, #000 70%, transparent 71%);
+}
+.ws-radar__cross {
+  position: absolute; inset: 0; border-radius: 50%;
+  background:
+    linear-gradient(to right, transparent calc(50% - 0.5px), var(--ring) 50%, transparent calc(50% + 0.5px)),
+    linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--ring) 50%, transparent calc(50% + 0.5px));
+  -webkit-mask: radial-gradient(circle, transparent 14%, #000 15%, #000 46%, transparent 70%);
+          mask: radial-gradient(circle, transparent 14%, #000 15%, #000 46%, transparent 70%);
+  opacity: .7;
+}
+/* Barrido: cono blanco 0→18 % que termina en un filo, rotando en torno al centro */
+.ws-radar__sweep {
+  position: absolute; inset: 0; border-radius: 50%;
+  background: conic-gradient(from 0deg,
+    rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 290deg,
+    rgba(255,255,255,0.10) 345deg, rgba(255,255,255,0.18) 359deg, rgba(255,255,255,0) 360deg);
+  -webkit-mask: radial-gradient(circle, transparent 10%, #000 11%, #000 69%, transparent 70%);
+          mask: radial-gradient(circle, transparent 10%, #000 11%, #000 69%, transparent 70%);
+  animation: ws-sweep 7s linear infinite;
+}
+.ws-radar__blip {
+  position: absolute; left: var(--x); top: var(--y); width: 4px; height: 4px; margin: -2px;
+  border-radius: 50%; background: #F5F5F5; box-shadow: 0 0 8px rgba(255,255,255,0.6);
+  opacity: 0; animation: ws-blip 7s ease-out infinite; animation-delay: var(--d);
+}
+.ws-radar__mark {
+  position: absolute; inset: 0; margin: auto; width: 22%; aspect-ratio: 1;
+  display: grid; place-items: center; border-radius: 26%;
+  background: linear-gradient(180deg, #1A1A1A, #0A0A0A);
+  border: 1px solid rgba(255,255,255,0.18);
+  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 32px rgba(255,255,255,0.10);
+  animation: ws-pulse 4s ease-in-out infinite;
+}
+.ws-radar__mark svg { width: 58%; height: auto; filter: drop-shadow(0 0 4px rgba(255,255,255,0.45)); }
 
-@keyframes ws-pulse-glow {
-  0%, 100% { opacity: 0.7; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.06); }
+@keyframes ws-sweep { to { transform: rotate(1turn); } }
+@keyframes ws-pulse {
+  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 24px rgba(255,255,255,0.08); }
+  50%      { transform: scale(1.03); box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 40px rgba(255,255,255,0.16); }
 }
-@keyframes ws-spin { to { transform: rotate(360deg); } }
-@keyframes ws-pulse-ring {
-  0%, 100% { stroke-opacity: 0.28; }
-  50% { stroke-opacity: 0.55; }
-}
-@keyframes ws-dash {
-  0%, 100% { stroke-dashoffset: 90; opacity: 0.7; }
-  50% { stroke-dashoffset: 20; opacity: 1; }
-}
-@keyframes ws-blip {
-  0%, 100% { opacity: 0.25; }
-  50% { opacity: 1; }
+@keyframes ws-blip { 0% { opacity: 0; } 4% { opacity: 1; } 40% { opacity: .15; } 100% { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ws-radar__sweep, .ws-radar__mark, .ws-radar__blip { animation: none; }
+  .ws-radar__sweep { transform: rotate(35deg); }   /* barrido congelado, sigue leyéndose como radar */
+  .ws-radar__blip { opacity: .6; }
 }
 
 /* Marquee */
