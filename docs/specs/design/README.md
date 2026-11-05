@@ -20,6 +20,7 @@ Archivos de esta carpeta:
 | `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
 | `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
+| [`glass.md`](glass.md) | Addendum v3: tokens/utilidades glass (`glass`, `glass-metal`), radar de la landing, hover tilt + `useTilt`, business card del perfil · preview `glass-preview.html/.png` |
 | `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta v3 B/N + botones metal, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
 | `refs/` | Capturas oficiales descargadas de trendtrack.io + CSS fuente (`app1.css`, `page.css`, `shared.css`) |
 
