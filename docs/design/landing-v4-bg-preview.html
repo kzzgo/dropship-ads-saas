@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Catchr — landing v4 bg preview</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #000; color: #F5F5F5;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
+  canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  main { position: relative; z-index: 1; min-height: 220vh; display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start; padding: 18vh 1.5rem 40vh; text-align: center; }
+  .mark { width: 36px; height: 36px; margin-bottom: 2rem; opacity: .92; }
+  h1 { font-size: clamp(3.5rem, 12vw, 7.5rem); font-weight: 560; letter-spacing: -0.04em;
+    line-height: .95; font-weight: 500; }
+  p.sub { margin-top: 1.25rem; font-size: clamp(1.125rem, 2.2vw, 1.5rem); font-weight: 400;
+    letter-spacing: -0.01em; line-height: 1.35; max-width: 28rem; color: #C4C4C4; }
+  .cta { margin-top: 2.5rem; display: inline-flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
+  .btn { appearance: none; border: 0; border-radius: 999px; padding: .85rem 1.35rem; font-size: .95rem;
+    font-weight: 500; cursor: default; }
+  .btn-action { background: linear-gradient(180deg, #C8F54A, #8FCE00); color: #09090B; }
+  .btn-ghost { background: transparent; color: #F5F5F5; border: 1px solid rgba(255,255,255,.24); }
+  .meta { margin-top: 1.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9A9A9A; }
+  .hint { position: fixed; left: 1rem; bottom: 1rem; z-index: 2; font-size: 11px; color: #9A9A9A;
+    font-family: ui-monospace, monospace; opacity: .7; }
+</style>
+</head>
+<body>
+<canvas id="bg" aria-hidden="true"></canvas>
+<main>
+  <svg class="mark" viewBox="16 16 36 32" fill="none" stroke="#F5F5F5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <path d="M22 20v24" stroke-width="5"/>
+    <path d="M30 26c6 0 10 4 10 6s-4 6-10 6" stroke-width="4"/>
+    <path d="M30 20c12 0 18 7 18 12s-6 12-18 12" stroke-width="3.5" opacity="0.85"/>
+  </svg>
+  <h1>Catchr</h1>
+  <p class="sub">Pilla los ganadores antes que nadie.</p>
+  <div class="cta">
+    <span class="btn btn-action">Empezar gratis</span>
+    <span class="btn btn-ghost">Ver ads</span>
+  </div>
+  <p class="meta">Spy de ads · Shopify · Creatives con IA</p>
+</main>
+<p class="hint">v4 bg · waves + particles · move cursor · scroll</p>
+<script>
+(function () {
+  const canvas = document.getElementById('bg');
+  const ctx = canvas.getContext('2d', { alpha: false });
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = matchMedia('(max-width: 640px)').matches;
+
+  const LINES = isMobile ? 24 : 40;
+  const POINTS = isMobile ? 64 : 96;
+  const AMP = 18;
+  const FREQ = 1.25;
+  const SPEED = 0.35;
+  const OPACITY = 0.07;
+  const RADIUS = 220;
+  const STRENGTH = 28;
+  const PHASE_PER_PX = 0.0012;
+  const PARTICLE_N = isMobile ? 24 : 48;
+  const DPR_MAX = isMobile ? 1.5 : 1.75;
+
+  let w = 0, h = 0, dpr = 1;
+  let mx = 0, my = 0, tx = 0, ty = 0;
+  let scrollY = 0;
+  let raf = 0;
+  let visible = true;
+  const particles = [];
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
+    w = window.innerWidth;
+    h = window.innerHeight;
+    canvas.width = Math.floor(w * dpr);
+    canvas.height = Math.floor(h * dpr);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (particles.length === 0) {
+      for (let i = 0; i < PARTICLE_N; i++) {
+        particles.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          vx: (Math.random() - 0.5) * 0.15,
+          vy: (Math.random() - 0.5) * 0.15,
+          o: 0.10 + Math.random() * 0.08,
+          s: 1 + Math.random() * 0.6,
+        });
+      }
+    }
+  }
+
+  function draw(tSec) {
+    const phase = (reduced ? 0 : tSec * SPEED) + scrollY * PHASE_PER_PX;
+    mx += (tx - mx) * 0.08;
+    my += (ty - my) * 0.08;
+
+    ctx.fillStyle = '#000';
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(245,245,245,' + OPACITY + ')';
+    for (let i = 0; i < LINES; i++) {
+      const baseY = ((i + 1) / (LINES + 1)) * h;
+      const edge = Math.min(baseY / (h * 0.12), (h - baseY) / (h * 0.12), 1);
+      ctx.globalAlpha = edge;
+      ctx.beginPath();
+      for (let j = 0; j < POINTS; j++) {
+        const nx = j / (POINTS - 1);
+        const x = nx * w;
+        let y = baseY
+          + Math.sin(nx * Math.PI * 2 * FREQ + phase + i * 0.35) * AMP
+          + Math.sin(nx * Math.PI * 2 * FREQ * 2.1 + phase * 1.3 + i) * AMP * 0.35;
+        const d = Math.hypot(x - mx, baseY - my);
+        if (d < RADIUS) {
+          const f = 1 - d / RADIUS;
+          y += STRENGTH * f * f;
+        }
+        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+
+    for (const p of particles) {
+      if (!reduced) {
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      }
+      ctx.fillStyle = 'rgba(245,245,245,' + p.o + ')';
+      ctx.fillRect(p.x, p.y, p.s, p.s);
+    }
+  }
+
+  function loop(now) {
+    if (!visible) { raf = 0; return; }
+    draw(now / 1000);
+    if (!reduced) raf = requestAnimationFrame(loop);
+  }
+
+  function start() {
+    if (raf || reduced) return;
+    raf = requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', () => { resize(); if (reduced) draw(0); }, { passive: true });
+  window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
+  window.addEventListener('scroll', () => { scrollY = window.scrollY || 0; }, { passive: true });
+  document.addEventListener('visibilitychange', () => {
+    visible = document.visibilityState === 'visible';
+    if (visible) { if (reduced) draw(0); else start(); }
+  });
+
+  resize();
+  tx = w * 0.5; ty = h * 0.4; mx = tx; my = ty;
+  if (reduced) draw(0); else start();
+})();
+</script>
+</body>
+</html>
