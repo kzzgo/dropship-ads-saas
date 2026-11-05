@@ -1,137 +1,150 @@
 /* =====================================================================
-   tokens.v4.css — Versión Tailwind v4 (CSS-first, sin tailwind.config)
-   Repo: apps/web usa tailwindcss ^4 + shadcn (style "radix-nova") +
-   `@import "shadcn/tailwind.css"`. Este archivo es el reemplazo COMPLETO
-   de apps/web/src/app/globals.css (prompt designer/01).
-   Mismos valores que tokens.css (HSL de TrendTrack verificados), pero
-   expresados como color completo `hsl(...)` porque en v4 los tokens se
-   consumen directamente (`--color-primary: var(--primary)`).
-   REBRANDING: tocar SOLO el bloque "MARCA" de :root.
-   [V] verificado en CSS de app.trendtrack.io · [P] medido en capturas · [I] inferido
+   tokens.v4.css — WinSignal × Desmodus B/N (brief CMO v3 DEFINITIVO, 05/11/2026)
+   Tailwind v4.3 CSS-first + shadcn ("radix-nova"). Reemplazo COMPLETO de
+   apps/web/src/app/globals.css (prompt designer/10).
+   · Dark es :root. Sin variante light ni clase .dark.
+   · Monocromo: jerarquía por luminancia + glows blancos. ÚNICA excepción
+     cromática: --action (metal verde "Metal Signal", opción A) en CTA,
+     Guardar, Conectar Shopify y Generar. Opción B "Metal Chrome" comentada.
+   · oklch() verificado con ida y vuelta hex → oklch(4 decimales) → hex
+     (los oklch del brief son aproximaciones a 3 cifras y coinciden).
+   · Nombres heredados (brand-lime, brand-subtle…) se mantienen como alias
+     neutros para no romper clases.
    ===================================================================== */
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+/* Sin clase .dark: el tema oscuro es el único → `dark:` siempre aplica. */
+@custom-variant dark (&:where(*));
 
 :root {
-  /* ---------- MARCA ---------- */
-  --brand: hsl(107 98% 40%);              /* #2DCA02 [V] */
-  --brand-foreground: hsl(0 0% 0%);       /* [V] */
-  --brand-lime: hsl(83 100% 50%);         /* #9CFD00 [V] */
-  --brand-lime-foreground: hsl(240 4% 10%);
-  --brand-bright: hsl(108 98% 65%);       /* #72FD4E [V] logo */
-  --brand-neon: hsl(133 100% 48%);        /* #00F537 [V] */
-  --brand-soft: hsl(83 99% 57%);          /* #AAFE24 [V] logo */
-  --brand-subtle: hsl(104 70% 95%);       /* #EDFBE8 [I] */
-  --brand-gradient-from: var(--brand-lime);
-  --brand-gradient-to: var(--brand-neon);
-  --logo-gradient-from: var(--brand-bright);
-  --logo-gradient-to: var(--brand-soft);
+  color-scheme: dark;
+  /* ---------- Superficies · monocromo B/N (brief v3: bg #000, paper #0A0A0A, card #121212, elevated #1A1A1A) ---------- */
+  --background: oklch(0.0000 0 0); /* #000000 — canvas global / topbar */
+  --canvas: oklch(0.1448 0 0); /* #0A0A0A — paper: panel de contenido flotante */
+  --foreground: oklch(0.9702 0 0); /* #F5F5F5 — ink · 19,26:1 sobre #000 */
+  --card: oklch(0.1822 0 0); /* #121212 — surface */
+  --card-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --popover: oklch(0.2178 0 0); /* #1A1A1A — elevated */
+  --popover-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --secondary: oklch(0.2178 0 0); /* #1A1A1A */
+  --secondary-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --muted: oklch(0.2178 0 0); /* #1A1A1A */
+  --muted-foreground: oklch(0.6862 0 0); /* #9A9A9A — 6,19:1 sobre elevated · 7,46:1 sobre #000 */
+  --ink-secondary: oklch(0.8203 0 0); /* #C4C4C4 — texto secundario fuerte (brief "secondary text") */
+  --accent: oklch(0.2178 0 0); /* #1A1A1A — hover neutro shadcn */
+  --accent-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --border: oklch(1.0000 0 0 / 0.11); /* #FFFFFF / 0.11 — hairline brief (≈ #1C1C1C sobre #000) */
+  --border-strong: oklch(1.0000 0 0 / 0.24); /* #FFFFFF / 0.24 — hairline fuerte brief (≈ #3D3D3D sobre #000) */
+  --input: oklch(1.0000 0 0 / 0.11); /* #FFFFFF / 0.11 */
+  --ring: oklch(0.9702 0 0); /* #F5F5F5 — ink (ajuste CMO: el verde queda solo en action) */
 
-  /* ---------- Superficies (light por defecto) [V] ---------- */
-  --background: hsl(0 0% 100%);
-  --foreground: hsl(240 3% 10%);          /* #19191B */
-  --canvas: hsl(60 11% 96%);              /* #F7F7F5 [P] */
-  --card: hsl(0 0% 100%);
-  --card-foreground: hsl(20 14.3% 4.1%);
-  --popover: hsl(0 0% 100%);
-  --popover-foreground: hsl(20 14.3% 4.1%);
-  --primary: var(--brand);
-  --primary-foreground: var(--brand-foreground);
-  --secondary: hsl(60 4.8% 95.9%);        /* #F5F5F4 */
-  --secondary-foreground: hsl(24 9.8% 10%);
-  --muted: hsl(60 4.8% 95.9%);
-  --muted-foreground: hsl(25 5.3% 44.7%); /* #78716C */
-  --accent: hsl(240 5% 96%);
-  --accent-foreground: hsl(24 9.8% 10%);
-  --destructive: hsl(0 84.2% 60.2%);      /* #EF4444 */
-  --destructive-foreground: hsl(60 9.1% 97.8%);
-  --border: hsl(20 5.9% 90%);             /* #E7E5E4 */
-  --input: hsl(20 5.9% 90%);
-  --ring: hsl(20 14.3% 4.1%);
-  --radius: 0.5rem;                       /* 8px [V] */
+  /* ---------- Primario NEUTRO (enlaces, checkbox, slider, foco de input, chips). El verde metálico es solo --action ---------- */
+  --primary: oklch(0.9702 0 0); /* #F5F5F5 — 18,25:1 con #09090B */
+  --primary-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
+  --inverse: oklch(0.9702 0 0); /* #F5F5F5 */
+  --inverse-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
 
-  --inverse: hsl(240 3% 10%);             /* chip activo / "Más filtros" [P] */
-  --inverse-foreground: hsl(0 0% 100%);
+  /* ---------- ACCIÓN — Metal Signal (opción A, brief v3 definitivo). Única excepción cromática ---------- */
+  --action-face: oklch(0.9082 0.1965 123.25); /* #C8F54A — cara · #09090B 15,74:1 */
+  --action-mid: oklch(0.7789 0.2049 128.43); /* #8FCE00 — cara inferior · #09090B 10,42:1 */
+  --action-highlight: oklch(0.9588 0.1446 118.36); /* #E8FF8A — brillo superior · #09090B 18,10:1 */
+  --action-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
+  --action-border: oklch(1.0000 0 0 / 0.18); /* #FFFFFF / 0.18 */
+  --action-glow: oklch(0.9082 0.1965 123.25 / 0.35); /* #C8F54A / 0.35 */
 
-  /* ---------- Semánticos ---------- */
-  --success: hsl(142 71% 45%);            /* #22C55E [I] */
-  --success-foreground: hsl(0 0% 100%);
-  --success-subtle: hsl(141 79% 85%);     /* #BBF7D0 [V] */
-  --success-strong: hsl(142 76% 36%);     /* #16A34A [V] */
-  --danger: hsl(359 87% 63%);             /* #F34E52 [V] */
-  --danger-subtle: hsl(0 93% 94%);        /* #FEE2E2 [I] */
-  --warning: hsl(38 92% 50%);             /* #F59E0B [I] */
-  --warning-subtle: hsl(48 96% 89%);
-  --info: hsl(211 100% 50%);              /* #007AFF [V] */
-  --info-subtle: hsl(214 95% 93%);
-  --promo: hsl(25 95% 53%);               /* #F97316 [V] */
+  /* ---------- MARCA (alias heredados → neutros; sin violeta/fucsia/lima) ---------- */
+  --brand: oklch(0.9702 0 0); /* #F5F5F5 — badge "Nuevo" (bg-brand) blanco */
+  --brand-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
+  --brand-hover: oklch(1.0000 0 0); /* #FFFFFF */
+  --brand-lime: oklch(0.9702 0 0); /* #F5F5F5 — alias heredado: ya no es color; los CTA usan variant="action" */
+  --brand-lime-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
+  --brand-bright: oklch(0.8203 0 0); /* #C4C4C4 */
+  --brand-neon: oklch(0.6862 0 0); /* #9A9A9A */
+  --brand-soft: oklch(0.2393 0 0); /* #1F1F1F */
+  --brand-subtle: oklch(0.1913 0 0); /* #141414 — fondos "Guardado", banners, chips activos */
+  --brand-gradient-from: oklch(0.9702 0 0); /* #F5F5F5 */
+  --brand-gradient-to: oklch(0.6862 0 0); /* #9A9A9A */
+  --logo-gradient-from: oklch(0.2178 0 0); /* #1A1A1A — chip del logo (vertical, como el SVG mono del CMO) */
+  --logo-gradient-to: oklch(0.1448 0 0); /* #0A0A0A */
+  --glow-white: oklch(1.0000 0 0 / 0.55); /* #FFFFFF / 0.55 — brief */
 
-  /* ---------- Plataformas ---------- */
-  --platform-meta: hsl(217 100% 52%);     /* #0866FF [I] */
-  --platform-facebook: hsl(214 89% 52%);  /* #1877F2 [I] (Platform = "facebook" en types) */
-  --platform-instagram: hsl(330 81% 54%); /* #E4405F aprox [I] */
-  --platform-tiktok-red: hsl(348 99% 58%);/* #FE2C55 [V] */
-  --platform-tiktok-cyan: hsl(178 90% 55%);/* #25F4EE [V] */
-  --platform-google: hsl(217 89% 61%);    /* #4285F4 [I] */
-  --platform-shopify: hsl(81 48% 51%);    /* #95BF47 [I] */
+  /* ---------- Semánticos (tonos intactos; *-subtle oscuros) ---------- */
+  --success: oklch(0.7227 0.1920 149.58); /* #22C55E */
+  --success-foreground: oklch(0.1408 0.0044 285.82); /* #09090B */
+  --success-subtle: oklch(0.2584 0.0451 155.42); /* #0F2A1A */
+  --success-strong: oklch(0.8003 0.1821 151.71); /* #4ADE80 */
+  --danger: oklch(0.6553 0.2012 23.35); /* #F34E52 */
+  --danger-subtle: oklch(0.2259 0.0460 14.76); /* #2E1215 */
+  --warning: oklch(0.7686 0.1647 70.08); /* #F59E0B */
+  --warning-subtle: oklch(0.2482 0.0405 81.27); /* #2B1F08 */
+  --info: oklch(0.6028 0.2177 257.42); /* #007AFF */
+  --info-subtle: oklch(0.2281 0.0485 261.08); /* #0F1C33 */
+  --promo: oklch(0.7049 0.1867 47.60); /* #F97316 */
+  --destructive: oklch(0.6368 0.2078 25.33); /* #EF4444 */
+  --destructive-foreground: oklch(0.9702 0 0); /* #F5F5F5 — 3,45:1 (solo texto ≥ 14 px semibold) */
 
-  /* ---------- Charts [V] ---------- */
-  --chart-1: hsl(107 98% 40%);
-  --chart-2: hsl(173 58% 39%);
-  --chart-3: hsl(108 98% 37%);
-  --chart-4: hsl(108 98% 24%);
-  --chart-5: hsl(108 98% 10%);
+  /* ---------- Plataformas (intactas) ---------- */
+  --platform-meta: oklch(0.5641 0.2402 261.15); /* #0866FF */
+  --platform-facebook: oklch(0.5891 0.2029 257.86); /* #1877F2 */
+  --platform-instagram: oklch(0.6195 0.1995 14.61); /* #E4405F */
+  --platform-tiktok-red: oklch(0.6473 0.2381 17.71); /* #FE2C55 */
+  --platform-tiktok-cyan: oklch(0.8758 0.1461 191.57); /* #25F4EE */
+  --platform-google: oklch(0.6304 0.1800 259.96); /* #4285F4 */
+  --platform-shopify: oklch(0.7502 0.1548 126.29); /* #95BF47 */
+
+  /* ---------- Charts: escala de grises + verde de acción ---------- */
+  --chart-1: var(--action-face); /* #C8F54A */
+  --chart-2: oklch(0.9702 0 0); /* #F5F5F5 */
+  --chart-3: oklch(0.8203 0 0); /* #C4C4C4 */
+  --chart-4: oklch(0.6862 0 0); /* #9A9A9A */
+  --chart-5: oklch(0.4748 0 0); /* #5C5C5C */
   --chart-up: var(--success);
   --chart-down: var(--danger);
 
-  /* ---------- Sidebar (oscuro siempre) [P] ---------- */
-  --sidebar: hsl(0 0% 0%);
-  --sidebar-foreground: hsl(0 0% 100%);
-  --sidebar-muted-foreground: hsl(0 0% 64%);
-  --sidebar-primary: var(--brand);
-  --sidebar-primary-foreground: hsl(0 0% 0%);
-  --sidebar-accent: hsl(0 0% 14%);        /* #232323 */
-  --sidebar-accent-foreground: hsl(0 0% 100%);
-  --sidebar-border: hsl(0 0% 100% / 0.06);
-  --sidebar-ring: var(--brand);
+  /* ---------- Sidebar ---------- */
+  --sidebar: oklch(0.0000 0 0); /* #000000 */
+  --sidebar-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --sidebar-muted-foreground: oklch(0.6862 0 0); /* #9A9A9A */
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: oklch(0.2178 0 0); /* #1A1A1A — item activo/hover */
+  --sidebar-accent-foreground: oklch(0.9702 0 0); /* #F5F5F5 */
+  --sidebar-border: oklch(1.0000 0 0 / 0.11); /* #FFFFFF / 0.11 */
+  --sidebar-ring: var(--ring);
+
+  /* ---------- Metal Signal (opción A, activa) ---------- */
+  --action: linear-gradient(180deg, var(--action-highlight) 0%, var(--action-face) 42%, var(--action-mid) 100%);
+  --shadow-action:
+    inset 0 1px 0 oklch(1 0 0 / 0.55),
+    inset 0 -1px 0 oklch(0 0 0 / 0.25),
+    0 0 24px oklch(0.9082 0.1965 123.25 / 0.25);
+  --shadow-action-hover:
+    inset 0 1px 0 oklch(1 0 0 / 0.65),
+    inset 0 -1px 0 oklch(0 0 0 / 0.25),
+    0 0 36px oklch(0.9082 0.1965 123.25 / 0.4);
+
+  /* ---------- Metal Chrome (opción B, NO activa) ----------
+     Para activarla sustituir estas líneas (texto #09090B 16,51:1 sobre #E8EAED):
+  --action-face: oklch(0.9364 0.0046 258.33);       #E8EAED cara plata
+  --action-mid: oklch(0.7939 0.0096 258.34);        #B8BCC2 cara inferior
+  --action-highlight: oklch(1.0000 0 0);  #FFFFFF
+  --action-border: oklch(0.7930 0.1803 154.00);     #3DDC84 borde verde
+  --action-glow: oklch(0.7930 0.1803 154.00 / 0.30);
+  ------------------------------------------------------------- */
+
+  --radius: 0.5rem;
 
   /* ---------- Layout ---------- */
   --sidebar-width: 15rem;
   --sidebar-width-collapsed: 4.5rem;
   --topbar-height: 3.5rem;
 
-  /* ---------- Sombras [I] ---------- */
-  --shadow-card: 0 0 0 1px rgb(15 15 16 / 0.06), 0 1px 3px rgb(15 15 16 / 0.06);
-  --shadow-pop: 0 8px 24px -4px rgb(15 15 16 / 0.12), 0 0 0 1px rgb(15 15 16 / 0.06);
-}
-
-.dark {
-  --background: hsl(240 3% 10%);
-  --foreground: hsl(0 0% 100%);
-  --canvas: hsl(240 4% 7%);
-  --card: hsl(240 3% 10%);
-  --card-foreground: hsl(0 0% 100%);
-  --popover: hsl(240 3% 10%);
-  --popover-foreground: hsl(0 0% 100%);
-  --secondary: hsl(240 3% 20%);
-  --secondary-foreground: hsl(0 0% 100%);
-  --muted: hsl(240 3% 20%);
-  --muted-foreground: hsl(240 5% 64.9%);
-  --accent: hsl(240 3% 20%);
-  --accent-foreground: hsl(0 0% 100%);
-  --destructive: hsl(0 62.8% 30.6%);
-  --destructive-foreground: hsl(0 0% 100%);
-  --border: hsl(240 3% 20%);
-  --input: hsl(240 3% 20%);
-  --ring: hsl(240 4.9% 83.9%);
-  --inverse: hsl(0 0% 100%);
-  --inverse-foreground: hsl(240 3% 10%);
-  --brand-subtle: hsl(107 60% 12%);
-  --success-subtle: hsl(142 60% 15%);
-  --danger-subtle: hsl(0 60% 18%);
+  /* ---------- Sombras y glows (hairlines antes que sombras) ---------- */
+  --shadow-card: 0 0 0 1px oklch(1 0 0 / 0.06), 0 1px 3px oklch(0 0 0 / 0.5);
+  --shadow-pop: 0 12px 32px -6px oklch(0 0 0 / 0.7), 0 0 0 1px oklch(1 0 0 / 0.11);
+  --shadow-glow-white: 0 0 0 1px oklch(1 0 0 / 0.11), 0 0 24px oklch(1 0 0 / 0.08);
 }
 
 @theme inline {
@@ -158,9 +171,19 @@
   --color-ring: var(--ring);
   --color-inverse: var(--inverse);
   --color-inverse-foreground: var(--inverse-foreground);
+  --color-border-strong: var(--border-strong);
+  --color-ink-secondary: var(--ink-secondary);
+  /* acción (metal) */
+  --color-action-face: var(--action-face);
+  --color-action-mid: var(--action-mid);
+  --color-action-highlight: var(--action-highlight);
+  --color-action-foreground: var(--action-foreground);
+  --color-action-border: var(--action-border);
+  --color-action-glow: var(--action-glow);
   /* marca */
   --color-brand: var(--brand);
   --color-brand-foreground: var(--brand-foreground);
+  --color-brand-hover: var(--brand-hover);
   --color-brand-lime: var(--brand-lime);
   --color-brand-lime-foreground: var(--brand-lime-foreground);
   --color-brand-bright: var(--brand-bright);
@@ -206,9 +229,10 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* tipografía: next/font expone --font-inter y --font-geist-mono */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  /* tipografía: Geist Sans (UI/display) + Geist Mono (labels/cifras), paquete `geist`
+     (GeistSans/GeistMono) → --font-geist-sans / --font-geist-mono. Sin CDN. */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* escala densa (13px cuerpo app) */
@@ -234,6 +258,9 @@
 
   --shadow-card: var(--shadow-card);
   --shadow-pop: var(--shadow-pop);
+  --shadow-glow-white: var(--shadow-glow-white);
+  --shadow-action: var(--shadow-action);
+  --shadow-action-hover: var(--shadow-action-hover);
 
   --spacing-sidebar: var(--sidebar-width);
   --spacing-sidebar-collapsed: var(--sidebar-width-collapsed);
@@ -243,11 +270,14 @@
   @keyframes shimmer { 100% { transform: translateX(100%); } }
 }
 
+@utility bg-action {
+  background-image: var(--action);
+}
 @utility bg-brand-gradient {
   background-image: linear-gradient(90deg, var(--brand-gradient-from), var(--brand-gradient-to));
 }
 @utility bg-logo-gradient {
-  background-image: linear-gradient(90deg, var(--logo-gradient-from), var(--logo-gradient-to));
+  background-image: linear-gradient(180deg, var(--logo-gradient-from), var(--logo-gradient-to));
 }
 @utility tabular {
   font-variant-numeric: tabular-nums;
@@ -259,7 +289,6 @@
   }
   html {
     @apply font-sans;
-    font-feature-settings: "cv11", "ss01";
   }
   body {
     @apply bg-background text-foreground text-sm antialiased;

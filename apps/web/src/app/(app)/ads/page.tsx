@@ -53,7 +53,7 @@ async function AdsExplorer({ searchParams }: { searchParams: SearchParams }) {
             // INTEGRATION(ad-search): 402 quota_exceeded
             <div className="mb-4 flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-brand-subtle p-3 text-sm">
               <span>Has alcanzado tus 20 búsquedas de hoy</span>
-              <Button asChild variant="lime" size="sm">
+              <Button asChild variant="action" size="sm">
                 <Link href="/billing">Mejorar plan</Link>
               </Button>
             </div>

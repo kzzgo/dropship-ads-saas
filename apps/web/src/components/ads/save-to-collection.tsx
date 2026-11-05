@@ -155,7 +155,7 @@ function SaveForm({
           className="flex items-center justify-between gap-3 rounded-xl border border-primary/30 bg-brand-subtle p-3 text-sm"
         >
           <span>Has llegado al límite de anuncios guardados de tu plan</span>
-          <Button asChild variant="lime" size="sm">
+          <Button asChild variant="action" size="sm">
             <Link href="/billing">Mejorar plan</Link>
           </Button>
         </div>
@@ -216,7 +216,7 @@ function SaveForm({
       </div>
 
       <DialogFooter>
-        <Button onClick={save} loading={pending}>
+        <Button variant="action" onClick={save} loading={pending}>
           Guardar
         </Button>
       </DialogFooter>

@@ -187,6 +187,7 @@ export function LoginForm() {
         </div>
         <Button
           type="submit"
+          variant="action"
           size="lg"
           className="w-full"
           loading={status === "sending"}

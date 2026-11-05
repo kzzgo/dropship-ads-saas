@@ -8,7 +8,7 @@ export type AccountSummary = {
   usage: { searchesToday: number; searchesLimit: number };
 };
 
-const FALLBACK = { name: "Demo", email: "demo@adradar.example" };
+const FALLBACK = { name: "Demo", email: "demo@winsignal.example" };
 
 /**
  * Perfil de la sesión (solo lectura) + plan/uso mock.

@@ -134,7 +134,7 @@ export default function KeysSettingsPage() {
                   placeholder="Nueva clave"
                 />
                 <div className="flex gap-2">
-                  <Button type="submit" disabled={busy === id || !values[id]}>
+                  <Button type="submit" variant="action" disabled={busy === id || !values[id]}>
                     {busy === id ? "Guardando…" : meta ? "Actualizar" : "Guardar"}
                   </Button>
                   {meta && (
