@@ -43,3 +43,10 @@ Componentes cliente pequeños en `src/components/marketing/fx/`, **sin librería
   y sin `#A855F7|#E879F9|#C084FC|#8B5CF6|#F472B6|#7C3AED|purple-|violet-|fuchsia-|#2DCA02|#9CFD00|#72FD4E`.
 - `canvas-confetti` y `@types/canvas-confetti` en `apps/web/package.json` y `package-lock.json`.
 - Resumen final: ruta de la landing, partes de v3 no portadas y qué revisar en navegador.
+
+## Restricciones del CMO (obligatorias)
+1. **El copy no se reescribe.** `index.html` es la fuente (hero, benefits, cómo, por qué, señales, pricing, FAQ, CTA, footer): solo cambia el markup a Next, nunca el tono ni las frases. Tagline fija: «Encuentra la señal. Ignora el ruido.». Siempre **WinSignal** con S mayúscula. Si algo del copy choca con routing o i18n, repórtalo en el resumen, pero no lo cambies.
+2. **No portar** `RUTAS.md` ni `screenshots/` a `apps/web`. Solo HTML, CSS, JS y assets como referencia.
+3. **Nada** de `/workspace/branding/landing/` (versión violeta).
+4. Tokens: canvas `#000`, texto `#F5F5F5` (nunca `#fff` en el copy). Verde metálico `#C8F54A → #8FCE00` solo en CTA de acción. Glows y hairlines en B/N. Geist con `next/font` + paquete `geist`, **sin CDN**. Animaciones propias: no copiar código de desmodus.
+5. La imagen OG **no** lleva verde.
