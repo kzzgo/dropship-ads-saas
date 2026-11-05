@@ -1,4 +1,4 @@
-# Prompts Designer → Claude Code (UI del MVP AdRadar)
+# Prompts Designer → Claude Code (UI del MVP Winsignal)
 
 Prompts autocontenidos, en español, **uno por sesión de Claude Code**, numerados en orden de ejecución.
 Specs visuales canónicas: **`docs/specs/design/`** (`README.md`, `components.md`, `tokens.v4.css`, `preview.png`, `refs/*.jpg`).
@@ -12,7 +12,7 @@ Lanza las sesiones solo el CTO (ver `docs/prompts/EXECUTION_ORDER.md`). Ningún 
 | shadcn | `apps/web/components.json`, style **`radix-nova`**, `baseColor: neutral`, primitivas de `radix-ui` (paquete único), `cn` del paquete `cn` vía `@/lib/utils` |
 | UI existente | `src/components/ui/{avatar,badge,button,card,checkbox,dialog,dropdown-menu,input,select,separator,sheet,skeleton,slider,sonner,tabs}.tsx` |
 | Faltan | `table, popover, command, tooltip, toggle-group, progress, scroll-area, switch` (+ `recharts` para charts) |
-| Tema actual | tokens oklch "AdRadar", fuente Geist, **`dark` forzado en `<html>`** |
+| Tema actual | tras #5–#12: tokens v4 (verde TrendTrack, light + `.dark`), Inter, marca AdRadar → **lo sustituye el 10** (Winsignal, solo dark, Geist) |
 | Datos | `src/lib/data/*` async sobre `src/lib/mocks/*`; tipos en `src/types/index.ts` |
 | Rutas `(app)` | existen `billing, collections, generator, products, shopify` (EmptyState) y `settings/keys` (Backend). **Faltan** `ads/page.tsx` y `ads/[id]/page.tsx` (la raíz redirige a `/ads` → hoy 404) |
 
@@ -29,9 +29,10 @@ Lanza las sesiones solo el CTO (ver `docs/prompts/EXECUTION_ORDER.md`). Ningún 
 | 07 | [07-colecciones.md](07-colecciones.md) | 05, 06 | — | `feat/design-collections` |
 | 08 | [08-dashboard-shopify.md](08-dashboard-shopify.md) | 02, 03 + `integrations/INT-B.md` (solo visual) | — | `feat/design-shopify-dashboard` |
 | 09 | [09-generador-ia.md](09-generador-ia.md) | 02, 03 + `ai/2026-11-05-static-e2e.md` (solo visual) | — | `feat/design-generator` |
+| 10 | [10-rebrand-winsignal.md](10-rebrand-winsignal.md) | `main` con #5–#12 integrados (FE-01…04, designer 01–09, INT-B, generador) | — (solo piel: tokens dark, Geist, logo, brand, favicon/OG, grep) | `feat/design-rebrand-winsignal` |
 | 90 | [90-post-mvp.md](90-post-mvp.md) | 05, 06 | **no encolar en el MVP** | — |
 
-Grafo: `01 → 02 → 03 → {04, 05} ; 05 → 06 → 07 ; 03 → 08 (tras integrations/INT-B) ; 03 → 09 (tras ai/static-e2e)`.
+Grafo: `01 → 02 → 03 → {04, 05} ; 05 → 06 → 07 ; 03 → 08 (tras integrations/INT-B) ; 03 → 09 (tras ai/static-e2e) ; {01…09} → 10`.
 
 **01 y 02 van antes de FE-01**: el paso de tokens de `frontend/01-layout.md` queda en verificar que `globals.css` ya es `tokens.v4.css`.
 
@@ -46,7 +47,7 @@ Grafo: `01 → 02 → 03 → {04, 05} ; 05 → 06 → 07 ; 03 → 08 (tras integ
 1. Lee `apps/web/AGENTS.md`: Next 16 tiene cambios incompatibles con lo que conoces. Antes de usar APIs de routing, `searchParams`, `params`, caching o `next/font`, consulta `apps/web/node_modules/next/dist/docs/`. `params`/`searchParams` son **Promises**.
 2. **Cero hex en JSX/TSX.** Solo clases semánticas (`bg-primary`, `text-muted-foreground`, `bg-brand-lime`, `bg-platform-facebook`…). Los colores viven en `globals.css`.
 3. Las páginas no importan `@/lib/mocks`. Los datos entran por `@/lib/data/*`. Si falta una función, se añade en `lib/data` con mock y comentario `// INTEGRATION(<endpoint>): …`.
-4. Marca **AdRadar** desde `@/lib/brand` (creado en 01). No uses nombre ni logo de TrendTrack.
+4. Marca **Winsignal** desde `@/lib/brand` (creado en 01, valores del 10). No uses nombre ni logo de TrendTrack/AdRadar. Tema **solo dark** (`:root`), sin variante light.
 5. Textos de UI en español (tuteo), números `Intl.NumberFormat("es-ES")` vía `@/lib/format` (creado en 02).
 6. Accesibilidad: `aria-label` en botones de solo icono, foco visible y navegación por teclado (Radix).
 7. **No tocar** salvo que el prompt lo diga: `src/app/api/**`, `src/lib/{supabase,shopify,ai,crypto*,auth,user-keys}*`, `src/middleware.ts`, `supabase/**`, `workers/**`, `_reference/**`, `.env*`.

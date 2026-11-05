@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowLeftRight, Check, Radar } from "lucide-react";
-import { PlatformBadge } from "@/components/common/platform-badge";
+import { PlatformBadge } from "@/components/ads/platform-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";

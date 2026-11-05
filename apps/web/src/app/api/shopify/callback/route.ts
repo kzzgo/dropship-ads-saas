@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { connection } from "next/server";
 import { normalizeShopDomain } from "@/lib/shopify/shop-domain";
 import { verifyOAuthHmac } from "@/lib/shopify/hmac";
 import { requireShopifyEnv } from "@/lib/shopify/env";
@@ -20,6 +21,7 @@ type TokenResponse = {
  * GET /api/shopify/callback — verifica HMAC + state, intercambia code, upsert tienda.
  */
 export async function GET(req: NextRequest) {
+  await connection();
   const { apiKey, apiSecret, appUrl } = requireShopifyEnv();
   const params = Object.fromEntries(req.nextUrl.searchParams.entries());
 
@@ -100,22 +102,30 @@ export async function GET(req: NextRequest) {
   const encrypted = encryptTokenColumns(tokenJson.access_token);
   const scopes = tokenJson.scope || SCOPES_STRING;
 
-  const { error: upsertError } = await supabase.from("shopify_stores").upsert(
+  // Atómico: la función solo actualiza si la tienda es del mismo usuario o está
+  // desinstalada; si no, devuelve null → 409 (evita carreras entre instalaciones).
+  const { data: storeId, error: upsertError } = await supabase.rpc(
+    "upsert_shopify_store",
     {
-      user_id: userId,
-      shop_domain: shop,
-      ...encrypted,
-      scopes,
-      installed_at: new Date().toISOString(),
-      uninstalled_at: null,
+      p_user_id: userId,
+      p_shop_domain: shop,
+      p_ciphertext: encrypted.access_token_ciphertext,
+      p_iv: encrypted.access_token_iv,
+      p_key_version: encrypted.key_version,
+      p_scopes: scopes,
     },
-    { onConflict: "shop_domain" },
   );
 
   if (upsertError) {
     return NextResponse.json(
-      { error: `DB upsert: ${upsertError.message}` },
+      { error: "No se pudo guardar la tienda" },
       { status: 500 },
+    );
+  }
+  if (!storeId) {
+    return NextResponse.json(
+      { error: "La tienda ya está instalada por otro usuario" },
+      { status: 409 },
     );
   }
 
