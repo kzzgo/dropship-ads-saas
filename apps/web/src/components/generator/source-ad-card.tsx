@@ -12,13 +12,13 @@ export function SourceAdCard({
   return (
     <div className="flex items-center gap-2 rounded-lg border p-2">
       <img
-        src={ad.creativeThumbUrl}
+        src={ad.thumb_url ?? ad.media_urls[0]}
         alt=""
         className="size-12 shrink-0 rounded-md bg-muted object-cover"
       />
       <div className="min-w-0 flex-1">
         <p className="text-2xs text-muted-foreground">Inspirado en</p>
-        <p className="truncate text-sm font-medium">{ad.pageName}</p>
+        <p className="truncate text-sm font-medium">{ad.advertiser}</p>
       </div>
       <Button type="button" variant="ghost" size="xs" onClick={onRemove}>
         Quitar
