@@ -1,0 +1,663 @@
+-- schema.sql — GENERADO: concatenación de supabase/migrations/0001..0005 (fuente de verdad = migrations).
+
+-- ===== supabase/migrations/0001_auth_keys.sql =====
+-- Fase 1: auth profiles + encrypted user API keys (AES-256-GCM app-level).
+-- Encryption happens in Next.js Route Handlers (apps/web/lib/crypto.ts).
+-- DB stores only ciphertext/iv/key_version/last4 — never plaintext.
+-- Inserts/updates of keys: prefer service role in Route Handlers; RLS still
+-- allows authenticated users to manage their own rows (ciphertext opaque).
+
+create extension if not exists "pgcrypto";
+
+-- ---------------------------------------------------------------------------
+-- profiles
+-- ---------------------------------------------------------------------------
+create table if not exists public.profiles (
+  id uuid primary key references auth.users (id) on delete cascade,
+  email text,
+  display_name text,
+  plan text not null default 'free',
+  onboarded_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create or replace function public.handle_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_updated_at on public.profiles;
+create trigger profiles_updated_at
+  before update on public.profiles
+  for each row execute function public.handle_updated_at();
+
+-- Auto-create profile on signup
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.profiles (id, email, display_name)
+  values (
+    new.id,
+    new.email,
+    coalesce(new.raw_user_meta_data->>'full_name', new.raw_user_meta_data->>'name', split_part(new.email, '@', 1))
+  )
+  on conflict (id) do nothing;
+  return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+  after insert on auth.users
+  for each row execute function public.handle_new_user();
+
+alter table public.profiles enable row level security;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+create policy "profiles_select_own"
+  on public.profiles for select
+  using (auth.uid() = id);
+
+drop policy if exists "profiles_update_own" on public.profiles;
+create policy "profiles_update_own"
+  on public.profiles for update
+  using (auth.uid() = id)
+  with check (auth.uid() = id);
+
+-- Inserts come from the security-definer trigger (service role / definer),
+-- not from the authenticated client.
+
+-- ---------------------------------------------------------------------------
+-- user_api_keys (opaque ciphertext; decrypt only server-side)
+-- ---------------------------------------------------------------------------
+create table if not exists public.user_api_keys (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  provider text not null check (provider in ('claude', 'kie')),
+  ciphertext bytea not null,
+  iv bytea not null,
+  key_version int not null default 1,
+  last4 text not null,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id, provider)
+);
+
+drop trigger if exists user_api_keys_updated_at on public.user_api_keys;
+create trigger user_api_keys_updated_at
+  before update on public.user_api_keys
+  for each row execute function public.handle_updated_at();
+
+alter table public.user_api_keys enable row level security;
+
+-- Clients may list/update/delete their opaque rows (last4 only is useful).
+-- Preferred write path: Route Handlers with SUPABASE_SERVICE_ROLE_KEY so
+-- encryption stays server-only and clients never touch ciphertext blobs.
+
+drop policy if exists "user_api_keys_select_own" on public.user_api_keys;
+create policy "user_api_keys_select_own"
+  on public.user_api_keys for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "user_api_keys_insert_own" on public.user_api_keys;
+create policy "user_api_keys_insert_own"
+  on public.user_api_keys for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "user_api_keys_update_own" on public.user_api_keys;
+create policy "user_api_keys_update_own"
+  on public.user_api_keys for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "user_api_keys_delete_own" on public.user_api_keys;
+create policy "user_api_keys_delete_own"
+  on public.user_api_keys for delete
+  using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- Fase 2 stubs (Stripe / job queue) — schema only, no app code yet
+-- ---------------------------------------------------------------------------
+create table if not exists public.subscriptions (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  stripe_customer_id text,
+  stripe_subscription_id text,
+  status text not null default 'inactive',
+  plan text not null default 'free',
+  current_period_end timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (user_id)
+);
+
+alter table public.subscriptions enable row level security;
+
+drop policy if exists "subscriptions_select_own" on public.subscriptions;
+create policy "subscriptions_select_own"
+  on public.subscriptions for select
+  using (auth.uid() = user_id);
+
+-- Postgres SKIP LOCKED job queue stub (workers/ later)
+create table if not exists public.jobs (
+  id uuid primary key default gen_random_uuid(),
+  kind text not null,
+  payload jsonb not null default '{}'::jsonb,
+  status text not null default 'pending'
+    check (status in ('pending', 'running', 'done', 'failed')),
+  attempts int not null default 0,
+  available_at timestamptz not null default now(),
+  locked_at timestamptz,
+  locked_by text,
+  last_error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists jobs_pending_idx
+  on public.jobs (available_at)
+  where status = 'pending';
+
+alter table public.jobs enable row level security;
+-- No authenticated policies: only service role / workers touch jobs.
+
+-- ===== supabase/migrations/0002_data_ads.sql =====
+-- 0002_data_ads.sql — módulo Data (origen: /workspace/workers/sql 001+002)
+-- 001_data_mvp.sql — módulo Data (Supabase Postgres). Sin Redis: cola = scrape_jobs.
+-- platform es text con CHECK (meta ahora; tiktok/google fase 2).
+
+create table if not exists ads (
+  id bigserial primary key,
+  platform text not null default 'meta' check (platform in ('meta','tiktok','google')),
+  ad_archive_id text not null,
+  page_id text not null,
+  advertiser text,
+  start_date date,
+  first_seen timestamptz not null default now(),
+  last_seen timestamptz not null default now(),
+  is_active boolean not null default true,
+  days_active int not null default 0,
+  body text, title text, cta text,
+  media_urls text[] not null default '{}',
+  landing_url text, landing_domain text,
+  countries text[] not null default '{}',
+  variants_count int not null default 1,
+  raw jsonb not null default '{}',
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  unique (platform, ad_archive_id)
+);
+create index if not exists ads_page_idx on ads (platform, page_id);
+create index if not exists ads_domain_idx on ads (landing_domain);
+create index if not exists ads_active_idx on ads (is_active, days_active desc);
+create index if not exists ads_countries_gin on ads using gin (countries);
+create index if not exists ads_text_fts on ads using gin (to_tsvector('simple', coalesce(body,'')||' '||coalesce(title,'')));
+
+create table if not exists ad_snapshots (
+  id bigserial primary key,
+  ad_id bigint not null references ads(id) on delete cascade,
+  captured_at timestamptz not null default now(),
+  is_active boolean not null,
+  days_active int not null,
+  variants_count int not null default 1,
+  likes int, comments int, shares int,
+  metrics jsonb not null default '{}'
+);
+create index if not exists ad_snapshots_ad_time_idx on ad_snapshots (ad_id, captured_at desc);
+
+create table if not exists ad_scores (
+  ad_id bigint not null references ads(id) on delete cascade,
+  version text not null default 'v1',
+  conversion_est real not null,   -- longevidad (proxy)
+  sales_est real not null,        -- duplicados + países (proxy)
+  engagement real,                -- null si no hay dato (peso redistribuido)
+  score_total real not null,
+  weights_used jsonb not null,
+  explanation jsonb not null default '{}',
+  computed_at timestamptz not null default now(),
+  primary key (ad_id, version)
+);
+create index if not exists ad_scores_rank_idx on ad_scores (version, score_total desc);
+
+create table if not exists scrape_jobs (
+  id bigserial primary key,
+  platform text not null default 'meta',
+  query text not null,
+  country text, niche text,
+  limit_ads int not null default 200,
+  status text not null default 'pending' check (status in ('pending','running','done','failed')),
+  priority int not null default 0,
+  attempts int not null default 0,
+  last_error text,
+  ads_found int,
+  run_after timestamptz not null default now(),
+  locked_at timestamptz, locked_by text,
+  created_at timestamptz not null default now(),
+  finished_at timestamptz
+);
+-- índice parcial para claim con FOR UPDATE SKIP LOCKED
+create index if not exists scrape_jobs_claim_idx on scrape_jobs (priority desc, created_at) where status = 'pending';
+-- jobs 'running' con locked_at viejo (worker muerto) → reencolar con un cron/pg_cron:
+-- update scrape_jobs set status='pending' where status='running' and locked_at < now() - interval '15 min';
+
+create table if not exists proxies (  -- opcional; por defecto se usan PROXY_URL del env
+  id bigserial primary key, url text unique not null,
+  fail_count int not null default 0, last_used timestamptz, healthy boolean not null default true
+);
+
+-- ===== RLS =====
+-- Workers usan service role (bypassa RLS) o DATABASE_URL directo. Nunca exponer service role al frontend.
+alter table ads enable row level security;
+alter table ad_snapshots enable row level security;
+alter table ad_scores enable row level security;
+alter table scrape_jobs enable row level security;
+alter table proxies enable row level security;
+-- Placeholder: lectura para usuarios autenticados (afinar con CTO: planes/tenants).
+create policy ads_read on ads for select to authenticated using (true);
+create policy snapshots_read on ad_snapshots for select to authenticated using (true);
+create policy scores_read on ad_scores for select to authenticated using (true);
+-- scrape_jobs y proxies: sin policies → solo service role.
+
+-- 002: variantes por creative_hash, eu_total_reach, multi-país en scrape_jobs
+alter table ads add column if not exists creative_hash text;
+alter table ads add column if not exists eu_total_reach bigint;
+create index if not exists ads_creative_hash_idx on ads (platform, creative_hash);
+alter table ad_snapshots add column if not exists eu_total_reach bigint;
+
+alter table scrape_jobs add column if not exists countries text[] not null default '{}';
+update scrape_jobs set countries = array[country] where country is not null and countries = '{}';
+alter table scrape_jobs drop column if exists country;
+-- countries vacío ⇒ el worker usa DEFAULT_COUNTRIES (ES,GB,FR,DE,IT)
+
+-- RLS (añadido en consolidación): catálogo global legible por autenticados; cola/proxies solo service_role.
+alter table ads enable row level security;
+alter table ad_snapshots enable row level security;
+alter table ad_scores enable row level security;
+alter table scrape_jobs enable row level security;
+alter table proxies enable row level security;
+drop policy if exists ads_read on ads;
+create policy ads_read on ads for select to authenticated using (true);
+drop policy if exists ad_snapshots_read on ad_snapshots;
+create policy ad_snapshots_read on ad_snapshots for select to authenticated using (true);
+drop policy if exists ad_scores_read on ad_scores;
+create policy ad_scores_read on ad_scores for select to authenticated using (true);
+
+-- ===== supabase/migrations/0003_generator.sql =====
+-- Fase 1: AI ad generator — presets + generations.
+-- Defaults de modelo viven en apps/web/lib/ai/models.ts / env, NO aquí.
+-- Keys Claude/kie: user_api_keys + apps/web/lib/crypto.ts (migración 0001).
+
+-- ---------------------------------------------------------------------------
+-- presets (.md + frontmatter YAML → jsonb)
+-- ---------------------------------------------------------------------------
+create table if not exists public.presets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  name text not null,
+  -- Canonical frontmatter: type, style, name, params (+ extras allowed)
+  frontmatter jsonb not null default '{}'::jsonb,
+  -- Full markdown body (without frontmatter fence)
+  content text not null default '',
+  source_filename text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+create index if not exists presets_user_id_idx on public.presets (user_id);
+create index if not exists presets_user_created_idx on public.presets (user_id, created_at desc);
+
+drop trigger if exists presets_updated_at on public.presets;
+create trigger presets_updated_at
+  before update on public.presets
+  for each row execute function public.handle_updated_at();
+
+alter table public.presets enable row level security;
+
+drop policy if exists "presets_select_own" on public.presets;
+create policy "presets_select_own"
+  on public.presets for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "presets_insert_own" on public.presets;
+create policy "presets_insert_own"
+  on public.presets for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "presets_update_own" on public.presets;
+create policy "presets_update_own"
+  on public.presets for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "presets_delete_own" on public.presets;
+create policy "presets_delete_own"
+  on public.presets for delete
+  using (auth.uid() = user_id);
+
+-- ---------------------------------------------------------------------------
+-- preset_files (multi-file packs; single .md also gets one row)
+-- ---------------------------------------------------------------------------
+create table if not exists public.preset_files (
+  id uuid primary key default gen_random_uuid(),
+  preset_id uuid not null references public.presets (id) on delete cascade,
+  path text not null,
+  content_md text not null default '',
+  created_at timestamptz not null default now(),
+  unique (preset_id, path)
+);
+
+create index if not exists preset_files_preset_id_idx on public.preset_files (preset_id);
+
+alter table public.preset_files enable row level security;
+
+-- Access via parent preset ownership
+drop policy if exists "preset_files_select_own" on public.preset_files;
+create policy "preset_files_select_own"
+  on public.preset_files for select
+  using (
+    exists (
+      select 1 from public.presets p
+      where p.id = preset_id and p.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "preset_files_insert_own" on public.preset_files;
+create policy "preset_files_insert_own"
+  on public.preset_files for insert
+  with check (
+    exists (
+      select 1 from public.presets p
+      where p.id = preset_id and p.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "preset_files_update_own" on public.preset_files;
+create policy "preset_files_update_own"
+  on public.preset_files for update
+  using (
+    exists (
+      select 1 from public.presets p
+      where p.id = preset_id and p.user_id = auth.uid()
+    )
+  )
+  with check (
+    exists (
+      select 1 from public.presets p
+      where p.id = preset_id and p.user_id = auth.uid()
+    )
+  );
+
+drop policy if exists "preset_files_delete_own" on public.preset_files;
+create policy "preset_files_delete_own"
+  on public.preset_files for delete
+  using (
+    exists (
+      select 1 from public.presets p
+      where p.id = preset_id and p.user_id = auth.uid()
+    )
+  );
+
+-- ---------------------------------------------------------------------------
+-- generations (async runs; poll/callback updates status)
+-- status mirrors kie.ai recordInfo: waiting|queuing|generating|success|fail
+-- ---------------------------------------------------------------------------
+create table if not exists public.generations (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  preset_id uuid references public.presets (id) on delete set null,
+  kind text not null check (kind in ('static', 'video')),
+  provider text not null default 'kie',
+  model text not null,
+  status text not null default 'waiting'
+    check (status in ('waiting', 'queuing', 'generating', 'success', 'fail')),
+  kie_task_id text,
+  credits_consumed numeric,
+  input jsonb not null default '{}'::jsonb,
+  -- Claude tool-calling plan / raw traces (no secrets)
+  claude_plan jsonb,
+  -- { storage_paths: [], result_urls: [] } — prefer storage_paths after success copy
+  outputs jsonb,
+  error text,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  finished_at timestamptz
+);
+
+create index if not exists generations_user_created_idx
+  on public.generations (user_id, created_at desc);
+create index if not exists generations_status_idx
+  on public.generations (status)
+  where status not in ('success', 'fail');
+create index if not exists generations_kie_task_id_idx
+  on public.generations (kie_task_id)
+  where kie_task_id is not null;
+
+drop trigger if exists generations_updated_at on public.generations;
+create trigger generations_updated_at
+  before update on public.generations
+  for each row execute function public.handle_updated_at();
+
+alter table public.generations enable row level security;
+
+drop policy if exists "generations_select_own" on public.generations;
+create policy "generations_select_own"
+  on public.generations for select
+  using (auth.uid() = user_id);
+
+drop policy if exists "generations_insert_own" on public.generations;
+create policy "generations_insert_own"
+  on public.generations for insert
+  with check (auth.uid() = user_id);
+
+drop policy if exists "generations_update_own" on public.generations;
+create policy "generations_update_own"
+  on public.generations for update
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists "generations_delete_own" on public.generations;
+create policy "generations_delete_own"
+  on public.generations for delete
+  using (auth.uid() = user_id);
+
+-- Storage buckets (run via dashboard or supabase CLI if not exist):
+--   presets (optional), generations (public read via signed URLs preferred)
+-- Application copies kie resultUrls into Storage on status=success (14-day TTL on kie).
+
+-- ===== supabase/migrations/0004_shopify_stores.sql =====
+-- 0004_shopify_stores.sql (origen: Integrations, /workspace/trendtrack)
+-- Fase 1: tiendas Shopify conectadas.
+-- Token cifrado con apps/web/lib/crypto.ts (AES-256-GCM + key_version),
+-- mismo contrato que user_api_keys del Backend Engineer.
+-- Clientes autenticados NUNCA leen ciphertext/iv: columnas revocadas + vista pública.
+
+create extension if not exists "pgcrypto";
+
+create table if not exists public.shopify_stores (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users (id) on delete cascade,
+  shop_domain text not null,
+  access_token_ciphertext bytea, -- body||tag; null tras uninstall
+  access_token_iv bytea,         -- 12-byte GCM nonce
+  key_version int not null default 1,
+  scopes text not null default '',
+  installed_at timestamptz not null default now(),
+  uninstalled_at timestamptz,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  constraint shopify_stores_shop_domain_unique unique (shop_domain),
+  constraint shopify_stores_shop_domain_format
+    check (shop_domain ~* '^[a-z0-9][a-z0-9-]*\.myshopify\.com$')
+);
+
+create index if not exists shopify_stores_user_id_idx
+  on public.shopify_stores (user_id);
+
+create or replace function public.set_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists shopify_stores_set_updated_at on public.shopify_stores;
+create trigger shopify_stores_set_updated_at
+  before update on public.shopify_stores
+  for each row execute function public.set_updated_at();
+
+alter table public.shopify_stores enable row level security;
+
+drop policy if exists shopify_stores_select_own on public.shopify_stores;
+create policy shopify_stores_select_own
+  on public.shopify_stores
+  for select
+  to authenticated
+  using (auth.uid() = user_id);
+
+drop policy if exists shopify_stores_insert_own on public.shopify_stores;
+create policy shopify_stores_insert_own
+  on public.shopify_stores
+  for insert
+  to authenticated
+  with check (auth.uid() = user_id);
+
+drop policy if exists shopify_stores_update_own on public.shopify_stores;
+create policy shopify_stores_update_own
+  on public.shopify_stores
+  for update
+  to authenticated
+  using (auth.uid() = user_id)
+  with check (auth.uid() = user_id);
+
+drop policy if exists shopify_stores_delete_own on public.shopify_stores;
+create policy shopify_stores_delete_own
+  on public.shopify_stores
+  for delete
+  to authenticated
+  using (auth.uid() = user_id);
+
+-- Ciphertext/iv solo service_role (servidor).
+revoke all on table public.shopify_stores from anon, authenticated;
+grant select (
+  id, user_id, shop_domain, scopes, key_version,
+  installed_at, uninstalled_at, created_at, updated_at
+) on table public.shopify_stores to authenticated;
+grant insert (
+  user_id, shop_domain, scopes, installed_at, uninstalled_at
+) on table public.shopify_stores to authenticated;
+grant update (
+  shop_domain, scopes, installed_at, uninstalled_at
+) on table public.shopify_stores to authenticated;
+grant delete on table public.shopify_stores to authenticated;
+
+create or replace view public.shopify_stores_public
+with (security_invoker = true)
+as
+select
+  id,
+  user_id,
+  shop_domain,
+  scopes,
+  installed_at,
+  uninstalled_at,
+  created_at,
+  updated_at
+from public.shopify_stores;
+
+grant select on public.shopify_stores_public to authenticated;
+
+comment on table public.shopify_stores is
+  'Tiendas Shopify. Token AES-256-GCM (ciphertext/iv/key_version); solo service_role.';
+comment on column public.shopify_stores.access_token_ciphertext is
+  'AES-GCM body||tag. Nunca expuesto a clientes.';
+comment on column public.shopify_stores.access_token_iv is
+  'Nonce 12 bytes. Nunca expuesto a clientes.';
+comment on column public.shopify_stores.key_version is
+  'Versión de ENCRYPTION_KEY / ENCRYPTION_KEY_V{n}.';
+
+-- ===== supabase/migrations/0005_billing_collections.sql =====
+-- 0005 — Billing (Stripe) + gating + colecciones. Tenancy por user_id (alineado con 0001).
+alter table public.subscriptions add column if not exists stripe_price_id text;
+alter table public.subscriptions add column if not exists cancel_at_period_end boolean not null default false;
+create unique index if not exists subscriptions_stripe_sub_uidx on public.subscriptions (stripe_subscription_id);
+create unique index if not exists subscriptions_stripe_cus_uidx on public.subscriptions (stripe_customer_id);
+alter table public.subscriptions drop constraint if exists subscriptions_plan_check;
+alter table public.subscriptions add constraint subscriptions_plan_check check (plan in ('free','starter','pro'));
+
+create table if not exists public.stripe_events (          -- idempotencia webhooks
+  id text primary key, type text not null,
+  received_at timestamptz not null default now(), processed_at timestamptz
+);
+alter table public.stripe_events enable row level security;   -- sin políticas: solo service_role
+
+create table if not exists public.plan_limits (
+  plan text primary key check (plan in ('free','starter','pro')),
+  searches_per_day int not null, saved_ads_max int not null,
+  generations_per_month int not null, shopify_stores int not null
+);
+insert into public.plan_limits values
+  ('free',20,50,0,0),('starter',200,500,50,1),('pro',2000,5000,500,3)
+on conflict (plan) do nothing;
+alter table public.plan_limits enable row level security;
+drop policy if exists plan_limits_read on public.plan_limits;
+create policy plan_limits_read on public.plan_limits for select using (true);
+
+create table if not exists public.usage_counters (
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  metric text not null check (metric in ('searches','generations')),
+  period_start date not null, count int not null default 0,
+  primary key (user_id, metric, period_start)
+);
+alter table public.usage_counters enable row level security;
+drop policy if exists usage_read_own on public.usage_counters;
+create policy usage_read_own on public.usage_counters for select using (auth.uid() = user_id);
+
+-- Incremento atómico + chequeo de límite (llamar desde API con service_role)
+create or replace function public.consume_quota(p_user uuid, p_metric text, p_period date, p_limit int)
+returns boolean language plpgsql security definer set search_path = public as $$
+declare c int;
+begin
+  insert into usage_counters(user_id, metric, period_start, count) values (p_user, p_metric, p_period, 1)
+  on conflict (user_id, metric, period_start) do update set count = usage_counters.count + 1
+  returning count into c;
+  if c > p_limit then
+    update usage_counters set count = count - 1 where user_id = p_user and metric = p_metric and period_start = p_period;
+    return false;
+  end if;
+  return true;
+end $$;
+revoke all on function public.consume_quota(uuid,text,date,int) from public, anon, authenticated;
+
+create table if not exists public.collections (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  name text not null, created_at timestamptz not null default now()
+);
+create table if not exists public.saved_ads (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references public.profiles(id) on delete cascade,
+  ad_id bigint not null references public.ads(id) on delete cascade,
+  collection_id uuid references public.collections(id) on delete set null,
+  note text, created_at timestamptz not null default now(),
+  unique (user_id, ad_id)
+);
+create index if not exists saved_ads_user_idx on public.saved_ads (user_id, created_at desc);
+alter table public.collections enable row level security;
+alter table public.saved_ads enable row level security;
+drop policy if exists collections_own on public.collections;
+create policy collections_own on public.collections for all using (auth.uid() = user_id) with check (auth.uid() = user_id);
+drop policy if exists saved_ads_own on public.saved_ads;
+create policy saved_ads_own on public.saved_ads for all using (auth.uid() = user_id) with check (auth.uid() = user_id);

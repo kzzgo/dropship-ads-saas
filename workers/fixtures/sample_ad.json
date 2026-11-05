@@ -1,0 +1,121 @@
+{
+  "data": [
+    {
+      "id": "1234567890123456",
+      "page_id": "987654321",
+      "page_name": "Demo Store",
+      "ad_delivery_start_time": "2026-09-20",
+      "ad_delivery_stop_time": null,
+      "ad_creative_bodies": [
+        "Our best-selling posture corrector — 50% off today"
+      ],
+      "ad_creative_link_titles": [
+        "Shop Now – Free Shipping"
+      ],
+      "cta_text": "SHOP_NOW",
+      "media_urls": [
+        "https://example.com/creative1.mp4"
+      ],
+      "landing_url": "https://demostore.example.com/products/posture",
+      "countries": [
+        "ES",
+        "FR",
+        "DE",
+        "IT"
+      ],
+      "eu_total_reach": 85000,
+      "target_locations": [
+        {
+          "name": "ES"
+        },
+        {
+          "name": "FR"
+        },
+        {
+          "name": "DE"
+        },
+        {
+          "name": "IT"
+        }
+      ]
+    },
+    {
+      "id": "1234567890123457",
+      "page_id": "987654321",
+      "page_name": "Demo Store",
+      "ad_delivery_start_time": "2026-09-20",
+      "ad_delivery_stop_time": null,
+      "ad_creative_bodies": [
+        "  Our BEST-selling posture corrector 🔥 — 50% off today https://x.co/a "
+      ],
+      "ad_creative_link_titles": [
+        "Shop Now – Free Shipping"
+      ],
+      "cta_text": "SHOP_NOW",
+      "media_urls": [
+        "https://example.com/creative1.mp4"
+      ],
+      "landing_url": "https://demostore.example.com/products/posture",
+      "countries": [
+        "ES",
+        "FR",
+        "DE",
+        "IT"
+      ],
+      "eu_total_reach": 85000,
+      "target_locations": [
+        {
+          "name": "ES"
+        },
+        {
+          "name": "FR"
+        },
+        {
+          "name": "DE"
+        },
+        {
+          "name": "IT"
+        }
+      ]
+    },
+    {
+      "id": "1234567890123458",
+      "page_id": "987654321",
+      "page_name": "Demo Store",
+      "ad_delivery_start_time": "2026-09-20",
+      "ad_delivery_stop_time": null,
+      "ad_creative_bodies": [
+        "Totally different copy"
+      ],
+      "ad_creative_link_titles": [
+        "Shop Now – Free Shipping"
+      ],
+      "cta_text": "SHOP_NOW",
+      "media_urls": [
+        "https://example.com/creative1.mp4"
+      ],
+      "landing_url": "https://demostore.example.com/products/posture",
+      "countries": [
+        "ES",
+        "FR",
+        "DE",
+        "IT"
+      ],
+      "eu_total_reach": null,
+      "target_locations": [
+        {
+          "name": "ES"
+        },
+        {
+          "name": "FR"
+        },
+        {
+          "name": "DE"
+        },
+        {
+          "name": "IT"
+        }
+      ]
+    }
+  ]
+}
