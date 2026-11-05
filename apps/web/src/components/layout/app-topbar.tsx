@@ -2,7 +2,8 @@
 
 import { Search } from "lucide-react";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useTransition } from "react";
+import { useEffect, useState, useTransition } from "react";
+import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -23,25 +24,38 @@ export function AppTopbar() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
+  const [email, setEmail] = useState<string | null>(null);
+
+  useEffect(() => {
+    createClient()
+      .auth.getUser()
+      .then(({ data }) => setEmail(data.user?.email ?? null))
+      .catch(() => setEmail(null));
+  }, []);
+
+  const initials = email ? email.slice(0, 2).toUpperCase() : "AR";
+
+  async function onSignOut() {
+    await createClient().auth.signOut();
+    router.push("/login");
+    router.refresh();
+  }
 
   function onSearch(value: string) {
-    if (!pathname.startsWith("/ads")) {
-      startTransition(() => {
-        router.push(`/ads?q=${encodeURIComponent(value)}`);
-      });
-      return;
-    }
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(
+      pathname.startsWith("/ads") ? searchParams.toString() : "",
+    );
     if (value) params.set("q", value);
     else params.delete("q");
     params.delete("page");
+    const qs = params.toString();
     startTransition(() => {
-      router.push(`${pathname}?${params.toString()}`);
+      router.push(qs ? `/ads?${qs}` : "/ads");
     });
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
+    <header className="sticky top-0 z-20 flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background px-4">
       <Sheet>
         <SheetTrigger asChild>
           <Button variant="ghost" size="icon" className="md:hidden">
@@ -49,7 +63,7 @@ export function AppTopbar() {
             <span className="sr-only">Menú</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-60 p-0">
+        <SheetContent side="left" className="w-60 border-0 p-0">
           <AppSidebar className="w-full border-0" />
         </SheetContent>
       </Sheet>
@@ -75,22 +89,24 @@ export function AppTopbar() {
             <Button variant="ghost" className="relative size-9 rounded-full p-0">
               <Avatar className="size-8">
                 <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                  AR
+                  {initials}
                 </AvatarFallback>
               </Avatar>
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Cuenta demo</DropdownMenuLabel>
+            <DropdownMenuLabel className="truncate">
+              {email ?? "Mi cuenta"}
+            </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => router.push("/billing")}>
               Planes
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/onboarding")}>
-              Onboarding
+            <DropdownMenuItem onClick={() => router.push("/settings/keys")}>
+              Settings
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push("/login")}>
+            <DropdownMenuItem onClick={onSignOut}>
               Cerrar sesión
             </DropdownMenuItem>
           </DropdownMenuContent>

@@ -14,11 +14,11 @@ export function Logo({
       href={href}
       className={cn("flex items-center gap-2 font-semibold tracking-tight", className)}
     >
-      <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
+      <span className="flex size-8 items-center justify-center rounded-lg bg-logo-gradient text-brand-foreground">
         <Radar className="size-4" aria-hidden />
       </span>
       <span className="text-base">
-        Ad<span className="text-brand">Radar</span>
+        AdRadar
       </span>
     </Link>
   );
