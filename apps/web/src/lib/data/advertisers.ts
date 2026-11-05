@@ -1,63 +1,85 @@
 import { advertisers as mockAdvertisers } from "@/lib/mocks";
 import { createClient } from "@/lib/supabase/server";
 import { shouldUseMocks } from "@/lib/data/source";
-import { NICHE_LABELS } from "@/lib/labels";
 import { isEuUkCountry } from "@/lib/countries";
-import type { Advertiser, CountryCode, Niche } from "@/types";
+import type { Advertiser, CountryCode } from "@/types";
 
-/** Fila mínima de `ads_search` para agregar anunciantes (no existe tabla de anunciantes). */
-export type AdvertiserAdRow = {
+/** Fila de `public.advertisers` (agregado por plataforma + page_id, mantenido por refresh_advertisers). */
+export type AdvertiserRow = {
+  platform: string;
   page_id: string;
-  advertiser: string | null;
-  is_active: boolean | null;
-  days_active: number | null;
-  countries: string[] | null;
-  niche: string | null;
-  landing_url: string | null;
-  score_total?: number | string | null;
+  name: string | null;
+  avatar_url: string | null;
+  country: string | null;
+  ads_count: number | null;
+  active_ads_count: number | null;
+  first_seen: string | null;
+  last_seen: string | null;
 };
 
-const ADVERTISER_SELECT = "page_id,advertiser,is_active,days_active,countries,niche,landing_url,score_total";
-const MAX_ROWS = 5000;
+export const ADVERTISER_COLUMNS =
+  "platform,page_id,name,avatar_url,country,ads_count,active_ads_count,first_seen,last_seen";
+const MAX_ROWS = 1000;
 
-/** Agrupa filas de ads por `page_id` (distinct) → `Advertiser`. Exportado para tests. */
-export function aggregateAdvertisers(rows: AdvertiserAdRow[]): Advertiser[] {
-  const groups = new Map<string, AdvertiserAdRow[]>();
-  for (const r of rows) {
-    if (!r.page_id) continue;
-    const g = groups.get(r.page_id);
-    if (g) g.push(r);
-    else groups.set(r.page_id, [r]);
-  }
-  return [...groups.entries()].map(([id, g]) => {
-    const named = g.find((r) => r.advertiser);
-    const country = g.flatMap((r) => r.countries ?? []).find(isEuUkCountry);
-    const niche = g.map((r) => r.niche).find((n): n is Niche => !!n && n in NICHE_LABELS);
-    const landing = g.find((r) => r.landing_url)?.landing_url ?? "";
-    const days = g.reduce((acc, r) => acc + (r.days_active ?? 0), 0);
-    return {
-      id,
-      name: named?.advertiser ?? "Anunciante desconocido",
-      logoUrl: "",
-      country: (country ?? "ES") as CountryCode,
-      niche: niche ?? "gadgets",
-      storeUrl: landing,
-      activeAds: g.filter((r) => r.is_active !== false).length,
-      avgDaysActive: Math.round(days / g.length),
+/** Mapea una fila de la tabla al tipo `Advertiser`. `id` = page_id (así enlazan /ads/[id] y colecciones). */
+export function mapAdvertiser(r: AdvertiserRow): Advertiser {
+  const country = r.country && isEuUkCountry(r.country) ? r.country : "ES";
+  const firstSeen = r.first_seen ? Date.parse(r.first_seen) : NaN;
+  const lastSeen = r.last_seen ? Date.parse(r.last_seen) : NaN;
+  const avgDaysActive =
+    Number.isFinite(firstSeen) && Number.isFinite(lastSeen) && lastSeen >= firstSeen
+      ? Math.round((lastSeen - firstSeen) / 86_400_000)
+      : 0;
+  return {
+    id: r.page_id,
+    name: r.name ?? "Anunciante desconocido",
+    logoUrl: r.avatar_url ?? "",
+    country: country as CountryCode,
+    niche: "gadgets",
+    storeUrl: "",
+    activeAds: r.active_ads_count ?? 0,
+    avgDaysActive,
+  };
+}
+
+/** Subconjunto del cliente Supabase que usan las queries (permite un fake en tests). */
+export type AdvertisersClient = {
+  from: (table: string) => {
+    select: (cols: string) => {
+      order: (col: string, opts: { ascending: boolean }) => {
+        limit: (n: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+      };
+      eq: (col: string, val: string) => {
+        limit: (n: number) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+      };
     };
-  });
+  };
+};
+
+export async function queryAdvertisers(client: AdvertisersClient): Promise<Advertiser[]> {
+  const { data, error } = await client
+    .from("advertisers")
+    .select(ADVERTISER_COLUMNS)
+    .order("active_ads_count", { ascending: false })
+    .limit(MAX_ROWS);
+  if (error) throw new Error(`advertisers: ${error.message}`);
+  return ((data ?? []) as AdvertiserRow[]).map(mapAdvertiser);
+}
+
+export async function queryAdvertiserByPageId(client: AdvertisersClient, pageId: string): Promise<Advertiser | null> {
+  const { data, error } = await client
+    .from("advertisers")
+    .select(ADVERTISER_COLUMNS)
+    .eq("page_id", pageId)
+    .limit(1);
+  if (error) throw new Error(`advertisers: ${error.message}`);
+  const row = ((data ?? []) as AdvertiserRow[])[0];
+  return row ? mapAdvertiser(row) : null;
 }
 
 export async function listAdvertisers(): Promise<Advertiser[]> {
   if (!shouldUseMocks()) {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("ads_search")
-      .select(ADVERTISER_SELECT)
-      .order("score_total", { ascending: false })
-      .limit(MAX_ROWS);
-    if (error) throw new Error(`ads_search: ${error.message}`);
-    return aggregateAdvertisers((data ?? []) as unknown as AdvertiserAdRow[]);
+    return queryAdvertisers((await createClient()) as unknown as AdvertisersClient);
   }
   await Promise.resolve();
   return mockAdvertisers;
@@ -65,14 +87,7 @@ export async function listAdvertisers(): Promise<Advertiser[]> {
 
 export async function getAdvertiserById(id: string): Promise<Advertiser | null> {
   if (!shouldUseMocks()) {
-    const supabase = await createClient();
-    const { data, error } = await supabase
-      .from("ads_search")
-      .select(ADVERTISER_SELECT)
-      .eq("page_id", id)
-      .limit(MAX_ROWS);
-    if (error) throw new Error(`ads_search: ${error.message}`);
-    return aggregateAdvertisers((data ?? []) as unknown as AdvertiserAdRow[])[0] ?? null;
+    return queryAdvertiserByPageId((await createClient()) as unknown as AdvertisersClient, id);
   }
   await Promise.resolve();
   return mockAdvertisers.find((a) => a.id === id) ?? null;

@@ -44,6 +44,15 @@ def upsert_ad(cur, a: Ad) -> int:
     RETURNING id""", {**a.model_dump(), "raw": json.dumps(a.raw, default=str)})
     return cur.fetchone()["id"]
 
+def refresh_advertisers(cur, page_ids) -> int:
+    """Recalcula public.advertisers para los page_id dados (misma transacción que el upsert de ads)."""
+    ids = sorted({p for p in page_ids if p})
+    if not ids:
+        return 0
+    cur.execute("SELECT public.refresh_advertisers(%s::text[]) AS n", (ids,))
+    row = cur.fetchone()
+    return (row or {}).get("n", 0) or 0
+
 def insert_snapshot(cur, ad_id: int, s: Snapshot):
     cur.execute("""INSERT INTO ad_snapshots(ad_id,captured_at,is_active,days_active,variants_count,likes,comments,shares,eu_total_reach,metrics)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
