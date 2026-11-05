@@ -11,22 +11,25 @@ export function PageHeader({
   description,
   actions,
   backHref,
+  back,
 }: {
   title: string;
   count?: number;
   description?: string;
   actions?: ReactNode;
   backHref?: string;
+  /** Sustituye al botón de volver por defecto (p. ej. `router.back()`). */
+  back?: ReactNode;
 }) {
   return (
     <div className="mb-4 flex items-center gap-3">
-      {backHref ? (
+      {back ?? (backHref ? (
         <Button asChild variant="ghost" size="icon-sm">
           <Link href={backHref} aria-label="Volver">
             <ArrowLeft />
           </Link>
         </Button>
-      ) : null}
+      ) : null)}
       <div className="min-w-0">
         <div className="flex items-center gap-3">
           <h1 className="truncate text-2xl font-semibold tracking-tight">{title}</h1>

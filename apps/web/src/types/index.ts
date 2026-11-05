@@ -92,6 +92,12 @@ export interface Ad {
   product_id?: string;
 }
 
+/** Snapshot histórico de un ad (alcance UE por fecha). */
+export interface AdSnapshot {
+  date: string;
+  eu_total_reach: number;
+}
+
 export interface Collection {
   id: string;
   name: string;
