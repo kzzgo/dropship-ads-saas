@@ -1,4 +1,4 @@
--- schema.sql — GENERADO: concatenación de supabase/migrations/0001..0005 (fuente de verdad = migrations).
+-- schema.sql — GENERADO: concatenación de supabase/migrations/0001..0007 (fuente de verdad = migrations).
 
 -- ===== supabase/migrations/0001_auth_keys.sql =====
 -- Fase 1: auth profiles + encrypted user API keys (AES-256-GCM app-level).

@@ -11,13 +11,13 @@ AES-256-GCM. `ENCRYPTION_KEY` = 32 bytes base64 (v1), rotación con `ENCRYPTION_
 
 ## Ads (Data → Web)
 `ads.id bigint`; campos clave: `platform, ad_archive_id, page_id, advertiser, days_active, variants_count, creative_hash, eu_total_reach, countries[], media_urls[], landing_url`. Score: `ad_scores(version, score_total 0–100)`.
-Respuesta `/api/ads/search`: `{items: Ad[], next_cursor?, job_id?, source:"cache"|"queued"}`.
+Lectura en la app: **Server Components** con supabase-js + RLS sobre el catálogo (no hay `/api/ads/search` ni `/api/jobs/:id`). Forma tipada en `apps/web/src/types` / `lib/data/ads.ts`. Ingesta y jobs: solo worker (`scrape_jobs`).
 
 ## Shopify
 `shopify_stores(user_id, shop_domain, access_token_ciphertext, access_token_iv, key_version, scopes, uninstalled_at)`; scopes `read_products,read_orders`; Admin API `2026-10`. `/api/shopify/stats` → `{range, currency, totalSales, orderCount, aov, topProducts[]}` (ver `lib/shopify/stats.ts`); además incluye `shop`, `from`, `to` (ISO). `topProducts[]` = `{productId,title,quantity,revenue}`. Errores stats: `400` shop/range · `401` · `404` tienda ajena/inexistente · `409` desinstalada o `{code:"shopify_reauth_required"}` (Admin API 401) · `429` rate limit · `502` proveedor.
 
 ## Generador
-`POST /api/generator/runs {preset_id, variables, source_ad_id?}` → `{id, status}`; estados en `lib/ai/types.ts`. Storage: `generations/{user_id}/{run_id}/...`.
+Rutas reales: `GET/POST /api/generator/presets`, `POST /api/generator/runs {preset_id, variables, source_ad_id?}` → `{id, status}`, `GET /api/generator/runs/:id`, `POST /api/generator/webhooks/kie`. Estados en `lib/ai/types.ts`. Storage: `generations/{user_id}/{run_id}/...`.
 
 ## Errores HTTP comunes
 `401` sin sesión · `402 {code:"quota_exceeded"}` · `403` sin permiso · `409` integración desinstalada · `422` validación · `502` proveedor externo.

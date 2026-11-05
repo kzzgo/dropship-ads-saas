@@ -22,9 +22,9 @@ flowchart LR
 ```
 
 ## Flujos clave
-1. **Búsqueda de ads:** UI → `POST /api/ads/search` → si hay resultados frescos (<24 h) en `ads` se devuelven; si no, se encola `meta_ads_search` → worker llama `ads_archive`, upsert `advertisers/ads/ad_snapshots`, agrupa variantes y calcula `winning_score` → UI hace polling a `GET /api/jobs/:id`.
+1. **Búsqueda de ads:** UI (Server Components) lee el catálogo `ads` / `ad_scores` / snapshots **directo con supabase-js + RLS** (sin `/api/ads/search`). La ingesta la hace el worker: claim de `scrape_jobs` → `ads_archive` → upsert `advertisers/ads/ad_snapshots`, variantes y `winning_score`. Los jobs los crea/gestiona el worker (cola Postgres); no hay `GET /api/jobs/:id` en la app.
 2. **ROAS:** OAuth Shopify/Meta/TikTok → tokens cifrados AES-GCM → jobs `shopify_sync` y `ads_spend_sync` (backfill 30 días + cron diario) → vista `roas_daily` + mapeo campaña→producto.
-3. **Generador IA:** usuario elige preset + (opcional) ad de referencia → `POST /api/generations` → Claude planifica con tools → kie.ai `createTask` → polling `recordInfo` (o callback) → descarga a Storage → `generations.outputs`.
+3. **Generador IA:** usuario elige preset + (opcional) ad de referencia → `POST /api/generator/runs` (presets: `GET/POST /api/generator/presets`; estado: `GET /api/generator/runs/:id`; callback: `POST /api/generator/webhooks/kie`) → Claude planifica con tools → kie.ai `createTask` → polling `recordInfo` (o webhook) → descarga a Storage → outputs del run.
 4. **Billing:** Checkout → webhook → `subscriptions` → gating en middleware/API con `plan_limits` + `usage_counters`.
 
 ## ADRs (breves)
