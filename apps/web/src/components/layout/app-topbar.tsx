@@ -1,100 +1,81 @@
 "use client";
 
-import { Search } from "lucide-react";
-import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useTransition } from "react";
-import { Input } from "@/components/ui/input";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { HelpCircle, Menu } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useState, useTransition, type ReactNode } from "react";
 import { AppSidebar } from "@/components/layout/app-sidebar";
-import { Menu } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { SearchInput } from "@/components/ui/search-input";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+import type { AccountSummary } from "@/lib/data/account";
 
-export function AppTopbar() {
+export function AppTopbar({
+  account,
+  actions,
+}: {
+  account: AccountSummary;
+  actions?: ReactNode;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
+  // El menú móvil guarda la ruta en la que se abrió: al navegar deja de coincidir y se cierra.
+  const [openedAt, setOpenedAt] = useState<string | null>(null);
+  const menuOpen = openedAt === pathname;
 
   function onSearch(value: string) {
-    if (!pathname.startsWith("/ads")) {
-      startTransition(() => {
-        router.push(`/ads?q=${encodeURIComponent(value)}`);
-      });
-      return;
-    }
-    const params = new URLSearchParams(searchParams.toString());
+    const params = new URLSearchParams(
+      pathname.startsWith("/ads") ? searchParams.toString() : "",
+    );
     if (value) params.set("q", value);
     else params.delete("q");
     params.delete("page");
+    const qs = params.toString();
     startTransition(() => {
-      router.push(`${pathname}?${params.toString()}`);
+      router.push(qs ? `/ads?${qs}` : "/ads");
     });
   }
 
   return (
-    <header className="flex h-14 shrink-0 items-center gap-3 border-b border-border bg-background/80 px-4 backdrop-blur">
-      <Sheet>
+    <header className="flex h-14 shrink-0 items-center gap-4 border-b bg-background px-4 md:px-6">
+      <Sheet open={menuOpen} onOpenChange={(o) => setOpenedAt(o ? pathname : null)}>
         <SheetTrigger asChild>
-          <Button variant="ghost" size="icon" className="md:hidden">
+          <Button variant="ghost" size="icon" className="md:hidden" aria-label="Abrir menú">
             <Menu className="size-5" />
-            <span className="sr-only">Menú</span>
           </Button>
         </SheetTrigger>
-        <SheetContent side="left" className="w-60 p-0">
-          <AppSidebar className="w-full border-0" />
+        <SheetContent side="left" className="w-60 gap-0 border-0 bg-sidebar p-0" showCloseButton={false}>
+          <SheetTitle className="sr-only">Menú</SheetTitle>
+          <SheetDescription className="sr-only">Navegación principal</SheetDescription>
+          <AppSidebar account={account} className="w-full" />
         </SheetContent>
       </Sheet>
 
-      <div className="relative max-w-md flex-1">
-        <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-        <Input
-          key={searchParams.get("q") ?? ""}
-          defaultValue={searchParams.get("q") ?? ""}
-          placeholder="Buscar ads, anunciantes…"
-          className="h-9 pl-9"
-          onKeyDown={(e) => {
-            if (e.key === "Enter") {
-              onSearch((e.target as HTMLInputElement).value);
-            }
-          }}
-        />
-      </div>
+      <SearchInput
+        key={searchParams.get("q") ?? ""}
+        variant="filled"
+        defaultValue={searchParams.get("q") ?? ""}
+        placeholder="Buscar anuncios, anunciantes…"
+        aria-label="Buscar anuncios"
+        onSearch={onSearch}
+        onClear={() => {
+          if (searchParams.get("q")) onSearch("");
+        }}
+        className="mx-auto w-full max-w-[400px]"
+      />
 
       <div className="ml-auto flex items-center gap-2">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="relative size-9 rounded-full p-0">
-              <Avatar className="size-8">
-                <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                  AR
-                </AvatarFallback>
-              </Avatar>
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end" className="w-48">
-            <DropdownMenuLabel>Cuenta demo</DropdownMenuLabel>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push("/billing")}>
-              Planes
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => router.push("/onboarding")}>
-              Onboarding
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => router.push("/login")}>
-              Cerrar sesión
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        {actions}
+        <Button variant="ghost" size="icon" aria-label="Ayuda">
+          <HelpCircle className="size-[18px]" />
+        </Button>
       </div>
     </header>
   );
