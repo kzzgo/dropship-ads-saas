@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ChevronsUpDown, CreditCard, LogOut, Settings } from "lucide-react";
+import { ChevronsUpDown, CreditCard, LogOut, Settings, User } from "lucide-react";
 import { Logo } from "@/components/layout/logo";
 import { NAV_FOOTER, NAV_SECTIONS, type NavItem } from "@/components/layout/nav-config";
 import { PlanUsageCard } from "@/components/layout/plan-usage-card";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -112,6 +112,9 @@ export function AppSidebar({
               className="flex h-12 w-full items-center gap-2.5 rounded-lg px-2 text-left outline-none hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
             >
               <Avatar className="size-8 rounded-lg">
+                {account.avatarUrl ? (
+                  <AvatarImage src={account.avatarUrl} alt="" className="rounded-lg" />
+                ) : null}
                 <AvatarFallback className="rounded-lg bg-primary text-xs text-primary-foreground">
                   {initialsOf(account.name)}
                 </AvatarFallback>
@@ -134,8 +137,11 @@ export function AppSidebar({
             <DropdownMenuItem onClick={() => router.push("/billing")}>
               <CreditCard /> Planes
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => router.push("/settings/profile")}>
+              <User /> Perfil
+            </DropdownMenuItem>
             <DropdownMenuItem onClick={() => router.push("/settings/keys")}>
-              <Settings /> Ajustes
+              <Settings /> API keys
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={onSignOut}>
