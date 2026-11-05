@@ -1,7 +1,7 @@
 # Specs Frontend (UI)
 
 Contratos: `docs/CONTRACTS.md`, `docs/specs/auth-onboarding.md`, `docs/specs/ad-search.md`.  
-Diseño: `docs/specs/design/` (+ `/workspace/design-system/` si está montado): `README.md`, `tokens.css`, `tokens.v4.css`, `components.md`, `preview.png`.
+Diseño: `docs/specs/design/` (+ `docs/specs/design/` si está montado): `README.md`, `tokens.css`, `tokens.v4.css`, `components.md`, `preview.png`.
 
 ## Índice (lote MVP UI)
 

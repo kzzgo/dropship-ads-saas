@@ -1,10 +1,31 @@
 # Componentes v1 — especificación
 
+> **Alcance acordado con Frontend (05/11/2026).** Cada sección lleva etiqueta **[MVP]**, **[MVP parcial]** o **[POST-MVP]**.
+> El scaffold actual (`apps/web/src/components/ads/ad-filters.tsx`) usa un **panel lateral de filtros con Selects**: se mantiene en el MVP.
+> Prompts de implementación: `docs/prompts/designer/` (MVP 01–09, post-MVP en `90-post-mvp.md`).
+>
+> | Componente | Alcance | Nota MVP |
+> |---|---|---|
+> | Button, Input/Search, Badge/Tag, Tabs, Toast, Skeleton, Modal (Dialog), Data table, KPI card, Charts, Sidebar, Topbar, Empty/Error, Range slider | MVP | — |
+> | PlatformBadge (SVG Facebook/Instagram/Meta; TikTok "Próximamente") | MVP | §8 |
+> | AdCardSkeleton | MVP | §17 |
+> | Select | MVP | Selects del panel lateral del scaffold |
+> | MultiSelect básico (Popover + Command) | MVP | solo dentro del panel lateral (§4-MVP) |
+> | Fila de chips de filtros activos removibles + botón "Limpiar" | MVP | encima del grid (§4-MVP) |
+> | Date range | MVP parcial | **solo Select con presets**: 7 / 30 / 90 días / Todo (§5-MVP) |
+> | Ad detail | MVP parcial | ruta `/ads/[id]` **o** Dialog grande (`sm:max-w-5xl`), no Drawer |
+> | Pricing card, Paywall/upgrade banner | MVP solo UI | Stripe es fase 2: CTA sin checkout real |
+> | Filter bar con chips-dropdown y preset tabs (§4) | POST-MVP | `90-post-mvp.md` |
+> | Date range con Calendar (§5) | POST-MVP | `90-post-mvp.md` |
+> | Drawer flotante 560 px para ad detail (§16) | POST-MVP | `90-post-mvp.md` |
+> | Búsqueda global ⌘K (§2) | POST-MVP | `90-post-mvp.md` |
+> | Shop row / Store card (§10), Shops explorer, Tracker | POST-MVP | sin datos de tiendas de terceros en el MVP |
+
 Convenciones: medidas en px (equivalente Tailwind entre paréntesis). Todo componente acepta `className` y usa `cn()` de shadcn. Variantes con `cva`. Base shadcn indicada en cada uno. **[V]/[P]/[I]** = verificado / medido en captura / inferido.
 
 ---
 
-## 1. Button  (base: shadcn `button`)
+## 1. Button  (base: shadcn `button`)  [MVP]
 
 ```ts
 type ButtonProps = {
@@ -40,7 +61,7 @@ Estados: hover/focus/disabled como base; `loading` → `Loader2 animate-spin` su
 
 ---
 
-## 2. Input / Search  (base: shadcn `input`)
+## 2. Input / Search  (base: shadcn `input`)  [MVP] (atajo ⌘K = POST-MVP)
 
 ```ts
 type InputProps = { size?: "sm"|"md"|"lg"; leftIcon?: LucideIcon; rightSlot?: ReactNode; invalid?: boolean } & InputHTMLAttributes
@@ -54,7 +75,7 @@ type SearchInputProps = InputProps & { shortcut?: string /* "⌘K" */; onClear?:
 
 ---
 
-## 3. Select / Multiselect  (base: shadcn `select` / `popover`+`command`)
+## 3. Select / Multiselect  (base: shadcn `select` / `popover`+`command`)  [MVP] (Multiselect básico solo en panel lateral)
 
 ```ts
 type Option = { value: string; label: string; icon?: ReactNode /* bandera, logo */; count?: number }
@@ -68,7 +89,7 @@ type MultiSelectProps = { options: Option[]; value: string[]; onChange(v: string
 
 ---
 
-## 4. Filter bar y Filter chips  [V captura]
+## 4. Filter bar y Filter chips  [V captura]  [POST-MVP] (en MVP: §4-MVP)
 
 ```ts
 type FilterDef = { id: string; label: string; icon: LucideIcon; type: "multiselect"|"range"|"date"|"toggle"; options?: Option[]; min?: number; max?: number; unit?: string; locked?: boolean /* plan */ }
@@ -92,9 +113,33 @@ type FilterChipProps = { def: FilterDef; value?: unknown; onChange(v): void; onC
 
 Sincronizar filtros con la URL (`useSearchParams`, `nuqs`).
 
+## §4-MVP. Panel lateral de filtros + fila de filtros activos  [MVP]
+
+**Panel lateral** (scaffold `AdFiltersPanel`: se re-estiliza; se conserva su lógica de URL `setParam/setMany/clearAll`):
+- Contenedor `w-72 shrink-0 rounded-xl border bg-card p-4 space-y-4 lg:sticky lg:top-4 self-start lg:max-h-[calc(100vh-var(--topbar-height)-2rem)] overflow-y-auto`; en `<lg` se oculta y se abre en `Sheet` (side left) desde Button outline sm "Filtros (n)".
+- Cabecera `flex items-center justify-between`: `text-sm font-semibold` "Filtros" + Button ghost xs "Limpiar".
+- Campo: `space-y-1.5`; label `text-xs font-medium text-muted-foreground`; control `Select` (`h-9 w-full`).
+- **MultiSelect básico** (países; formatos opcional): trigger con el mismo aspecto que `SelectTrigger`; contenido `Popover` (`w-[--radix-popover-trigger-width] p-0`) + `Command` (`CommandInput` "Buscar país…", `CommandItem` con `Check size-4 text-primary` si está seleccionado, pie con "Limpiar"); el trigger muestra "España, Francia +2". Sin chips dentro del trigger. En URL: `countries=ES,FR` (coma).
+- Fecha: `Select` de presets (§5-MVP).
+- Días activos: Range slider (§6), 0–60 (tope spec ad-search).
+- Ordenar: `Select` (`days_active` "Días activos" · `recent` "Más recientes" · `engagement` "Engagement").
+
+**ActiveFiltersRow** (encima del grid, solo si hay ≥ 1 filtro activo):
+```ts
+type ActiveFilter = { key: string; label: string; value: string; display: string } // {key:"countries", label:"País", value:"ES", display:"España"}
+type ActiveFiltersRowProps = { filters: ActiveFilter[]; total: number; onRemove(f: ActiveFilter): void; onClear(): void }
+```
+- `flex flex-wrap items-center gap-2 mb-4`; primero `text-sm text-muted-foreground tabular` "148 resultados".
+- Chip: `h-7 pl-2.5 pr-1 rounded-full border border-primary/40 bg-brand-subtle text-xs font-medium inline-flex items-center gap-1` → "País: España" + botón `size-5 rounded-full hover:bg-background/60 grid place-items-center` con `X size-3` y `aria-label="Quitar filtro País: España"`.
+- Un chip por valor en multiselect; `q` se muestra como "Texto: …".
+- Al final Button ghost xs "Limpiar" (`text-muted-foreground hover:text-foreground`). Quitar un chip resetea `page`.
+
+## §5-MVP. Date range = Select de presets  [MVP]
+`Select` con **Últimos 7 días · Últimos 30 días · Últimos 90 días · Todo** (`range=7d|30d|90d|all`, por defecto `all`), que se traduce a `dateFrom` (hoy − N días) al llamar a `listAds`. Sustituye a los inputs "Desde/Hasta" del scaffold. En integración real la spec ad-search limita a 60 días (`// INTEGRATION(ad-search): recortar a 60 días`).
+
 ---
 
-## 5. Date range  (base: shadcn `popover` + `calendar` mode="range")
+## 5. Date range  (base: shadcn `popover` + `calendar` mode="range")  [POST-MVP] (en MVP: §5-MVP)
 
 ```ts
 type DateRangeProps = { value?: { from: Date; to?: Date }; onChange(v): void; presets?: { label: string; days: number }[]; maxDate?: Date }
@@ -104,7 +149,7 @@ type DateRangeProps = { value?: { from: Date; to?: Date }; onChange(v): void; pr
 
 ---
 
-## 6. Range slider  [V captura "Filter by Ad Reach"]
+## 6. Range slider  [V captura "Filter by Ad Reach"]  [MVP]
 
 ```ts
 type RangeSliderProps = { min: number; max: number; step?: number; value: [number, number]; onChange(v): void; format?: (n:number)=>string; withInputs?: boolean /* true */; scale?: "linear"|"log" /* log para alcance/tráfico */ }
@@ -115,7 +160,7 @@ type RangeSliderProps = { min: number; max: number; step?: number; value: [numbe
 
 ---
 
-## 7. Tabs  (base: shadcn `tabs`)
+## 7. Tabs  (base: shadcn `tabs`)  [MVP]
 
 ```ts
 type TabsVariant = "underline" | "pill" | "segmented"
@@ -126,7 +171,7 @@ type TabsVariant = "underline" | "pill" | "segmented"
 
 ---
 
-## 8. Badge / Tag
+## 8. Badge / Tag  [MVP]
 
 ```ts
 type BadgeProps = { variant?: "neutral"|"outline"|"success"|"danger"|"warning"|"info"|"brand"|"new"|"soon"|"inverse"; size?: "sm"|"md"; dot?: boolean; icon?: ReactNode }
@@ -151,7 +196,9 @@ Especializados:
 
 ---
 
-## 9. Ad card  [V captura Ads explorer]
+## 9. Ad card  [V captura Ads explorer]  [MVP]
+
+> **Adaptación al modelo `Ad` del repo (`apps/web/src/types/index.ts`) [MVP].** El mock no tiene alcance/gasto/duplicados. Fila de métricas del card = **días activos** (`daysActive`), **engagement** (`engagementScore`, 0–100) y **likes** (`likes`, compacto). `platforms` = `facebook|instagram` → PlatformBadge FB/IG. `pageName` + logo del `Advertiser`. Fecha: `firstSeenAt – lastSeenAt` ("Hoy" si `lastSeenAt` = hoy). CTA = `CTA_LABELS[ad.cta]`, dominio = host de `landingUrl`. Campos futuros del contrato Data (`eu_total_reach`, `variants_count`, `score_total`) se añaden como opcionales cuando FE conecte `/api/ads/search` (`// INTEGRATION(ad-search)`). "Guardar en favoritos" = `SaveToCollection`.
 
 ```ts
 type Ad = {
@@ -190,7 +237,7 @@ Estructura (ancho fluido 240–300 px; todo `p-3` salvo media a sangre):
 
 ---
 
-## 10. Shop row / Store card  [V captura Shops]
+## 10. Shop row / Store card  [V captura Shops]  [POST-MVP]
 
 ```ts
 type Shop = { domain: string; name: string; screenshotUrl: string; faviconUrl?: string; country: string; createdAt: string;
@@ -215,7 +262,9 @@ Fila: `h-[88px] border-b hover:bg-muted/40 cursor-pointer` → navega a `/shops/
 
 ---
 
-## 11. Data table  (base: shadcn `table` + TanStack Table v8)
+## 11. Data table  (base: shadcn `table` + TanStack Table v8)  [MVP]
+
+> **MVP:** shadcn `table` simple (sin TanStack): sorting por query param `sort`, paginación con `page`. TanStack, selección y bulk actions → POST-MVP.
 
 ```ts
 type DataTableProps<T> = { columns: ColumnDef<T>[]; data: T[]; loading?: boolean; sorting?: SortingState; onSortingChange?; 
@@ -233,7 +282,7 @@ type DataTableProps<T> = { columns: ColumnDef<T>[]; data: T[]; loading?: boolean
 
 ---
 
-## 12. Metric / KPI card  [V captura Shop analytics]
+## 12. Metric / KPI card  [V captura Shop analytics]  [MVP]
 
 ```ts
 type KpiCardProps = { label: string; value: number|string; format?: "compact"|"currency"|"percent"|"int"; delta?: number /* % */; deltaPeriod?: string /* "vs mes anterior" */; icon?: LucideIcon; sparkline?: number[]; locked?: boolean; loading?: boolean; href?: string }
@@ -247,7 +296,7 @@ type KpiCardProps = { label: string; value: number|string; format?: "compact"|"c
 
 ---
 
-## 13. Charts  (shadcn `chart` + recharts)
+## 13. Charts  (shadcn `chart` + recharts)  [MVP]
 
 ```ts
 type TimeSeriesChartProps = { data: { date: string; value: number }[]; type?: "area"|"bar"|"line"; ranges?: ("3M"|"6M"|"1A"|"TODO")[]; range?: string; onRangeChange?; valueFormat?; height?: number /* 260 */; title: string; footer?: ReactNode; showPointLabels?: boolean }
@@ -262,7 +311,7 @@ type TimeSeriesChartProps = { data: { date: string; value: number }[]; type?: "a
 
 ---
 
-## 14. Sidebar nav  (base: shadcn `sidebar`)  [V captura]
+## 14. Sidebar nav  (base: shadcn `sidebar`)  [V captura]  [MVP]
 
 ```ts
 type NavItem = { label: string; href: string; icon: LucideIcon; badge?: "new"|"soon"|number; locked?: boolean; children?: NavItem[] }
@@ -278,7 +327,7 @@ type SidebarProps = { sections: { title?: string; items: NavItem[] }[]; footerIt
 
 ---
 
-## 15. Topbar  [V captura]
+## 15. Topbar  [V captura]  [MVP]
 
 ```ts
 type TopbarProps = { title: string; count?: number; countLabel?: string; search?: SearchInputProps; actions?: ReactNode; backHref?: string; breadcrumb?: { label: string; href?: string }[] }
@@ -291,7 +340,7 @@ type TopbarProps = { title: string; count?: number; countLabel?: string; search?
 
 ---
 
-## 16. Modal / Drawer  (base: shadcn `dialog`, `sheet`)
+## 16. Modal / Drawer  (base: shadcn `dialog`, `sheet`)  [MVP: Modal/Dialog] · [POST-MVP: Drawer 560 px]
 
 ```ts
 type ModalProps = { open; onOpenChange; title: string; description?: string; size?: "sm"|"md"|"lg"; footer?: ReactNode; children }
@@ -304,7 +353,7 @@ type DrawerProps = { open; onOpenChange; side?: "right"; width?: 480|560|720; ti
 
 ---
 
-## 17. Empty / Loading skeleton / Error
+## 17. Empty / Loading skeleton / Error  [MVP]
 
 ```ts
 type EmptyStateProps = { icon?: LucideIcon; title: string; description?: string; action?: ReactNode; variant?: "default"|"search"|"locked" }
@@ -316,7 +365,7 @@ type ErrorStateProps = { title?: string /* "Algo ha fallado" */; description?: s
 
 ---
 
-## 18. Toast  (base: `sonner`)
+## 18. Toast  (base: `sonner`)  [MVP]
 
 ```ts
 toast.success("Guardado en “Carpeta por defecto”", { action: { label: "Deshacer", onClick } })
@@ -327,7 +376,7 @@ toast.error("No se pudo descargar el vídeo")  ·  toast.loading("Generando…")
 
 ---
 
-## 19. Pricing card  [V pricing]
+## 19. Pricing card  [V pricing]  [MVP solo UI]
 
 ```ts
 type Plan = { id: "starter"|"pro"|"business"|"enterprise"; name: string; tagline: string; prices: { monthly: number; quarterly: number; yearly: number } | null; currency: "€"; features: { label: string; value: string|boolean }[]; highlighted?: boolean; cta: string }
@@ -344,7 +393,7 @@ Datos verificados: Starter 49/41/34 € · Pro 89/76/62 € · Business 159/135/
 
 ---
 
-## 20. Paywall / Upgrade banner
+## 20. Paywall / Upgrade banner  [MVP solo UI]
 
 ```ts
 type PaywallBannerProps = { variant: "inline"|"overlay"|"sidebar"|"quota"; title: string; description?: string; feature?: string; requiredPlan?: "pro"|"business"; usage?: { used: number; limit: number; period: string }; onUpgrade(): void; onDismiss?(): void }
@@ -356,7 +405,7 @@ type PaywallBannerProps = { variant: "inline"|"overlay"|"sidebar"|"quota"; title
 
 ---
 
-## 21. Extras usados en pantallas
+## 21. Extras usados en pantallas  [MVP]
 
 - **ProductCard**: `rounded-xl border bg-card overflow-hidden w-full`; imagen `aspect-square bg-muted object-cover` + Badge inverse sm `absolute top-2 right-2` "#1"; cuerpo `p-2.5 space-y-1`: título `text-sm font-medium line-clamp-2`, precio `text-sm font-semibold tabular`, meta `text-2xs muted` "Creado: 30 ene 2025".
 - **Avatar** página/marca: `size-8 rounded-full` (páginas Meta) / `rounded-lg` (tiendas, marcas) con fallback iniciales `bg-muted text-xs font-semibold`.
