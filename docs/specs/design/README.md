@@ -361,3 +361,15 @@ Centrado max-w-xl, card p-8:
   --font-sans: var(--font-inter), Inter, ui-sans-serif, system-ui;
 }
 ```
+
+---
+
+## 11. Adaptación a `apps/web` (repo saas-mvp) — 05/11/2026
+
+- **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3.
+- **Marca provisional del repo: AdRadar** (no TrendTrack). Nombre en `apps/web/src/lib/brand.ts`; los hex TrendTrack viven **solo** en `tokens.v4.css` (bloque MARCA).
+- **Light por defecto**: el root layout fuerza hoy `className="dark"` → se quita en el prompt designer/01. `.dark` se mantiene preparado.
+- **Fuente**: hoy Geist (`--font-sans`) → Inter con `next/font` (`--font-inter`); Geist Mono se conserva para `--font-geist-mono`.
+- **Pantallas MVP del repo** (rutas reales): `/ads`, `/ads/[id]`, `/collections`, `/shopify`, `/generator`, `/billing`, `/login`, `/onboarding`, `/settings/keys` (backend). Shops explorer, Shop detail, Products explorer avanzado y Tracker de §8 = **post-MVP**.
+- **Alcance MVP vs post-MVP de componentes**: ver tabla al inicio de `components.md`.
+- Prompts de implementación: `docs/prompts/designer/00-README.md`.
