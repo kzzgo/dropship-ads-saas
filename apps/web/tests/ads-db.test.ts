@@ -120,3 +120,38 @@ describe("helpers", () => {
     ]);
   });
 });
+
+describe("applyAdFilters · niche, format y score", () => {
+  function fake() {
+    const calls: [string, ...unknown[]][] = [];
+    const qb: FilterBuilder = new Proxy({} as FilterBuilder, {
+      get: (_t, name: string) => (...args: unknown[]) => {
+        calls.push([name, ...args]);
+        return qb;
+      },
+    });
+    return { qb, calls };
+  }
+
+  it("usa columnas niche/format y score_total >= min", () => {
+    const { qb, calls } = fake();
+    applyAdFilters(qb, { niche: "pets", format: "video", scoreMin: 40 });
+    expect(calls).toContainEqual(["eq", "niche", "pets"]);
+    expect(calls).toContainEqual(["eq", "format", "video"]);
+    expect(calls).toContainEqual(["gte", "score_total", 40]);
+  });
+
+  it("sin filtros no llama a nada", () => {
+    const { qb, calls } = fake();
+    applyAdFilters(qb, {});
+    expect(calls).toEqual([]);
+  });
+});
+
+describe("mapAdRow · columnas niche/format", () => {
+  it("las columnas ganan a raw", () => {
+    const ad = mapAdRow({ ...row, niche: "pets", format: "carousel", raw: { niche: "health", format: "video" } });
+    expect(ad.niche).toBe("pets");
+    expect(ad.format).toBe("carousel");
+  });
+});

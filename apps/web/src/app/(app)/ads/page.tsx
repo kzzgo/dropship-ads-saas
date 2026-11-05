@@ -14,7 +14,7 @@ import AdsLoading from "./loading";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const FILTER_KEYS = ["q", "countries", "platforms", "format", "niche", "cta", "datePreset", "daysMin", "daysMax"];
+const FILTER_KEYS = ["q", "countries", "platforms", "format", "niche", "cta", "score_min", "datePreset", "daysMin", "daysMax"];
 
 async function AdsExplorer({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;

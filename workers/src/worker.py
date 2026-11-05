@@ -12,7 +12,7 @@ async def process(conn, job):
     from . import db
     adapter = get_adapter(job.platform)
     countries = job.countries or list(settings.default_countries)
-    results = await adapter.search_ads(job.query, countries, job.limit_ads)
+    results = await adapter.search_ads(job.query, countries, job.limit_ads, niche=job.niche)
     from .variants import update_variants
     with conn.cursor() as cur:
         ids = []

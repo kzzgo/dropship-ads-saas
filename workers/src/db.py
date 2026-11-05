@@ -33,13 +33,14 @@ def enqueue(conn, query, countries=None, niche=None, limit_ads=200):
 def upsert_ad(cur, a: Ad) -> int:
     cur.execute("""
     INSERT INTO ads(platform,ad_archive_id,page_id,advertiser,start_date,first_seen,last_seen,is_active,days_active,
-      body,title,cta,creative_hash,eu_total_reach,media_urls,landing_url,landing_domain,countries,variants_count,raw)
+      body,title,cta,creative_hash,eu_total_reach,media_urls,landing_url,landing_domain,countries,variants_count,niche,format,raw)
     VALUES (%(platform)s,%(ad_archive_id)s,%(page_id)s,%(advertiser)s,%(start_date)s,%(first_seen)s,%(last_seen)s,
       %(is_active)s,%(days_active)s,%(body)s,%(title)s,%(cta)s,%(creative_hash)s,%(eu_total_reach)s,%(media_urls)s,%(landing_url)s,%(landing_domain)s,
-      %(countries)s,%(variants_count)s,%(raw)s)
+      %(countries)s,%(variants_count)s,%(niche)s,%(format)s,%(raw)s)
     ON CONFLICT (platform, ad_archive_id) DO UPDATE SET last_seen=EXCLUDED.last_seen, is_active=EXCLUDED.is_active,
       days_active=EXCLUDED.days_active, creative_hash=EXCLUDED.creative_hash, eu_total_reach=EXCLUDED.eu_total_reach, body=EXCLUDED.body, countries=EXCLUDED.countries,
-      media_urls=EXCLUDED.media_urls, raw=EXCLUDED.raw, updated_at=now()
+      media_urls=EXCLUDED.media_urls,
+      niche=COALESCE(EXCLUDED.niche, ads.niche), format=COALESCE(EXCLUDED.format, ads.format), raw=EXCLUDED.raw, updated_at=now()
     RETURNING id""", {**a.model_dump(), "raw": json.dumps(a.raw, default=str)})
     return cur.fetchone()["id"]
 

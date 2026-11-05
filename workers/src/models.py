@@ -25,6 +25,8 @@ class Ad(BaseModel):
     creative_hash: Optional[str] = None
     variants_count: int = 1  # recalculado post-ingest por creative_hash
     eu_total_reach: Optional[int] = None
+    niche: Optional[str] = None  # = scrape_jobs.niche del job que lo encontró
+    format: Optional[Literal["image", "video", "carousel"]] = None  # null si no se sabe
     raw: dict = Field(default_factory=dict)
 
 class Snapshot(BaseModel):
