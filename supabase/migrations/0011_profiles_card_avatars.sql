@@ -1,8 +1,10 @@
 -- 0011: perfil público (business card) + bucket de avatares. Idempotente.
 
-create extension if not exists citext;
+-- citext vive en el schema extensions (ver 0012 para instalaciones que ya lo tenían en public).
+create schema if not exists extensions;
+create extension if not exists citext with schema extensions;
 
-alter table public.profiles add column if not exists username citext;
+alter table public.profiles add column if not exists username extensions.citext;
 alter table public.profiles add column if not exists bio text;
 alter table public.profiles add column if not exists website text;
 alter table public.profiles add column if not exists store_url text;
