@@ -62,7 +62,7 @@ class AdScore(BaseModel):
     conversion_est: float  # longevidad 0-1 (proxy, no conversión real)
     sales_est: float       # duplicados + países 0-1 (proxy, no ventas reales)
     engagement: Optional[float]
-    score_total: float
+    score_total: float  # 0-100 (CONTRACTS)
     weights_used: dict
     explanation: dict
     version: str = "v1"

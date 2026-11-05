@@ -27,7 +27,7 @@ def score_v1(ad: Ad, engagement: Optional[int] = None, s=settings) -> AdScore:
         ad_archive_id=ad.ad_archive_id, platform=ad.platform,
         conversion_est=round(conv, 4), sales_est=round(sales, 4),
         engagement=None if eng is None else round(eng, 4),
-        score_total=round(total, 4), weights_used=w,
+        score_total=round(total * 100, 2), weights_used=w,  # escala 0-100 (CONTRACTS)
         explanation={"days_active": ad.days_active, "is_active": ad.is_active,
                      "variants_count": ad.variants_count, "countries": len(ad.countries),
                      "eu_total_reach": engagement,

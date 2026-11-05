@@ -69,3 +69,12 @@ def mark_failed(conn, job_id, err, max_attempts=5):
             run_after = now() + make_interval(secs => least(3600, 30 * power(2, attempts)))
             WHERE id=%s""", (err[:2000], max_attempts, job_id))
     conn.commit()
+
+def requeue_stale_jobs(conn, minutes: int = 15) -> int:
+    """Reencola jobs 'running' cuyo worker murió (locked_at más viejo que `minutes`). Devuelve nº reencolados."""
+    with conn.cursor() as cur:
+        cur.execute("""UPDATE scrape_jobs SET status='pending', locked_at=NULL, locked_by=NULL
+                       WHERE status='running' AND locked_at < now() - make_interval(mins => %s)""", (minutes,))
+        n = cur.rowcount
+    conn.commit()
+    return n

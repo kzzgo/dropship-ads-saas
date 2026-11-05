@@ -2,7 +2,7 @@
 Uso: python -m src.worker [--once] [--dry]   (--dry: sin DB, imprime resultados del fixture)"""
 import asyncio, os, socket, sys
 from .config import settings
-from .adapters import ADAPTERS
+from .adapters import get_adapter
 from .scoring import score_v1
 from .variants import group_sizes
 
@@ -10,7 +10,7 @@ WORKER_ID = f"{socket.gethostname()}-{os.getpid()}"
 
 async def process(conn, job):
     from . import db
-    adapter = ADAPTERS[job.platform]()
+    adapter = get_adapter(job.platform)
     countries = job.countries or list(settings.default_countries)
     results = await adapter.search_ads(job.query, countries, job.limit_ads)
     from .variants import update_variants
@@ -44,7 +44,7 @@ async def run(once=False):
         if once: break
 
 async def dry():
-    results = await ADAPTERS["meta"]().search_ads("demo", None, settings.ads_per_query)
+    results = await get_adapter("meta").search_ads("demo", None, settings.ads_per_query)
     sizes = group_sizes(a for a, _ in results)  # misma lógica de grupos, en memoria
     for ad, snap in results:
         ad.variants_count = sizes[ad.creative_hash]

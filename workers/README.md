@@ -7,7 +7,8 @@ Scraping propio y proveedores terceros (Apify, SearchAPI…): fase 2, sin códig
 ```bash
 pip install -r requirements.txt   # Playwright opcional (comentado)
 cp .env.example .env
-psql "$DATABASE_URL" -f sql/001_data_mvp.sql
+# Schema: la fuente es ../supabase/migrations/0002_data_ads.sql (aplícala con supabase db push / psql).
+# workers/sql/*.sql es legacy/referencia: no añadir ahí campos nuevos.
 ```
 ## Ejecutar
 - En seco (sin DB ni Meta, usa `fixtures/sample_ad.json`): `DRY_RUN=1 python -m src.worker --dry`
@@ -15,9 +16,21 @@ psql "$DATABASE_URL" -f sql/001_data_mvp.sql
 - Tests: `pytest -q`
 
 ## Scoring v1 (pesos en `.env`, se renormalizan)
+`score_total` se persiste y devuelve en escala **0–100** (CONTRACTS). Las señales internas `conversion_est`/`sales_est`/`engagement` siguen en 0–1.
 - `conversion_est` 0.5 = longevidad (días activos + sigue activo)
 - `sales_est` 0.3 = variantes/duplicados + nº países
 - `engagement` 0.2; si falta, su peso se reparte proporcionalmente (0.625/0.375)
 Son proxies heurísticos, no estimaciones reales de ventas/conversión.
 
 Fuera de MVP: TikTok, estimación real de ventas, tracking de Shopify ajenas.
+
+## Plataformas y países
+- `meta` → `MetaAdapter`; cualquier otra (`tiktok`, `google`) → `StubAdapter`: devuelve `[]` y loguea "próximamente", sin red.
+- `DEFAULT_COUNTRIES` (`.env`, p. ej. `ES,GB,FR,DE,IT`): países usados si el job no trae `countries`.
+
+## Jobs zombie
+`db.requeue_stale_jobs(conn, minutes=15)` reencola jobs `running` con worker muerto. Equivalente SQL para pg_cron:
+```sql
+-- update scrape_jobs set status='pending', locked_at=null, locked_by=null
+--  where status='running' and locked_at < now() - interval '15 min';
+```
