@@ -31,7 +31,7 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
   if (!ad) notFound();
 
   const [advertiser, related, snapshots, collections] = await Promise.all([
-    getAdvertiserById(ad.page_id),
+    getAdvertiserById(ad.page_id, ad.platform),
     listAdsByAdvertiser(ad.page_id, ad.id),
     getAdSnapshots(ad.id),
     listCollections(),
