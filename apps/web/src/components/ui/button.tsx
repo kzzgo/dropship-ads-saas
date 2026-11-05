@@ -6,7 +6,12 @@ import { Loader2 } from "lucide-react"
 
 const ACTION =
   "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
-  "transition-[filter,box-shadow] duration-150 " +
+  "relative overflow-hidden transition-[filter,box-shadow,transform] duration-200 " +
+  "motion-safe:hover:-translate-y-px motion-safe:active:scale-[0.98] " +
+  "before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full " +
+  "before:bg-[linear-gradient(110deg,transparent_30%,oklch(1_0_0/0.4)_50%,transparent_70%)] " +
+  "motion-safe:before:transition-transform motion-safe:before:duration-200 " +
+  "motion-safe:hover:before:translate-x-full " +
   "hover:brightness-106 hover:shadow-action-hover " +
   "active:brightness-95 active:shadow-action " +
   "focus-visible:border-action-border focus-visible:ring-ring/50 " +

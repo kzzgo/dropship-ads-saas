@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { AppShell } from "@/components/layout/app-shell";
+import { LoginCelebration } from "@/components/auth/login-celebration";
 import { createClient } from "@/lib/supabase/server";
 
 async function AppGate({ children }: { children: React.ReactNode }) {
@@ -11,7 +12,12 @@ async function AppGate({ children }: { children: React.ReactNode }) {
   if (!user) redirect("/login");
 
 
-  return <AppShell>{children}</AppShell>;
+  return (
+    <AppShell>
+      <LoginCelebration />
+      {children}
+    </AppShell>
+  );
 }
 
 export default function DashboardLayout({
