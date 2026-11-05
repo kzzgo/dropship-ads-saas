@@ -34,3 +34,12 @@ Fuera de MVP: TikTok, estimación real de ventas, tracking de Shopify ajenas.
 -- update scrape_jobs set status='pending', locked_at=null, locked_by=null
 --  where status='running' and locked_at < now() - interval '15 min';
 ```
+
+## Cargar fixtures en una BD local
+
+```bash
+DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres python -m src.load_fixtures
+```
+
+Usa el mismo pipeline que el worker (ads + snapshot + variantes + score v1) con `fixtures/sample_ad.json`.
+Se niega a ejecutarse contra hosts de Supabase remotos salvo `--allow-remote`. No usar contra staging/prod.

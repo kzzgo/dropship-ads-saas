@@ -1,5 +1,6 @@
 import { ads as mockAds } from "@/lib/mocks";
 import { createClient } from "@/lib/supabase/server";
+import { shouldUseMocks } from "@/lib/data/source";
 import {
   AD_SELECT,
   applyAdFilters,
@@ -86,14 +87,7 @@ export type AdSearchResult = PaginatedResult<Ad> & {
   catalogEmpty?: boolean;
 };
 
-/** Mocks si falta env de Supabase o NEXT_PUBLIC_USE_MOCKS=true. */
-export function shouldUseMockAds(): boolean {
-  return (
-    process.env.NEXT_PUBLIC_USE_MOCKS === "true" ||
-    !process.env.NEXT_PUBLIC_SUPABASE_URL ||
-    !process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY
-  );
-}
+export { shouldUseMocks as shouldUseMockAds } from "@/lib/data/source";
 
 const SORT_COLUMN: Record<AdSort, string> = {
   score_total: "score_total",
@@ -140,7 +134,7 @@ async function listAdsDb(filters: AdFilters): Promise<AdSearchResult> {
 export async function listAds(
   filters: AdFilters = {},
 ): Promise<AdSearchResult> {
-  if (!shouldUseMockAds()) return listAdsDb(filters);
+  if (!shouldUseMocks()) return listAdsDb(filters);
   let items = [...mockAds];
 
   const q = filters.q?.trim().toLowerCase();
@@ -199,7 +193,7 @@ export async function listAds(
 }
 
 export async function getAdById(id: string): Promise<Ad | null> {
-  if (!shouldUseMockAds()) {
+  if (!shouldUseMocks()) {
     if (!/^\d+$/.test(id)) return null;
     const supabase = await createClient();
     const { data, error } = await supabase
@@ -217,7 +211,7 @@ export async function listAdsByAdvertiser(
   advertiserId: string,
   excludeAdId?: string,
 ): Promise<Ad[]> {
-  if (!shouldUseMockAds()) {
+  if (!shouldUseMocks()) {
     const supabase = await createClient();
     let q = supabase.from("ads_search").select(AD_SELECT).eq("page_id", advertiserId);
     if (excludeAdId) q = q.neq("id", excludeAdId);
@@ -235,7 +229,7 @@ export async function listAdsByAdvertiser(
  * Mocks: serie determinista solo para desarrollo.
  */
 export async function getAdSnapshots(id: string): Promise<AdSnapshot[]> {
-  if (!shouldUseMockAds()) {
+  if (!shouldUseMocks()) {
     if (!/^\d+$/.test(id)) return [];
     const supabase = await createClient();
     const { data, error } = await supabase
