@@ -42,31 +42,6 @@
   opacity: 1;
 }
 
-/* Backdrop del hero */
-.ws-backdrop {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  pointer-events: none;
-}
-.ws-backdrop-blob {
-  position: absolute;
-  border-radius: 50%;
-  filter: blur(40px);
-  background: radial-gradient(circle, oklch(1 0 0 / 0.14) 0%, oklch(1 0 0 / 0.03) 38%, transparent 68%);
-  animation: ws-drift 18s ease-in-out infinite alternate;
-}
-.ws-backdrop-a { right: -10%; top: -25%; width: min(70vw, 780px); aspect-ratio: 1; }
-.ws-backdrop-b { left: -18%; bottom: -35%; width: min(55vw, 600px); aspect-ratio: 1; opacity: 0.6; animation-duration: 24s; animation-delay: -6s; }
-.ws-backdrop-c { left: 38%; top: 10%; width: min(30vw, 320px); aspect-ratio: 1; opacity: 0.4; animation-duration: 30s; animation-delay: -12s; }
-.ws-backdrop[data-paused="true"] .ws-backdrop-blob {
-  animation-play-state: paused;
-}
-@keyframes ws-drift {
-  from { transform: translate3d(0, 0, 0) scale(1); }
-  to { transform: translate3d(-6%, 8%, 0) scale(1.12); }
-}
-
 /* Radar del hero */
 .ws-signal-glow { animation: ws-pulse-glow 4.5s cubic-bezier(0.16, 1, 0.3, 1) infinite; }
 .ws-ring { transform-origin: 240px 240px; }
@@ -131,4 +106,12 @@ html:has(.ws-landing) { scroll-behavior: smooth; }
 }
 @media (pointer: coarse) {
   .ws-spotlight { display: none; }
+}
+
+/* Vignette suave sobre la red de partículas del hero (sustituye a los glows grandes). */
+.ws-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 40%, transparent 45%, oklch(0 0 0 / 0.55) 100%);
 }

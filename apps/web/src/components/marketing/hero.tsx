@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { BRAND_TAGLINE } from "@/lib/brand";
-import { AnimatedBackdrop } from "./fx/animated-backdrop";
+import { ParticleNetwork } from "@/components/marketing/particle-network";
 import { Reveal } from "./fx/reveal";
 import { Label, Display, Lede } from "./typography";
 
@@ -62,7 +62,8 @@ function SignalRadar() {
 export function Hero() {
   return (
     <section className="relative overflow-hidden pt-[clamp(4.5rem,10vw,7.5rem)] pb-[clamp(4rem,8vw,6rem)]">
-      <AnimatedBackdrop />
+      <ParticleNetwork />
+      <div className="ws-vignette" aria-hidden="true" />
       <div className="relative mx-auto grid w-(--ws-frame) items-center gap-[clamp(2rem,5vw,4rem)] min-[921px]:grid-cols-[1.05fr_0.95fr]">
         <Reveal>
           <Label>Ad Library · Shopify · IA</Label>
