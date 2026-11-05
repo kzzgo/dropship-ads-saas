@@ -1,3 +1,7 @@
 import type { Collection } from "@/types";
 
-export const collections: Collection[] = [{"id": "col-01", "name": "Winners ES", "description": "Ads con +30 días en España", "adIds": ["ad-001", "ad-011", "ad-020", "ad-021"], "createdAt": "2026-10-12", "updatedAt": "2026-11-03", "color": "#72fd4e"}, {"id": "col-02", "name": "Beauty hooks", "description": "Creatividades beauty con buen engagement", "adIds": ["ad-001", "ad-010", "ad-011", "ad-020"], "createdAt": "2026-10-20", "updatedAt": "2026-11-01", "color": "#a78bfa"}, {"id": "col-03", "name": "Video tests", "description": "Formatos vídeo para clonar", "adIds": ["ad-001", "ad-004", "ad-007", "ad-010", "ad-013", "ad-016"], "createdAt": "2026-10-28", "updatedAt": "2026-11-04", "color": "#38bdf8"}] as Collection[];
+export const collections: Collection[] = [
+  {"id":"col-01","name":"Winners ES","adIds":["ad-001","ad-011","ad-020","ad-021"],"createdAt":"2026-10-12","updatedAt":"2026-11-03"},
+  {"id":"col-02","name":"Beauty hooks","adIds":["ad-001","ad-010","ad-011","ad-020"],"createdAt":"2026-10-20","updatedAt":"2026-11-01"},
+  {"id":"col-03","name":"Video tests","adIds":["ad-001","ad-004","ad-007","ad-010","ad-013","ad-016"],"createdAt":"2026-10-28","updatedAt":"2026-11-04"},
+];

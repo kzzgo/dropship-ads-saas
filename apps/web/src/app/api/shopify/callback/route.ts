@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { connection } from "next/server";
 import { normalizeShopDomain } from "@/lib/shopify/shop-domain";
 import { verifyOAuthHmac } from "@/lib/shopify/hmac";
 import { requireShopifyEnv } from "@/lib/shopify/env";
@@ -20,6 +21,7 @@ type TokenResponse = {
  * GET /api/shopify/callback — verifica HMAC + state, intercambia code, upsert tienda.
  */
 export async function GET(req: NextRequest) {
+  await connection();
   const { apiKey, apiSecret, appUrl } = requireShopifyEnv();
   const params = Object.fromEntries(req.nextUrl.searchParams.entries());
 
