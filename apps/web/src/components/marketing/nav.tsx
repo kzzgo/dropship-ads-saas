@@ -12,7 +12,7 @@ const LINKS = [
 
 export function MarketingNav({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 h-17 border-b border-border bg-background/70 backdrop-blur-[14px]">
+    <header className="sticky top-0 z-40 h-17 bg-black/30 backdrop-blur-[14px]">
       <div className="mx-auto flex h-full w-(--ws-frame) items-center gap-6">
         <a
           className="mr-auto inline-flex items-center gap-2.5"

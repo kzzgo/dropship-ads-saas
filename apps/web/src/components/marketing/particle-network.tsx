@@ -3,15 +3,15 @@
 import { useEffect, useRef } from "react";
 
 /**
- * Fondo de partículas en red (grafo) con Canvas 2D. Lowkey: nodos 1–2 px con glow blanco
- * tenue, líneas ≤0.07 y ocasionales según distancia, ≤3 % de nodos en verde metálico muy tenue.
- * El cursor ilumina y conecta los nodos cercanos (~140 px), sin repulsión.
- * reduced-motion: un frame estático, sin bucle. Pausa con la pestaña oculta o fuera del viewport.
+ * Fondo global de la landing: UN canvas fixed (z negativo, pointer-events none) con partículas en red
+ * + glows blancos muy tenues, un solo bucle rAF. Parallax de scroll ≤ 40 px. Pausa con document.hidden.
+ * El cursor ilumina nodos cercanos. reduced-motion: un frame estático, sin bucle.
  */
 
-type Node = { x: number; y: number; vx: number; vy: number; r: number; a: number; signal: boolean };
+type Node = { z: number; x: number; y: number; vx: number; vy: number; r: number; a: number; signal: boolean };
 
 const AREA_PER_NODE = 26_000;
+const PARALLAX_MAX = 40;
 const MAX_NODES = 64;
 const MAX_NODES_MOBILE = 26;
 const LINK_DIST = 100;
@@ -31,6 +31,7 @@ function makeNodes(w: number, h: number, mobile: boolean): Node[] {
     const speed = 0.06 + Math.random() * 0.12; // px/frame: lento
     const angle = Math.random() * Math.PI * 2;
     return {
+      z: Math.random(),
       x: Math.random() * w,
       y: Math.random() * h,
       vx: Math.cos(angle) * speed,
@@ -52,35 +53,54 @@ export function ParticleNetwork({ className }: { className?: string }) {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const mobile = window.matchMedia("(pointer: coarse)").matches || window.innerWidth < 768;
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
     let w = 0;
     let h = 0;
     let nodes: Node[] = [];
     let raf = 0;
     let running = false;
-    let inView = true;
+    let lastW = 0;
     const pointer = { x: -9999, y: -9999, active: false };
 
     const resize = () => {
-      const rect = canvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = Math.max(1, rect.width);
-      h = Math.max(1, rect.height);
+      w = Math.max(1, window.innerWidth);
+      h = Math.max(1, window.innerHeight);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       nodes = makeNodes(w, h, mobile);
     };
 
-    const draw = () => {
+    const glow = (cx: number, cy: number, r: number, a: number) => {
+      const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(${WHITE},${a})`);
+      g.addColorStop(1, `rgba(${WHITE},0)`);
+      ctx.fillStyle = g;
+      ctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+    };
+
+    const draw = (t = 0) => {
       ctx.clearRect(0, 0, w, h);
+      const sy = reduced ? 0 : window.scrollY;
+      // Glows: derivan lentamente y siguen el scroll con poco desplazamiento (≤ 40 px).
+      const sh = Math.sin(t / 9000);
+      const ch = Math.cos(t / 11000);
+      const shift = Math.min(PARALLAX_MAX, sy * 0.02);
+      const R = Math.max(w, h) * 0.5;
+      glow(w * (0.78 + 0.04 * sh), h * (0.18 + 0.03 * ch) - shift, R * 0.8, 0.07);
+      glow(w * (0.14 + 0.04 * ch), h * (0.62 + 0.03 * sh) + shift, R * 0.7, 0.05);
+      glow(w * 0.5, h * 1.02 - shift, R * 0.9, 0.045);
       // Líneas entre nodos cercanos (opacidad por distancia, ≤0.15).
       ctx.lineWidth = 0.6;
       for (let i = 0; i < nodes.length; i++) {
         const a = nodes[i];
+        const ay = a.y - Math.min(PARALLAX_MAX, sy * 0.03) * a.z;
         for (let j = i + 1; j < nodes.length; j++) {
           const b = nodes[j];
+          const by = b.y - Math.min(PARALLAX_MAX, sy * 0.03) * b.z;
           const dx = a.x - b.x;
-          const dy = a.y - b.y;
+          const dy = ay - by;
           const d2 = dx * dx + dy * dy;
           if (d2 > LINK_DIST * LINK_DIST) continue;
           // Enlaces muy ocasionales: solo ~1 de cada 4 pares, alpha máx. ≈ 0.07.
@@ -88,23 +108,24 @@ export function ParticleNetwork({ className }: { className?: string }) {
           const alpha = (1 - Math.sqrt(d2) / LINK_DIST) * 0.07;
           ctx.strokeStyle = `rgba(${WHITE},${alpha.toFixed(3)})`;
           ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
+          ctx.moveTo(a.x, ay);
+          ctx.lineTo(b.x, by);
           ctx.stroke();
         }
       }
       // Nodos + conexión tenue al cursor.
       for (const n of nodes) {
+        const ny = n.y - Math.min(PARALLAX_MAX, sy * 0.03) * n.z;
         let boost = 0;
         if (pointer.active) {
           const dx = n.x - pointer.x;
-          const dy = n.y - pointer.y;
+          const dy = ny - pointer.y;
           const d = Math.sqrt(dx * dx + dy * dy);
           if (d < CURSOR_RADIUS) {
             boost = 1 - d / CURSOR_RADIUS;
             ctx.strokeStyle = `rgba(${WHITE},${(boost * 0.07).toFixed(3)})`;
             ctx.beginPath();
-            ctx.moveTo(n.x, n.y);
+            ctx.moveTo(n.x, ny);
             ctx.lineTo(pointer.x, pointer.y);
             ctx.stroke();
           }
@@ -115,7 +136,7 @@ export function ParticleNetwork({ className }: { className?: string }) {
         ctx.shadowBlur = 4 + boost * 4;
         ctx.fillStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
         ctx.beginPath();
-        ctx.arc(n.x, n.y, n.r + boost * 0.4, 0, Math.PI * 2);
+        ctx.arc(n.x, ny, n.r + boost * 0.4, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.shadowBlur = 0;
@@ -132,13 +153,13 @@ export function ParticleNetwork({ className }: { className?: string }) {
       }
     };
 
-    const loop = () => {
+    const loop = (t: number) => {
       step();
-      draw();
+      draw(t);
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
-      if (reduced || running || document.hidden || !inView) return;
+      if (reduced || running || document.hidden) return;
       running = true;
       raf = requestAnimationFrame(loop);
     };
@@ -148,6 +169,7 @@ export function ParticleNetwork({ className }: { className?: string }) {
     };
 
     resize();
+    lastW = w;
     draw();
     if (reduced) {
       // Un frame estático; solo se redibuja al cambiar el tamaño.
@@ -169,40 +191,37 @@ export function ParticleNetwork({ className }: { className?: string }) {
     let resizeTimer: ReturnType<typeof setTimeout> | undefined;
     const onResize = () => {
       clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(resize, 200);
+      resizeTimer = setTimeout(() => {
+        // En móvil la barra del navegador cambia la altura al hacer scroll: solo rehacer si cambia el ancho.
+        if (mobile && window.innerWidth === lastW) return;
+        lastW = window.innerWidth;
+        resize();
+      }, 200);
     };
     const onVisibility = () => (document.hidden ? stop() : start());
     const onMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      pointer.x = e.clientX - rect.left;
-      pointer.y = e.clientY - rect.top;
-      pointer.active = pointer.x >= 0 && pointer.y >= 0 && pointer.x <= w && pointer.y <= h;
+      pointer.x = e.clientX;
+      pointer.y = e.clientY;
+      pointer.active = true;
     };
     const onLeave = () => {
       pointer.active = false;
     };
-    const io = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      if (inView) start();
-      else stop();
-    });
-    io.observe(canvas);
     window.addEventListener("resize", onResize);
     document.addEventListener("visibilitychange", onVisibility);
-    if (!mobile) {
+    if (fine && !mobile) {
       window.addEventListener("pointermove", onMove, { passive: true });
-      document.addEventListener("pointerleave", onLeave);
+      document.documentElement.addEventListener("pointerleave", onLeave);
     }
     start();
 
     return () => {
       stop();
-      io.disconnect();
       clearTimeout(resizeTimer);
       window.removeEventListener("resize", onResize);
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, []);
 
@@ -210,7 +229,7 @@ export function ParticleNetwork({ className }: { className?: string }) {
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-0 size-full ${className ?? ""}`}
+      className={`pointer-events-none fixed inset-0 -z-10 size-full ${className ?? ""}`}
     />
   );
 }

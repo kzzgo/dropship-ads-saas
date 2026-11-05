@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect, useRef, type ElementType, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type CSSProperties, type ElementType, type ReactNode } from "react";
 
 /**
  * Fade + translate una sola vez al entrar en viewport.
@@ -10,10 +10,13 @@ import { useLayoutEffect, useRef, type ElementType, type ReactNode } from "react
 export function Reveal({
   as,
   className,
+  delay,
   children,
 }: {
   as?: ElementType;
   className?: string;
+  /** Retardo del reveal en ms (escalonado). */
+  delay?: number;
   children: ReactNode;
 }) {
   const Comp: ElementType = as ?? "div";
@@ -48,7 +51,11 @@ export function Reveal({
   }, []);
 
   return (
-    <Comp ref={ref} className={className}>
+    <Comp
+      ref={ref}
+      className={className}
+      style={delay ? ({ "--rd": `${delay}ms` } as CSSProperties) : undefined}
+    >
       {children}
     </Comp>
   );

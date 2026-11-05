@@ -3,6 +3,8 @@ import { Button } from "@/components/ui/button";
 import { BRAND_NAME, BRAND_SUPPORT_EMAIL, BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
 import { Reveal } from "./fx/reveal";
+import { Parallax } from "./fx/parallax";
+import { StickySteps } from "./fx/sticky-steps";
 import { TiltCard } from "./tilt-card";
 import { Display, H2, Label, Lede } from "./typography";
 
@@ -24,7 +26,7 @@ export function Marquee() {
   );
   return (
     <div
-      className="overflow-hidden border-y border-border bg-canvas py-[1.1rem]"
+      className="overflow-hidden py-[1.1rem]"
       aria-hidden="true"
     >
       <div className="ws-marquee-track">
@@ -47,7 +49,7 @@ export function WhatItDoes() {
             No ROAS ajeno.
           </H2>
         </div>
-        <div>
+        <Parallax speed={16}>
           <Lede className="max-w-152">
             Para dropshippers y operadores ecom en UE/UK que ya pierden horas en
             Meta, TikTok y Google. {BRAND_NAME} prioriza duración, variantes y
@@ -55,7 +57,7 @@ export function WhatItDoes() {
             vende, y genera creatives con tus propias API keys. No prometemos el
             ROAS del competidor: te damos la señal y la validación.
           </Lede>
-        </div>
+        </Parallax>
       </Reveal>
     </section>
   );
@@ -65,20 +67,17 @@ export function Benefits() {
   return (
     <section className="pt-[clamp(3rem,6vw,5rem)] pb-0">
       <div className={frame}>
-        <Reveal className="grid border-y border-border min-[821px]:grid-cols-3">
+        <Reveal className="grid gap-4 min-[821px]:grid-cols-3">
           {[
             { n: "01", t: "Señal, no scroll infinito", p: <>Filtra por días activos, variantes y reach UE/UK. Guarda marcas y creatives en colecciones.</> },
             { n: "02", t: "Tu tienda como verdad", p: <>Conecta Shopify y cruza lo que espías con pedidos, AOV y productos reales.</> },
             { n: "03", t: "Del winner al siguiente ad", p: <>Genera statics y vídeo con Claude + kie.ai usando <strong className="font-semibold">tus</strong> API keys.</> },
           ].map((b) => (
-            <article
-              key={b.n}
-              className="border-b border-border px-6 pt-9 pb-10 last:border-b-0 min-[821px]:border-r min-[821px]:border-b-0 min-[821px]:last:border-r-0"
-            >
+            <TiltCard key={b.n} className="px-6 pt-9 pb-10">
               <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">{b.n}</span>
               <h3 className="mt-[1.1rem] mb-3 text-xl font-medium tracking-[-0.02em]">{b.t}</h3>
               <p className="max-w-[28ch] text-[0.975rem] text-muted-foreground">{b.p}</p>
-            </article>
+            </TiltCard>
           ))}
         </Reveal>
       </div>
@@ -143,37 +142,16 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className={section} id="como">
-      <div className={frame}>
-        <Reveal className="mb-12 max-w-[22ch]">
-          <Label>Cómo trabajamos</Label>
-          <H2>Del Ad Library al creative, en cuatro pasos.</H2>
-        </Reveal>
-        <Reveal
-          as="ol"
-          className="grid list-none overflow-hidden rounded-lg border border-border p-0 max-[560px]:grid-cols-1 max-[920px]:grid-cols-2 min-[921px]:grid-cols-4"
-        >
-          {STEPS.map((s) => (
-            <li
-              key={s.n}
-              className="border-r border-b border-border bg-[linear-gradient(180deg,oklch(1_0_0/0.03)_0%,transparent_55%)] px-[1.35rem] pt-7 pb-8 max-[560px]:border-r-0 min-[921px]:border-b-0 min-[921px]:last:border-r-0 max-[920px]:nth-2:border-r-0 max-[920px]:nth-3:border-b-0 max-[920px]:nth-4:border-b-0 max-[920px]:nth-4:border-r-0 max-[560px]:last:border-b-0"
-            >
-              <div className="mb-5 h-20 opacity-90" aria-hidden="true">
-                <svg
-                  className="size-full stroke-foreground"
-                  viewBox="0 0 120 80"
-                  fill="none"
-                >
-                  {s.art}
-                </svg>
-              </div>
-              <span className="font-mono text-xs tracking-[0.16em] text-muted-foreground">{s.n}</span>
-              <h3 className="mt-2.5 mb-2 text-[1.2rem] font-medium tracking-[-0.02em]">{s.t}</h3>
-              <p className="text-[0.925rem] text-muted-foreground">{s.p}</p>
-            </li>
-          ))}
-        </Reveal>
-      </div>
+    <section className="scroll-mt-20" id="como">
+      <StickySteps
+        steps={STEPS}
+        header={
+          <Reveal className="mb-10 max-w-[22ch]">
+            <Label>Cómo trabajamos</Label>
+            <H2>Del Ad Library al creative, en cuatro pasos.</H2>
+          </Reveal>
+        }
+      />
     </section>
   );
 }
@@ -181,7 +159,6 @@ export function HowItWorks() {
 export function WhyUs() {
   return (
     <>
-      <hr className={`${frame} h-px border-0 bg-border`} />
       <section className={section}>
         <div className={frame}>
           <Reveal className="text-center">
@@ -237,7 +214,8 @@ export function Signals() {
           {ADS.map((a, i) => (
             <article
               key={a.name}
-              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-border-strong"
+              data-glow
+              className="ws-glow flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-border-strong"
             >
               <div className="px-3.5 pt-3.5 pb-2.5">
                 <div className="mb-3 flex flex-wrap gap-1.5">
@@ -312,16 +290,16 @@ export function Pricing() {
             ["02", "Pro", "Más lookups, colecciones y generador de creatives con tus keys."],
             ["03", "Business", "Equipos, asientos extra y límites pensados para escalar el spy."],
           ].map(([n, t, p]) => (
-            <article key={n} className="flex min-h-48 flex-col rounded-lg border border-border bg-canvas px-6 py-7">
+            <TiltCard key={n} className="flex min-h-48 flex-col px-6 py-7">
               <Label>{n}</Label>
               <h3 className="mt-4 mb-2.5 text-[1.35rem] font-medium tracking-[-0.02em]">{t}</h3>
               <p className="flex-1 text-[0.95rem] text-muted-foreground">{p}</p>
               <span className="mt-6 font-mono text-[0.6875rem] tracking-[0.14em] text-ink-secondary uppercase">Próximamente</span>
-            </article>
+            </TiltCard>
           ))}
         </div>
         <div className="mt-8">
-          <Button variant="outline" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
+          <Button variant="outline" size="lg" className="ws-glow h-11 px-5 text-[0.9375rem]" data-glow asChild>
             <Link href="/login?plan=waitlist">Avísame cuando abramos cupos</Link>
           </Button>
         </div>
@@ -345,9 +323,9 @@ export function Faq() {
           <Label>FAQ</Label>
           <H2>Preguntas precisas.</H2>
         </Reveal>
-        <Reveal className="border-t border-border">
+        <Reveal className="grid gap-3">
           {FAQS.map(([q, a], i) => (
-            <details key={q} className="ws-faq border-b border-border" open={i === 0}>
+            <details key={q} className="ws-faq glass rounded-2xl px-6" data-glow open={i === 0}>
               <summary className="flex cursor-pointer justify-between gap-4 py-[1.35rem] text-[1.05rem] font-medium tracking-[-0.015em]">
                 {q}
               </summary>
@@ -363,7 +341,7 @@ export function Faq() {
 export function FinalCta() {
   return (
     <section
-      className="scroll-mt-20 relative overflow-hidden border-t border-border px-(--ws-gutter) py-[clamp(7rem,16vw,11rem)] text-center"
+      className="scroll-mt-20 relative overflow-hidden px-(--ws-gutter) py-[clamp(7rem,16vw,11rem)] text-center"
       id="empezar"
     >
       <div
@@ -385,7 +363,7 @@ export function FinalCta() {
         </Lede>
       </Reveal>
       <Reveal className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-        <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
+        <Button variant="action" size="lg" className="ws-glow h-11 px-5 text-[0.9375rem]" data-glow asChild>
           <Link href="/login">Empezar gratis</Link>
         </Button>
         <a
@@ -407,7 +385,7 @@ export function FinalCta() {
 
 export function MarketingFooter() {
   return (
-    <footer className="border-t border-border bg-canvas pt-8 pb-11">
+    <footer className="pt-8 pb-11">
       <div className={`${frame} flex flex-wrap items-center justify-between gap-6`}>
         <div className="flex items-center gap-3">
           <span className="grid size-6 place-items-center rounded-md border border-action-border bg-logo-gradient text-foreground">

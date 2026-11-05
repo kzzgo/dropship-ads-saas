@@ -11,17 +11,105 @@
   mix-blend-mode: overlay;
 }
 
-/* Reveal: SSR visible; solo se oculta si JS lo arma (ver fx/reveal.tsx) */
+/* Reveal: SSR visible; solo se oculta si JS lo arma (ver fx/reveal.tsx). Solo opacity/transform/filter. */
 [data-reveal="hidden"] {
   opacity: 0;
-  transform: translateY(16px);
+  transform: translate3d(0, 16px, 0);
 }
 [data-reveal="in"] {
   opacity: 1;
   transform: none;
   transition:
-    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
+}
+/* Titulares: máscara (clip-path) + blur→nitidez */
+[data-reveal="hidden"] :is(h1, h2) {
+  opacity: 0;
+  filter: blur(12px);
+  transform: translate3d(0, 0.35em, 0);
+  clip-path: inset(0 0 100% 0);
+}
+[data-reveal="in"] :is(h1, h2) {
+  opacity: 1;
+  filter: blur(0);
+  transform: none;
+  clip-path: inset(-0.2em -0.1em -0.2em -0.1em);
+  transition:
+    opacity 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rd, 0ms) + 80ms),
+    filter 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rd, 0ms) + 80ms),
+    transform 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rd, 0ms) + 80ms),
+    clip-path 900ms cubic-bezier(0.16, 1, 0.3, 1) calc(var(--rd, 0ms) + 80ms);
+}
+
+/* Fondo continuo: #000 en toda la landing (el fixed canvas vive detrás, z negativo) */
+html:has(.ws-landing), html:has(.ws-landing) body { background: #000; }
+
+/* Glow que sigue al puntero (cards / CTA). Solo pointer: fine. */
+.ws-glow { position: relative; }
+.ws-glow::before, .ws-faq::before {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.09), transparent 60%);
+  transition: opacity 200ms;
+}
+.ws-faq { position: relative; }
+@media (hover: hover) and (pointer: fine) {
+  .ws-glow:hover::before, .ws-faq:hover::before { opacity: 1; }
+}
+
+/* Sección sticky con scrub. Estático por defecto (SSR, reduced-motion, ?reveal=1). */
+.ws-steps__grid { padding-block: clamp(6rem, 14vw, 10rem) 0; display: grid; gap: 2rem; }
+.ws-steps__stage { display: none; }
+.ws-steps__bar { display: none; }
+.ws-steps ol { display: grid; list-style: none; margin: 0; padding: 0; gap: 2rem; }
+@media (min-width: 921px) { .ws-steps ol { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 561px) and (max-width: 920px) { .ws-steps ol { grid-template-columns: repeat(2, 1fr); } }
+.ws-step__art { height: 5rem; margin-bottom: 1.25rem; opacity: .9; }
+
+.ws-steps[data-scrub="on"] { height: calc(var(--n) * 75vh + 100vh); }
+.ws-steps[data-scrub="on"] .ws-steps__pin {
+  position: sticky; top: 0; height: 100vh; height: 100svh; display: flex; align-items: center;
+}
+.ws-steps[data-scrub="on"] .ws-steps__grid { padding-block: 4.5rem 1rem; width: var(--ws-frame); }
+.ws-steps[data-scrub="on"] .ws-step__art { display: none; }
+.ws-steps[data-scrub="on"] ol { grid-template-columns: 1fr; gap: 1.1rem; }
+.ws-steps[data-scrub="on"] .ws-steps__list { position: relative; padding-left: 1.5rem; }
+.ws-steps[data-scrub="on"] .ws-steps__bar {
+  display: block; position: absolute; left: 0; top: 0; bottom: 0; width: 1px; background: rgba(255,255,255,.12);
+}
+.ws-steps[data-scrub="on"] .ws-steps__bar::after {
+  content: ""; position: absolute; inset: 0; background: #F5F5F5; transform-origin: top;
+  transform: scaleY(var(--p, 0)); will-change: transform;
+}
+.ws-steps[data-scrub="on"] .ws-step {
+  opacity: .32; transform: translate3d(0, 0, 0); transition: opacity 500ms cubic-bezier(.2,.7,.2,1), transform 500ms cubic-bezier(.2,.7,.2,1);
+}
+.ws-steps[data-step="0"] [data-i="0"].ws-step, .ws-steps[data-step="1"] [data-i="1"].ws-step,
+.ws-steps[data-step="2"] [data-i="2"].ws-step, .ws-steps[data-step="3"] [data-i="3"].ws-step {
+  opacity: 1; transform: translate3d(8px, 0, 0);
+}
+.ws-steps[data-scrub="on"] .ws-steps__stage {
+  display: block; position: relative; aspect-ratio: 1; width: 100%; max-width: 440px; justify-self: center;
+}
+.ws-stage__art {
+  position: absolute; inset: 14%; width: 72%; height: 72%; opacity: 0; filter: blur(8px);
+  transform: translate3d(0, 16px, 0) scale(.96);
+  transition: opacity 600ms cubic-bezier(.2,.7,.2,1), transform 600ms cubic-bezier(.2,.7,.2,1), filter 600ms cubic-bezier(.2,.7,.2,1);
+}
+.ws-steps[data-step="0"] .ws-stage__art[data-i="0"], .ws-steps[data-step="1"] .ws-stage__art[data-i="1"],
+.ws-steps[data-step="2"] .ws-stage__art[data-i="2"], .ws-steps[data-step="3"] .ws-stage__art[data-i="3"] {
+  opacity: 1; filter: blur(0); transform: none;
+}
+@media (min-width: 768px) {
+  .ws-steps[data-scrub="on"] .ws-steps__grid { grid-template-columns: 1.1fr .9fr; align-items: center; gap: 4rem; }
+}
+@media (max-width: 767px) {
+  .ws-steps[data-scrub="on"] .ws-steps__stage { max-width: none; aspect-ratio: auto; height: 26svh; }
+  .ws-steps[data-scrub="on"] .ws-step:not([data-i]) { display: none; }
+  .ws-steps[data-scrub="on"] .ws-step__p { display: none; }
+  .ws-steps[data-step="0"] [data-i="0"] .ws-step__p, .ws-steps[data-step="1"] [data-i="1"] .ws-step__p,
+  .ws-steps[data-step="2"] [data-i="2"] .ws-step__p, .ws-steps[data-step="3"] [data-i="3"] .ws-step__p { display: block; }
+  .ws-steps[data-scrub="on"] .ws-steps__grid { gap: 1rem; }
 }
 
 /* Spotlight */
@@ -139,16 +227,9 @@ html:has(.ws-landing) { scroll-behavior: smooth; }
     transition-duration: 0.01ms !important;
   }
   html:has(.ws-landing) { scroll-behavior: auto; }
-  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  [data-reveal], [data-reveal] :is(h1, h2) { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
 }
 @media (pointer: coarse) {
   .ws-spotlight { display: none; }
 }
 
-/* Vignette suave sobre la red de partículas del hero (sustituye a los glows grandes). */
-.ws-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 40%, transparent 45%, oklch(0 0 0 / 0.55) 100%);
-}
