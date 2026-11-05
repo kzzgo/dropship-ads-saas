@@ -10,6 +10,7 @@ import {
 import { encryptTokenColumns } from "@/lib/shopify/token-store";
 import { getUserIdFromRequest } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
+import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopify-step";
 import { registerMandatoryWebhooks } from "@/lib/shopify/webhooks-register";
 
 type TokenResponse = {
@@ -23,6 +24,15 @@ type TokenResponse = {
 export async function GET(req: NextRequest) {
   await connection();
   const { apiKey, apiSecret, appUrl } = requireShopifyEnv();
+  const fromOnboarding = req.cookies.get(SHOPIFY_RETURN_COOKIE)?.value === ONBOARDING_RETURN;
+  // Si el flujo vino del onboarding, los 403/409 vuelven allí con ?shopify_error=.
+  const onboardingError = (code: string) => {
+    const res = NextResponse.redirect(
+      `${appUrl}/onboarding?step=shopify&shopify_error=${code}`,
+    );
+    res.cookies.set(SHOPIFY_RETURN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+    return res;
+  };
   const params = Object.fromEntries(req.nextUrl.searchParams.entries());
 
   if (!verifyOAuthHmac(params, apiSecret)) {
@@ -51,6 +61,7 @@ export async function GET(req: NextRequest) {
 
   const sessionUserId = await getUserIdFromRequest(req);
   if (!sessionUserId || sessionUserId !== userId) {
+    if (fromOnboarding) return onboardingError("session");
     return NextResponse.json(
       { error: "La sesión no coincide con el state" },
       { status: 403 },
@@ -70,6 +81,7 @@ export async function GET(req: NextRequest) {
     );
   }
   if (existing && existing.user_id !== userId && !existing.uninstalled_at) {
+    if (fromOnboarding) return onboardingError("taken");
     return NextResponse.json(
       { error: "La tienda ya está instalada por otro usuario" },
       { status: 409 },
@@ -123,6 +135,7 @@ export async function GET(req: NextRequest) {
     );
   }
   if (!storeId) {
+    if (fromOnboarding) return onboardingError("taken");
     return NextResponse.json(
       { error: "La tienda ya está instalada por otro usuario" },
       { status: 409 },
@@ -136,8 +149,13 @@ export async function GET(req: NextRequest) {
   }
 
   const res = NextResponse.redirect(
-    `${appUrl}/shopify?shop=${encodeURIComponent(shop)}`,
+    fromOnboarding
+      ? `${appUrl}/onboarding?step=shopify&shop=${encodeURIComponent(shop)}`
+      : `${appUrl}/shopify?shop=${encodeURIComponent(shop)}`,
   );
+  if (fromOnboarding) {
+    res.cookies.set(SHOPIFY_RETURN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
+  }
   res.cookies.set(OAUTH_STATE_COOKIE, "", {
     httpOnly: true,
     path: "/",

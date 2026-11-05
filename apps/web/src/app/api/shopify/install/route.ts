@@ -8,6 +8,7 @@ import {
   SCOPES_STRING,
 } from "@/lib/shopify/constants";
 import { getUserIdFromRequest } from "@/lib/auth";
+import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopify-step";
 
 /**
  * GET /api/shopify/install?shop=tienda.myshopify.com
@@ -51,6 +52,16 @@ export async function GET(req: NextRequest) {
       path: "/",
       maxAge: OAUTH_STATE_MAX_AGE_SEC,
     });
+    // Retorno opcional al onboarding (lista blanca: solo "onboarding").
+    if (req.nextUrl.searchParams.get("next") === ONBOARDING_RETURN) {
+      res.cookies.set(SHOPIFY_RETURN_COOKIE, ONBOARDING_RETURN, {
+        httpOnly: true,
+        secure: true,
+        sameSite: "lax",
+        path: "/",
+        maxAge: OAUTH_STATE_MAX_AGE_SEC,
+      });
+    }
     return res;
   } catch (err) {
     const message = err instanceof Error ? err.message : "Error interno";
