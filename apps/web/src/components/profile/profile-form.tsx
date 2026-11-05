@@ -354,6 +354,7 @@ export function ProfileForm({
       <div className="lg:sticky lg:top-4 lg:self-start">
         <p className="mb-3 text-sm font-medium text-muted-foreground">Vista previa</p>
         <BusinessCard
+          isOwner
           data={{
             displayName,
             username: normalized,

@@ -11,7 +11,6 @@ import { GoogleIcon } from "@/components/auth/google-icon";
 import { createClient } from "@/lib/supabase/client";
 import { authCallbackUrl, parseSignupPlan } from "@/lib/signup-plan";
 import { isPasswordLoginEnabled, safeNextPath } from "@/lib/password-login";
-import { CELEBRATE_KEY } from "@/lib/login-celebration";
 
 const PASSWORD_LOGIN = isPasswordLoginEnabled();
 
@@ -106,11 +105,6 @@ export function LoginForm() {
         setPwError("Email o contraseña incorrectos");
         setStatus("idle");
         return;
-      }
-      try {
-        sessionStorage.setItem(CELEBRATE_KEY, "1");
-      } catch {
-        // sin sessionStorage: sin confeti, el login sigue
       }
       router.replace(safeNextPath(searchParams.get("next")));
       router.refresh();
