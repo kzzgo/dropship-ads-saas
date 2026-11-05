@@ -1,21 +1,40 @@
+import type { ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
+import { cn } from "@/lib/utils";
 
 export function EmptyState({
   title,
   description,
   icon: Icon,
+  action,
+  variant = "default",
+  className,
 }: {
   title: string;
   description: string;
   icon: LucideIcon;
+  action?: ReactNode;
+  variant?: "default" | "error";
+  className?: string;
 }) {
   return (
-    <div className="flex min-h-[50vh] flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card/40 px-6 text-center">
-      <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-muted">
-        <Icon className="size-5 text-muted-foreground" />
+    <div
+      className={cn(
+        "flex flex-col items-center justify-center gap-3 px-6 py-16 text-center",
+        className,
+      )}
+    >
+      <div
+        className={cn(
+          "grid size-12 place-items-center rounded-2xl",
+          variant === "error" ? "bg-danger-subtle text-danger" : "bg-muted text-muted-foreground",
+        )}
+      >
+        <Icon className="size-5" aria-hidden />
       </div>
-      <h1 className="text-xl font-semibold tracking-tight">{title}</h1>
-      <p className="mt-2 max-w-md text-sm text-muted-foreground">{description}</p>
+      <h1 className="text-md font-semibold">{title}</h1>
+      <p className="max-w-sm text-sm text-muted-foreground">{description}</p>
+      {action ? <div className="mt-1">{action}</div> : null}
     </div>
   );
 }
