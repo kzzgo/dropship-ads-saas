@@ -1,4 +1,4 @@
-# Componentes v1 — especificación (paleta v3 WinSignal · B/N + metal verde)
+# Componentes v1 — especificación (paleta v3 Catchr · B/N + metal verde)
 
 > **Rebrand v3 definitivo (CMO, 05/11/2026):** las clases no cambian de nombre (decisión CTO). **Todo es monocromo** (negro/blanco/grises + glows blancos);
 > la **única** excepción cromática es la variante **`action`** (metal verde "Metal Signal": gradiente #E8FF8A → #C8F54A → #8FCE00, texto #09090B).

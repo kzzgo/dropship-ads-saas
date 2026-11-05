@@ -126,7 +126,7 @@ export function BusinessCard({ data, className, isOwner = false, loading = false
   const initials = initialsOf(name, username);
   const canShare = !isEmpty && (Boolean(onShare) || Boolean(shareUrl));
   const handleShare = () =>
-    onShare ? onShare() : void defaultShare(shareUrl ?? window.location.href, name || username || "WinSignal");
+    onShare ? onShare() : void defaultShare(shareUrl ?? window.location.href, name || username || "Catchr");
   const showFooter = (isOwner && Boolean(onEdit)) || canShare;
 
   return (

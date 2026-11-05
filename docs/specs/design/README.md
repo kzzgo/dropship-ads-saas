@@ -1,9 +1,9 @@
-# Sistema de diseño v3 — WinSignal (layout tipo TrendTrack · look desmodus.co B/N)
+# Sistema de diseño v3 — Catchr (layout tipo TrendTrack · look desmodus.co B/N)
 
-> **v3 DEFINITIVO (brief CMO v3, 05/11/2026):** marca **WinSignal** (S mayúscula), tema **solo dark** (paleta en `:root`),
+> **v3 DEFINITIVO (brief CMO v3, 05/11/2026):** marca **Catchr** (C mayúscula, sin «e»), tema **solo dark** (paleta en `:root`),
 > **monocromo** negro/blanco con glows blancos sutiles; **única excepción cromática: los botones de acción** en metal verde
 > "Metal Signal" (`--action`: #E8FF8A → #C8F54A → #8FCE00, texto #09090B). Opción B "Metal Chrome" documentada, inactiva.
-> Logo **Pulse Mark mono** blanco (`currentColor`) sobre chip negro, sin gradientes de color (`logo-winsignal.svg`, `logo/`).
+> Logo **Pulse Mark mono** blanco (`currentColor`) sobre chip negro, sin gradientes de color (`logo-catchr.svg`, `logo/`).
 > Fuente de verdad: brief CMO v3 + `tokens.v4.css` (oklch) / `tokens.css` (HSL). Estilo: `desmodus-research.md`. Violeta/fucsia de v2: **descartados**.
 > Layout, densidad, componentes y medidas siguen siendo los de v1 (base TrendTrack, §0 y §2 conservan la investigación).
 > Todo está tokenizado: el rebranding se hace cambiando el bloque **MARCA** de `tokens.v4.css`, el logo
@@ -16,7 +16,7 @@ Archivos de esta carpeta:
 | `README.md` | Esta guía: principios, layout, tipografía, color, estados, accesibilidad, mapa de pantallas + wireframes |
 | `tokens.v4.css` | **Repo (Tailwind v4):** reemplazo completo de `apps/web/src/app/globals.css`, colores oklch, dark en `:root` |
 | `tokens.css` | Referencia v3: variables formato shadcn (HSL sin `hsl()`) |
-| `logo-winsignal.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/winsignal-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal "WinSignal", favicon SVG/PNG/ICO, apple-icon, icon-512 |
+| `logo-catchr.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/catchr-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal "Catchr", favicon SVG/PNG/ICO, apple-icon, icon-512 |
 | `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
 | `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
@@ -111,7 +111,7 @@ Medidas **[P]** (escaladas desde capturas 1440 px):
 | Cifras (tablas) | Geist tabular | 13 | 500 | `text-sm font-medium tabular` |
 | Marketing H1 (auth/pricing) | Geist (display, como Desmodus) | 38–68 / 1.1 | 600 | `text-4xl font-semibold` |
 
-Carga: paquete **`geist`** (aprobado por el CTO) → `import { GeistSans } from "geist/font/sans"` y `import { GeistMono } from "geist/font/mono"`, que exponen `--font-geist-sans` / `--font-geist-mono` (next/font local, sin CDN). Sustituye a `Inter` + `Geist_Mono` de `next/font/google` que hay hoy en `apps/web/src/app/layout.tsx` (prompt designer/10). Wordmark «WinSignal»: Geist 600, tracking −0.02em. Martian Mono para métricas = opcional.
+Carga: paquete **`geist`** (aprobado por el CTO) → `import { GeistSans } from "geist/font/sans"` y `import { GeistMono } from "geist/font/mono"`, que exponen `--font-geist-sans` / `--font-geist-mono` (next/font local, sin CDN). Sustituye a `Inter` + `Geist_Mono` de `next/font/google` que hay hoy en `apps/web/src/app/layout.tsx` (prompt designer/10). Wordmark «Catchr»: Geist 600, tracking −0.02em. Martian Mono para métricas = opcional.
 
 ---
 
@@ -223,7 +223,7 @@ app/
 │ [logo] Marca                 │                               │
 │                              │  Panel bg-sidebar (negro)      │
 │  Bienvenido de nuevo  (4xl)  │  con captura del producto      │
-│  Encuentra la señal…         │  inclinada + glow blanco       │
+│  Pilla los ganadores…       │  inclinada + glow blanco       │
 │  [G  Continuar con Google]   │  "+1,2M tiendas analizadas"    │
 │  ──── o ────                 │  testimonios (avatar + ★)     │
 │  Email  [______________]     │                               │
@@ -391,7 +391,7 @@ Centrado max-w-xl, card p-8:
 ## 11. Adaptación a `apps/web` (repo saas-mvp) — 05/11/2026
 
 - **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3.
-- **Marca: WinSignal** (S mayúscula; sustituye a AdRadar; brief CMO v3 definitivo, 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex viven **solo** en `tokens.v4.css`. Monocromo + `variant="action"` (metal verde) para CTA/Guardar/Conectar Shopify/Generar. Logo Pulse Mark mono en `docs/specs/design/logo-winsignal.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
+- **Marca: Catchr** (C mayúscula, resto minúscula; sustituye a AdRadar; brief CMO v3 definitivo, 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex viven **solo** en `tokens.v4.css`. Monocromo + `variant="action"` (metal verde) para CTA/Guardar/Conectar Shopify/Generar. Logo Pulse Mark mono en `docs/specs/design/logo-catchr.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
 - **Solo dark** (decisión CTO; invierte la anterior "MVP solo light"): la paleta oscura es `:root`, no hay variante light ni bloque `.dark`, ni `className="dark"` en el root layout; `@custom-variant dark (&:where(*))` mantiene activas las clases `dark:*` de shadcn.
 - **Fuente**: **Geist** vía paquete `geist` (`GeistSans`/`GeistMono` → `--font-geist-sans`/`--font-geist-mono`); hoy la app carga `Inter` + `Geist_Mono` de `next/font/google`, el prompt 10 lo cambia. Martian Mono = opcional/post-MVP.
 - **Pantallas MVP del repo** (rutas reales): `/ads`, `/ads/[id]`, `/collections`, `/shopify`, `/generator`, `/billing`, `/login`, `/onboarding`, `/settings/keys` (backend). Shops explorer, Shop detail, Products explorer avanzado y Tracker de §8 = **post-MVP**.

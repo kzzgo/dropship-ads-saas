@@ -3,7 +3,7 @@
 **Rama sugerida:** `feat/design-tokens` · **Depende de:** nada · **Ejecutar antes de:** `frontend/01-layout.md`
 
 ## Objetivo
-Sustituir el tema oklch provisional de `apps/web` por los tokens del sistema de diseño (marca **WinSignal**, paleta Desmodus dark: **dark es `:root`, sin variante light**; densidad de 13 px), **mantener Geist** (la fuente actual de la app) y dejar la marca centralizada para que el rebranding sea editar un solo bloque CSS y una constante. Si este prompt ya se aplicó con los tokens antiguos, el delta lo hace `10-rebrand-winsignal.md`.
+Sustituir el tema oklch provisional de `apps/web` por los tokens del sistema de diseño (marca **Catchr**, paleta Desmodus dark: **dark es `:root`, sin variante light**; densidad de 13 px), **mantener Geist** (la fuente actual de la app) y dejar la marca centralizada para que el rebranding sea editar un solo bloque CSS y una constante. Si este prompt ya se aplicó con los tokens antiguos, el delta lo hace `10-rebrand-catchr.md`.
 
 ## Leer antes de tocar código
 - `docs/specs/design/tokens.v4.css`: **fuente de verdad**. Es el reemplazo completo de `globals.css`.
@@ -31,9 +31,9 @@ Sustituir el tema oklch provisional de `apps/web` por los tokens del sistema de 
 3. **components.json**: mantén `style: "radix-nova"`, `tailwind.css: "src/app/globals.css"`, `cssVariables: true` y los aliases. Pon `baseColor: "stone"`, porque los neutros verificados (#E7E5E4, #78716C) son stone. Es solo metadata para futuros `shadcn add`; no regeneres componentes.
 4. **lib/brand.ts**:
    ```ts
-   export const BRAND_NAME = "WinSignal";
-   export const BRAND_TAGLINE = "Encuentra la señal. Ignora el ruido.";
-   export const BRAND_SUPPORT_EMAIL = "soporte@winsignal.example"; // INTEGRATION(brand): dominio real pendiente
+   export const BRAND_NAME = "Catchr";
+   export const BRAND_TAGLINE = "Pilla los ganadores antes que nadie.";
+   export const BRAND_SUPPORT_EMAIL = "soporte@catchr.example"; // INTEGRATION(brand): dominio real pendiente
    ```
 5. **Página `/design`** en el grupo `(dev)`, fuera de `(app)`. Si Next 16 no admite route groups sin layout, crea `src/app/(dev)/layout.tsx` mínimo. Muestra: swatches de `primary, brand-lime, brand-subtle, inverse, canvas, sidebar, success, danger, warning, info, platform-facebook, platform-instagram`, la escala tipográfica (`text-2xs … text-4xl`), `bg-brand-gradient`, `bg-logo-gradient`, `shadow-card` y `shadow-pop`. Debe dar 404 en producción: `if (process.env.NODE_ENV === "production") notFound()`.
 

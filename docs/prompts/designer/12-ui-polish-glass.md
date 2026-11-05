@@ -5,7 +5,7 @@
 ## Restricciones (no negociables)
 - Monocromo B/N v3. El verde metálico #C8F54A→#8FCE00 se usa **solo** en `variant="action"` (y `chart-1`). Nada de violeta. El borde metal del cristal es plata/gris, nunca verde.
 - **No cambies** el copy ni el tagline del CMO (titulares, subtítulos, CTAs, meta).
-- **Pulse Mark = logo** (glass.md §b.1). Usa solo la geometría oficial: los paths de `docs/specs/design/logo/winsignal-pulse-mark-mono.svg` o el SVG inline de §b, en monocromo `#F5F5F5` sobre un chip con gradiente `#1A1A1A→#0A0A0A` (glow blanco permitido). **Nunca** lo pintes verde ni metal, y no dibujes arcos a mano. En el hero el chip ocupa ~22 % del diámetro del radar y no compite con el H1. El wordmark se escribe siempre «WinSignal». La alternativa "Halo + osciloscopio" **no se usa**.
+- **Pulse Mark = logo** (glass.md §b.1). Usa solo la geometría oficial: los paths de `docs/specs/design/logo/catchr-pulse-mark-mono.svg` o el SVG inline de §b, en monocromo `#F5F5F5` sobre un chip con gradiente `#1A1A1A→#0A0A0A` (glow blanco permitido). **Nunca** lo pintes verde ni metal, y no dibujes arcos a mano. En el hero el chip ocupa ~22 % del diámetro del radar y no compite con el H1. El wordmark se escribe siempre «Catchr». La alternativa "Halo + osciloscopio" **no se usa**.
 - Sin dependencias nuevas.
 
 ## 1. Tokens y utilidades glass (§a)
@@ -43,6 +43,6 @@ Elimina por completo: `src/components/auth/login-celebration.tsx`, `src/lib/logi
 
 ## 7. Aceptación
 - `npm run typecheck`, `npm test` y `npm run build` en verde; `npm run lint` sin errores nuevos (hay 5 preexistentes).
-- grep vacío: `confetti`; colores violeta; verde fuera de `action`/`chart-1`; cualquier otro nombre de marca que no sea «WinSignal».
+- grep vacío: `confetti`; colores violeta; verde fuera de `action`/`chart-1`; cualquier otro nombre de marca que no sea «Catchr».
 - El barrido gira sobre el centro y el mark es el oficial, mono, en su chip.
 - Commit en la rama actual solo de lo que cambies. No hagas push.

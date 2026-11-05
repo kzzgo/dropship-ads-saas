@@ -17,7 +17,7 @@ Encargo de k (vía K2 Jr., 2026-11-05). Referencia principal: https://desmodus.c
 
 ## Restricciones
 - Estética: negro/blanco con glows. El verde metálico (#C8F54A→#8FCE00) solo en botones `action`. Nada de violeta, fucsia ni el lima viejo. El Pulse Mark sigue las reglas de glass.md §b.1.
-- **No toques el nombre ni el branding**: sigue siendo WinSignal; el rename lo hace K2 Jr.
+- **No toques el nombre ni el branding**: sigue siendo Catchr; el rename lo hace K2 Jr.
 - `prefers-reduced-motion`: sin parallax, sticky-scrub, blur ni partículas en movimiento; contenido visible al instante.
 - Rendimiento: 60 fps. Anima solo `transform`/`opacity`/`filter`, con `will-change` puntual, sin layout thrash en scroll (listeners pasivos + rAF), y el canvas con DPR máximo de 2. Sin regresión de LCP ni CLS.
 - Se conserva `?reveal=1`, que fuerza todo visible para capturas headless.

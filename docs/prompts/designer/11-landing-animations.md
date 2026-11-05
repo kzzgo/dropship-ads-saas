@@ -1,6 +1,6 @@
-# 11 — Landing pública WinSignal v3 + animaciones + confeti de login
+# 11 — Landing pública Catchr v3 + animaciones + confeti de login
 
-> Una sola sesión de Claude Code. Lanza el CTO. Rama: `feat/landing-winsignal` desde `origin/main` (⊇ 4c93bfd).
+> Una sola sesión de Claude Code. Lanza el CTO. Rama: `feat/landing-catchr` desde `origin/main` (⊇ 4c93bfd).
 > Reglas comunes: [00-README.md](00-README.md) (Next 16: lee `apps/web/AGENTS.md` y `node_modules/next/dist/docs/` antes de usar routing/params/fonts; `params`/`searchParams` son Promises; cero hex en JSX/TSX salvo donde se indica).
 
 ## Fuente
@@ -10,7 +10,7 @@
 
 ## a) Portar la landing a `apps/web` como ruta pública `/`
 1. `RUTAS.md` no define otra ruta → la landing vive en **`/`** (`src/app/(marketing)/page.tsx` + `(marketing)/layout.tsx` propio, sin AppShell). Hoy `/` redirige a `/ads`: sustituir ese redirect por la landing. Si hay sesión, la landing puede mostrar "Ir al panel" → `/ads` en el nav (sin redirigir automáticamente).
-2. Secciones como componentes React en `src/components/marketing/` (nav, hero, marquee, qué hace, cómo 01–04, por qué, señales/ad-cards, precios, FAQ, CTA final, footer). Copy idéntico al HTML (español, casing **WinSignal**).
+2. Secciones como componentes React en `src/components/marketing/` (nav, hero, marquee, qué hace, cómo 01–04, por qué, señales/ad-cards, precios, FAQ, CTA final, footer). Copy idéntico al HTML (español, casing **Catchr**).
 3. CSS: traducir `styles.css` a Tailwind v4 + tokens existentes. Si algún efecto necesita CSS propio, ponlo en `src/app/(marketing)/landing.css` usando variables de `globals.css` (sin hex nuevos salvo los del metal).
 4. Paleta: negro/blanco + **verde metálico `#C8F54A → #8FCE00` solo en CTA `action`** (usa `<Button variant="action">`). Nada violeta/fucsia, nada `AdRadar`.
 5. Assets: copiar `assets/*.svg` a `apps/web/public/brand/`. Reutiliza `PulseMark` (`components/layout/logo.tsx`) donde se pueda.
@@ -39,13 +39,13 @@ Componentes cliente pequeños en `src/components/marketing/fx/`, **sin librería
 - `cd apps/web && npm run typecheck && npm test && npm run build` en verde; `npm run lint` sin errores nuevos (hoy 5 preexistentes).
 - Tests: al menos uno del helper de "celebrar una vez" (flag/query → true una vez y se limpia) y uno del callback añadiendo `welcome=1` si es fácil de aislar.
 - Grep de marca vacío en `apps/web/src` y `apps/web/public`:
-  `rg -n -i "adradar|winsignal" | rg -v WinSignal` (los nombres de archivo de assets van en `public/brand/` renombrados sin "winsignal" en minúscula, p. ej. `pulse-mark-mono.svg`, `favicon.svg`),
+  `rg -n -i "adradar|catchr" | rg -v Catchr` (los nombres de archivo de assets van en `public/brand/` renombrados sin "catchr" en minúscula, p. ej. `pulse-mark-mono.svg`, `favicon.svg`),
   y sin `#A855F7|#E879F9|#C084FC|#8B5CF6|#F472B6|#7C3AED|purple-|violet-|fuchsia-|#2DCA02|#9CFD00|#72FD4E`.
 - `canvas-confetti` y `@types/canvas-confetti` en `apps/web/package.json` y `package-lock.json`.
 - Resumen final: ruta de la landing, partes de v3 no portadas y qué revisar en navegador.
 
 ## Restricciones del CMO (obligatorias)
-1. **El copy no se reescribe.** `index.html` es la fuente (hero, benefits, cómo, por qué, señales, pricing, FAQ, CTA, footer): solo cambia el markup a Next, nunca el tono ni las frases. Tagline fija: «Encuentra la señal. Ignora el ruido.». Siempre **WinSignal** con S mayúscula. Si algo del copy choca con routing o i18n, repórtalo en el resumen, pero no lo cambies.
+1. **El copy no se reescribe.** `index.html` es la fuente (hero, benefits, cómo, por qué, señales, pricing, FAQ, CTA, footer): solo cambia el markup a Next, nunca el tono ni las frases. Tagline fija: «Pilla los ganadores antes que nadie.». Siempre **Catchr** con S mayúscula. Si algo del copy choca con routing o i18n, repórtalo en el resumen, pero no lo cambies.
 2. **No portar** `RUTAS.md` ni `screenshots/` a `apps/web`. Solo HTML, CSS, JS y assets como referencia.
 3. **Nada** de `/workspace/branding/landing/` (versión violeta).
 4. Tokens: canvas `#000`, texto `#F5F5F5` (nunca `#fff` en el copy). Verde metálico `#C8F54A → #8FCE00` solo en CTA de acción. Glows y hairlines en B/N. Geist con `next/font` + paquete `geist`, **sin CDN**. Animaciones propias: no copiar código de desmodus.
