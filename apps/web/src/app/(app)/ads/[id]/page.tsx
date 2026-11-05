@@ -68,7 +68,9 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
           <Tabs defaultValue="summary">
             <TabsList variant="underline">
               <TabsTrigger value="summary">Resumen</TabsTrigger>
-              <TabsTrigger value="history">Histórico</TabsTrigger>
+              {snapshots.length ? (
+                <TabsTrigger value="history">Histórico</TabsTrigger>
+              ) : null}
             </TabsList>
             <TabsContent value="summary" className="space-y-4 pt-4">
               <h2 className="text-md font-semibold">{ad.headline}</h2>
@@ -106,9 +108,11 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
                 ) : null}
               </div>
             </TabsContent>
-            <TabsContent value="history" className="pt-4">
-              <AdHistoryChart snapshots={snapshots} />
-            </TabsContent>
+            {snapshots.length ? (
+              <TabsContent value="history" className="pt-4">
+                <AdHistoryChart snapshots={snapshots} />
+              </TabsContent>
+            ) : null}
           </Tabs>
         </div>
       </div>

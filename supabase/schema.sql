@@ -722,3 +722,19 @@ revoke execute on function public.upsert_shopify_store(uuid, text, bytea, bytea,
   from public, anon, authenticated;
 grant execute on function public.upsert_shopify_store(uuid, text, bytea, bytea, int, text)
   to service_role;
+
+-- 0008_ads_search_view.sql
+create or replace view public.ads_search
+with (security_invoker = true) as
+select
+  a.*,
+  coalesce(s.score_total, 0)::real as score_total,
+  coalesce(
+    array(select jsonb_array_elements_text(
+      case when jsonb_typeof(a.raw->'publisher_platforms') = 'array'
+           then a.raw->'publisher_platforms' else '[]'::jsonb end)),
+    '{}'
+  ) as publisher_platforms
+from public.ads a
+left join public.ad_scores s on s.ad_id = a.id and s.version = 'v1';
+grant select on public.ads_search to authenticated;
