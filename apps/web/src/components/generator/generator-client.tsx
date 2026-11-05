@@ -1,30 +1,34 @@
 "use client";
 
-import Link from "next/link";
+import { Sparkles } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/layout/empty-state";
+import { GeneratorForm, type GeneratorValues } from "@/components/generator/generator-form";
+import { MissingKeysBanner } from "@/components/generator/missing-keys-banner";
+import { PresetImport } from "@/components/generator/preset-import";
+import { PresetPicker, type PresetRow } from "@/components/generator/preset-picker";
+import { RunCard, type RunView } from "@/components/generator/run-card";
+import { SourceAdCard } from "@/components/generator/source-ad-card";
 import type { Generation, GenerationStatus } from "@/lib/ai/types";
-
-type PresetRow = { id: string; name: string; source_filename: string | null };
-type RunView = Generation & { signed_urls?: string[] };
+import type { Ad } from "@/types";
 
 const TERMINAL: GenerationStatus[] = ["success", "fail"];
 const POLL_MS = 4000;
 
-export function GeneratorClient() {
+export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
   const [presets, setPresets] = useState<PresetRow[]>([]);
   const [runs, setRuns] = useState<RunView[]>([]);
   const [presetId, setPresetId] = useState("");
   const [productName, setProductName] = useState("");
   const [brief, setBrief] = useState("");
+  const [productUrl, setProductUrl] = useState("");
+  const [aspectRatio, setAspectRatio] = useState("1:1");
+  const [source, setSource] = useState<Ad | null>(sourceAd);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [missingKeys, setMissingKeys] = useState(false);
@@ -94,8 +98,35 @@ export function GeneratorClient() {
     );
   }, [runs]);
 
-  async function onImport(e: FormEvent<HTMLInputElement>) {
-    const input = e.currentTarget;
+  // Toasts en las transiciones de estado (solo presentación; no altera el polling).
+  const seenStatus = useRef<Map<string, GenerationStatus>>(new Map());
+  useEffect(() => {
+    for (const r of runs) {
+      const prev = seenStatus.current.get(r.id);
+      seenStatus.current.set(r.id, r.status);
+      if (!prev || prev === r.status) continue;
+      if (r.status === "success") toast.success("Imagen lista");
+      if (r.status === "fail") toast.error(r.error ?? "La generación ha fallado");
+    }
+  }, [runs]);
+
+  const values: GeneratorValues = { productName, productUrl, brief, aspectRatio };
+  function patchValues(p: Partial<GeneratorValues>) {
+    if (p.productName !== undefined) setProductName(p.productName);
+    if (p.productUrl !== undefined) setProductUrl(p.productUrl);
+    if (p.brief !== undefined) setBrief(p.brief);
+    if (p.aspectRatio !== undefined) setAspectRatio(p.aspectRatio);
+  }
+  function reuse(input: Record<string, unknown>) {
+    setProductName(String(input.product_name ?? ""));
+    setBrief(String(input.brief ?? ""));
+    setProductUrl(String(input.product_url ?? ""));
+    if (typeof input.aspect_ratio === "string") setAspectRatio(input.aspect_ratio);
+  }
+  const selectedPreset = presets.find((p) => p.id === presetId);
+  const presetName = (id: string) => presets.find((p) => p.id === id)?.name;
+
+  async function onImport(input: HTMLInputElement) {
     const file = input.files?.[0];
     if (!file) return;
     setError(null);
@@ -137,107 +168,81 @@ export function GeneratorClient() {
         return;
       }
       setRuns((cur) => [j.generation!, ...cur]);
+      toast.success("Generación en marcha");
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <div className="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>Generador IA (static)</CardTitle>
-          <CardDescription>
-            Importa un preset .md y lanza una creatividad estática.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          <div>
-            <label className="text-sm font-medium" htmlFor="preset-file">
-              Importar preset (.md)
-            </label>
-            <Input
-              id="preset-file"
-              type="file"
-              accept=".md"
-              onChange={(e) => void onImport(e)}
-            />
-          </div>
-
-          {missingKeys && (
-            <p role="alert" className="text-sm text-destructive">
-              missing_keys: faltan las API keys de Claude y/o kie.ai.{" "}
-              <Link href="/settings/keys" className="underline">
-                Configurarlas en Ajustes → Keys
-              </Link>
-            </p>
-          )}
-
-          <form onSubmit={onGenerate} className="space-y-3">
-            <select
-              aria-label="Preset"
-              className="h-9 w-full rounded-md border bg-background px-3 text-sm"
-              value={presetId}
-              onChange={(e) => setPresetId(e.target.value)}
-            >
-              {presets.length === 0 && <option value="">Sin presets</option>}
-              {presets.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name}
-                </option>
-              ))}
-            </select>
-            <Input
-              placeholder="Nombre del producto"
-              value={productName}
-              onChange={(e) => setProductName(e.target.value)}
-              required
-            />
-            <Input
-              placeholder="Brief"
-              value={brief}
-              onChange={(e) => setBrief(e.target.value)}
-            />
-            <Button type="submit" disabled={busy || missingKeys || !presetId}>
-              {busy ? "Lanzando…" : "Generar"}
-            </Button>
-            <p className="text-xs text-muted-foreground">
-              Vídeo: próximamente.
-            </p>
-          </form>
-          {error && (
-            <p role="alert" className="text-sm text-destructive">
-              {error}
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Historial</CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {runs.length === 0 && (
-            <p className="text-sm text-muted-foreground">Sin generaciones aún.</p>
-          )}
-          {runs.map((r) => (
-            <div key={r.id} className="rounded-md border p-3 text-sm">
-              <div className="flex justify-between">
-                <span>
-                  {String(r.input?.product_name ?? r.kind)} · {r.kind}
-                </span>
-                <span data-testid="run-status">{r.status}</span>
-              </div>
-              {r.error && <p className="text-destructive">{r.error}</p>}
-              {r.signed_urls?.map((u) => (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img key={u} src={u} alt="Resultado" className="mt-2 max-h-64 rounded" />
-              ))}
+    <div>
+      <PageHeader
+        title="Generador IA"
+        description="Crea creatividades estáticas a partir de tus presets"
+      />
+      <div className="grid items-start gap-6 lg:grid-cols-[400px_1fr]">
+        <Card className="space-y-5 rounded-2xl p-5 lg:sticky lg:top-0">
+          <form onSubmit={onGenerate} className="space-y-5">
+            {missingKeys && <MissingKeysBanner />}
+            {source && (
+              // INTEGRATION(generator): enviar source_ad_id en CreateRunBody cuando el API lo acepte
+              <SourceAdCard ad={source} onRemove={() => setSource(null)} />
+            )}
+            <div className="space-y-2">
+              <h2 className="text-sm font-medium">Preset</h2>
+              <PresetPicker presets={presets} value={presetId} onChange={setPresetId} />
+              <PresetImport onImport={onImport} error={error} />
             </div>
-          ))}
-        </CardContent>
-      </Card>
+            {/* INTEGRATION(generator): product_url y aspect_ratio aún no se envían en CreateRunBody */}
+            <GeneratorForm values={values} onChange={patchValues} />
+            <Button
+              type="submit"
+              size="lg"
+              className="w-full"
+              loading={busy}
+              disabled={missingKeys || !presetId}
+            >
+              <Sparkles /> Generar imagen
+            </Button>
+          </form>
+        </Card>
+
+        <Tabs defaultValue="history">
+          <TabsList variant="underline">
+            <TabsTrigger value="history">Historial</TabsTrigger>
+            <TabsTrigger value="presets">Presets</TabsTrigger>
+          </TabsList>
+          <TabsContent value="history" className="pt-4">
+            {runs.length === 0 ? (
+              <EmptyState
+                icon={Sparkles}
+                title="Genera tu primera creatividad"
+                description="Elige un preset, rellena el producto y pulsa Generar"
+              />
+            ) : (
+              <div className="grid grid-cols-[repeat(auto-fill,minmax(220px,1fr))] gap-4">
+                {runs.map((r) => (
+                  <RunCard
+                    key={r.id}
+                    generation={r}
+                    presetName={presetName(r.preset_id)}
+                    onReuse={reuse}
+                  />
+                ))}
+              </div>
+            )}
+          </TabsContent>
+          <TabsContent value="presets" className="pt-4">
+            {selectedPreset ? (
+              <pre className="whitespace-pre-wrap rounded-lg bg-muted p-4 font-mono text-xs">
+                {JSON.stringify(selectedPreset.frontmatter ?? { name: selectedPreset.name }, null, 2)}
+              </pre>
+            ) : (
+              <p className="text-sm text-muted-foreground">Selecciona un preset.</p>
+            )}
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }
