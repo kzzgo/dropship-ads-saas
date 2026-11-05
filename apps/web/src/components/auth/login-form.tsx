@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -9,13 +9,19 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { createClient } from "@/lib/supabase/client";
+import { isPasswordLoginEnabled, safeNextPath } from "@/lib/password-login";
 
-type Status = "idle" | "sending" | "sent" | "google";
+const PASSWORD_LOGIN = isPasswordLoginEnabled();
+
+type Status = "idle" | "sending" | "sent" | "google" | "password";
 
 const RESEND_SECONDS = 30;
 
 export function LoginForm() {
   const searchParams = useSearchParams();
+  const router = useRouter();
+  const [password, setPassword] = useState("");
+  const [pwError, setPwError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
   const [status, setStatus] = useState<Status>("idle");
   const [error, setError] = useState<string | null>(null);
@@ -23,7 +29,7 @@ export function LoginForm() {
   // /auth/callback redirige a /login?error=auth si el link es inválido o caducó.
   const [expired, setExpired] = useState(searchParams.get("error") === "auth");
 
-  const busy = status === "sending" || status === "google";
+  const busy = status === "sending" || status === "google" || status === "password";
 
   useEffect(() => {
     if (cooldown <= 0) return;
@@ -71,6 +77,29 @@ export function LoginForm() {
         setError("No pudimos iniciar sesión con Google. Inténtalo de nuevo.");
         setStatus("idle");
       }
+    } catch {
+      toast.error("Error de red. Inténtalo de nuevo.");
+      setStatus("idle");
+    }
+  }
+
+  async function signInWithPassword(e: React.FormEvent) {
+    e.preventDefault();
+    if (busy) return;
+    setStatus("password");
+    setPwError(null);
+    try {
+      const { error: authError } = await createClient().auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (authError) {
+        setPwError("Email o contraseña incorrectos");
+        setStatus("idle");
+        return;
+      }
+      router.replace(safeNextPath(searchParams.get("next")));
+      router.refresh();
     } catch {
       toast.error("Error de red. Inténtalo de nuevo.");
       setStatus("idle");
@@ -166,6 +195,44 @@ export function LoginForm() {
           Enviar enlace mágico
         </Button>
       </form>
+      {PASSWORD_LOGIN && (
+        <form className="space-y-4" onSubmit={signInWithPassword}>
+          <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <Separator className="flex-1" />o con contraseña<Separator className="flex-1" />
+          </div>
+          <div className="space-y-1.5">
+            <label className="text-sm font-medium" htmlFor="password">
+              Contraseña
+            </label>
+            <Input
+              id="password"
+              name="password"
+              type="password"
+              autoComplete="current-password"
+              required
+              className="h-10"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              aria-invalid={pwError ? true : undefined}
+            />
+            {pwError && (
+              <p className="text-xs text-destructive" role="alert">
+                {pwError}
+              </p>
+            )}
+          </div>
+          <Button
+            type="submit"
+            variant="outline"
+            size="lg"
+            className="w-full"
+            loading={status === "password"}
+            disabled={busy || !email.trim()}
+          >
+            Entrar con contraseña
+          </Button>
+        </form>
+      )}
       <p className="text-xs text-muted-foreground">
         Al continuar aceptas los{" "}
         {/* INTEGRATION(legal): URL real de Términos */}
