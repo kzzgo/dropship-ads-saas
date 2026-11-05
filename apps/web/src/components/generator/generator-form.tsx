@@ -2,10 +2,16 @@
 
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { FORMATS } from "@/lib/ai/schemas";
 
 export const BRIEF_MAX = 500;
-export const ASPECT_RATIOS = ["1:1", "4:5", "9:16"] as const;
 
 export type GeneratorValues = {
   productName: string;
@@ -14,10 +20,14 @@ export type GeneratorValues = {
   aspectRatio: string;
 };
 
+export type GeneratorErrors = Partial<Record<"product_url" | "format", string>>;
+
 export function GeneratorForm({
   values,
   onChange,
+  errors = {},
 }: {
+  errors?: GeneratorErrors;
   values: GeneratorValues;
   onChange: (patch: Partial<GeneratorValues>) => void;
 }) {
@@ -41,8 +51,16 @@ export function GeneratorForm({
           placeholder="https://"
           value={values.productUrl}
           onChange={(e) => onChange({ productUrl: e.target.value })}
+          aria-invalid={!!errors.product_url}
+          aria-describedby="gen-url-msg"
         />
-        <p className="text-xs text-muted-foreground">Opcional.</p>
+        {errors.product_url ? (
+          <p id="gen-url-msg" role="alert" className="text-xs text-destructive">
+            {errors.product_url}
+          </p>
+        ) : (
+          <p id="gen-url-msg" className="text-xs text-muted-foreground">Opcional.</p>
+        )}
       </div>
       <div className="space-y-1.5">
         <label htmlFor="gen-brief" className="text-sm font-medium">Brief</label>
@@ -58,20 +76,22 @@ export function GeneratorForm({
         </p>
       </div>
       <div className="space-y-1.5">
-        <span id="gen-format" className="text-sm font-medium">Formato</span>
-        <ToggleGroup
-          type="single"
-          variant="outline"
-          aria-labelledby="gen-format"
-          value={values.aspectRatio}
-          onValueChange={(v) => v && onChange({ aspectRatio: v })}
-        >
-          {ASPECT_RATIOS.map((r) => (
-            <ToggleGroupItem key={r} value={r} className="h-8 px-3 text-xs">
-              {r}
-            </ToggleGroupItem>
-          ))}
-        </ToggleGroup>
+        <label id="gen-format" className="text-sm font-medium">Formato</label>
+        <Select value={values.aspectRatio} onValueChange={(v) => onChange({ aspectRatio: v })}>
+          <SelectTrigger aria-labelledby="gen-format" aria-invalid={!!errors.format}>
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {FORMATS.map((r) => (
+              <SelectItem key={r} value={r}>
+                {r}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        {errors.format && (
+          <p role="alert" className="text-xs text-destructive">{errors.format}</p>
+        )}
       </div>
     </div>
   );

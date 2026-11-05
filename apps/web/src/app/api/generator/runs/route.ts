@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { kieModelFor, PROVIDERS } from "@/lib/ai/models";
 import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
+import { fieldErrors, parseGeneratorFields } from "@/lib/ai/schemas";
 import { getUserProviderKey } from "@/lib/user-keys";
 
 
@@ -24,6 +25,25 @@ export async function POST(req: Request) {
       { status: 400 },
     );
   }
+
+  const parsed = parseGeneratorFields({
+    product_url: body.input?.product_url,
+    format: body.input?.format,
+  });
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "invalid_input", fields: fieldErrors(parsed.error) },
+      { status: 400 },
+    );
+  }
+  const { product_url, format } = parsed.data;
+  const input = {
+    ...(body.input ?? {}),
+    product_url,
+    format,
+    aspect_ratio: format,
+    ...(typeof body.source_ad_id === "string" ? { source_ad_id: body.source_ad_id } : {}),
+  };
 
   const claudeKey = await getUserProviderKey(user.id, "claude");
   const kieKey = await getUserProviderKey(user.id, "kie");
@@ -57,7 +77,7 @@ export async function POST(req: Request) {
       provider: PROVIDERS.kie,
       model,
       status: "waiting",
-      input: body.input ?? {},
+      input,
     })
     .select("*")
     .single();
