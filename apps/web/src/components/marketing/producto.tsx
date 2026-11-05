@@ -9,7 +9,6 @@ const STEPS = [
   ["Actúa", "Guarda el ad, conecta Shopify y genera creatives."],
 ] as const;
 
-const BARS = [0.35, 0.6, 0.42, 0.85, 0.55, 1, 0.7, 0.48, 0.9, 0.62, 0.4, 0.75];
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
 
 /**
@@ -21,7 +20,6 @@ const clamp = (v: number) => Math.min(1, Math.max(0, v));
 export function Producto() {
   const sec = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const score = useRef<HTMLSpanElement>(null);
 
   useLayoutEffect(() => {
     const el = sec.current;
@@ -48,10 +46,6 @@ export function Producto() {
         st.style.setProperty(`--o${i}`, d.toFixed(3));
         st.style.setProperty(`--g${i}`, g.toFixed(3));
       }
-      if (score.current) {
-        const g1 = clamp((p - 1 / 3) * 3);
-        score.current.textContent = String(Math.round(g1 * 87));
-      }
     };
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(apply);
@@ -71,12 +65,12 @@ export function Producto() {
     <section id="producto" className="scroll-mt-0">
     <div ref={sec} className="ws-pin">
       <div ref={stage} className="ws-stage">
-        <div className="mx-auto grid w-full max-w-5xl items-center gap-10 px-6 py-[clamp(6rem,14vh,10rem)] md:grid-cols-2 md:gap-16 ws-pin-grid">
-          <div>
-            <p className="font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-              Qué hace
-            </p>
-            <ol className="ws-steps mt-10">
+        <div className="ws-pin-grid mx-auto w-full max-w-6xl px-6 py-[clamp(6rem,14vh,10rem)]">
+          <p className="font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            Qué hace
+          </p>
+          <div className="mt-8 grid items-end gap-10 md:grid-cols-[1fr_auto] md:gap-16">
+            <ol className="ws-steps">
               {STEPS.map(([title, body], i) => (
                 <li
                   key={title}
@@ -92,61 +86,28 @@ export function Producto() {
                   <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">
                     0{i + 1} / 03
                   </span>
-                  <h2 className="ws-mask mt-3 text-[clamp(2.5rem,6.5vw,5rem)] leading-[1.02] font-medium tracking-[-0.04em]">
+                  <h2 className="ws-mask ws-giant mt-3 font-medium">
                     <span className="ws-mask-i">{title}</span>
                   </h2>
-                  <p className="mt-4 max-w-xs text-lg leading-normal text-ink-secondary">{body}</p>
-                  <span className="ws-tick mt-6" aria-hidden="true">
-                    <span />
-                  </span>
+                  <p className="mt-5 max-w-md text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-ink-secondary">
+                    {body}
+                  </p>
                 </li>
               ))}
             </ol>
-          </div>
-
-          <div className="ws-visual" aria-hidden="true">
-            {/* 01 Detecta: señales que emergen */}
-            <div className="ws-frame" style={{ "--v": "var(--v0)", "--o": "var(--o0)", "--g": "var(--g0)" } as React.CSSProperties}>
-              <p className="ws-cap">Señales · Meta · TikTok · Google</p>
-              <div className="flex h-40 items-end gap-2">
-                {BARS.map((b, k) => (
-                  <span
-                    key={k}
-                    className="ws-bar"
-                    style={{ "--h": b, "--k": k } as React.CSSProperties}
-                  />
-                ))}
-              </div>
-              <span className="ws-scan" />
-            </div>
-            {/* 02 Decide: score */}
-            <div className="ws-frame" style={{ "--v": "var(--v1)", "--o": "var(--o1)", "--g": "var(--g1)" } as React.CSSProperties}>
-              <p className="ws-cap">Score</p>
-              <p className="mt-2 text-[clamp(4rem,9vw,6.5rem)] leading-none font-medium tracking-[-0.05em] tabular-nums">
-                <span ref={score}>87</span>
-                <span className="ml-1 text-2xl text-muted-foreground">/100</span>
-              </p>
-              <span className="ws-meter">
-                <span />
-              </span>
-              <div className="mt-5 flex gap-8 font-mono text-xs tracking-[0.1em] text-muted-foreground uppercase">
-                <span>Duración · 42 d</span>
-                <span>Variantes · 12</span>
-              </div>
-            </div>
-            {/* 03 Actúa: cards que se abren en abanico */}
-            <div className="ws-frame" style={{ "--v": "var(--v2)", "--o": "var(--o2)", "--g": "var(--g2)" } as React.CSSProperties}>
-              <p className="ws-cap">Guardar · Shopify · Creatives</p>
-              <div className="ws-fan">
-                {[0, 1, 2].map((k) => (
-                  <span key={k} className="ws-fan-card" style={{ "--k": k } as React.CSSProperties}>
-                    <i />
-                    <i />
-                    <i />
+            <ul className="ws-index hidden md:block" aria-hidden="true">
+              {STEPS.map(([title], i) => (
+                <li
+                  key={title}
+                  style={{ "--v": `var(--v${i})`, "--g": `var(--g${i})` } as React.CSSProperties}
+                >
+                  <span className="ws-index-line">
+                    <span />
                   </span>
-                ))}
-              </div>
-            </div>
+                  <span className="ws-index-t">{title}</span>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

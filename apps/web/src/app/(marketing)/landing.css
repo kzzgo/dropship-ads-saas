@@ -204,12 +204,6 @@ div.ws-fx {
   display: grid;
   gap: clamp(3rem, 8vh, 5rem);
 }
-.ws-pin .ws-visual {
-  display: none;
-}
-.ws-pin .ws-tick {
-  display: none;
-}
 .ws-mask {
   overflow: hidden;
   padding-bottom: 0.14em;
@@ -236,7 +230,7 @@ div.ws-fx {
 .ws-pin[data-mode="pinned"] .ws-steps {
   display: grid;
   gap: 0;
-  height: 17rem;
+  height: clamp(15rem, 34vw, 24rem);
 }
 .ws-pin[data-mode="pinned"] .ws-step {
   grid-area: 1 / 1;
@@ -248,107 +242,44 @@ div.ws-fx {
   transform: translate3d(0, calc((1 - var(--v)) * 115%), 0);
   will-change: transform;
 }
-.ws-pin[data-mode="pinned"] .ws-tick {
-  display: block;
-  width: 7rem;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.14);
+.ws-giant {
+  font-size: clamp(4.5rem, 15vw, 12.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.05em;
 }
-.ws-tick > span {
+.ws-pin[data-mode="pinned"] .ws-giant {
+  letter-spacing: calc(-0.05em + (1 - var(--v)) * 0.12em);
+}
+.ws-index {
+  display: grid;
+  gap: 1.25rem;
+  min-width: 11rem;
+}
+.ws-index li {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  opacity: calc(0.3 + var(--v) * 0.7);
+}
+.ws-index-line {
+  display: block;
+  width: 3rem;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.ws-index-line > span {
   display: block;
   height: 100%;
   background: #fff;
+  box-shadow: 0 0 10px rgba(190, 215, 255, 0.8);
   transform-origin: left;
   transform: scaleX(var(--g));
 }
-.ws-pin[data-mode="pinned"] .ws-visual {
-  display: block;
-  position: relative;
-  width: 100%;
-  max-width: 28rem;
-  aspect-ratio: 1 / 0.86;
-  justify-self: end;
-}
-.ws-frame {
-  position: absolute;
-  inset: 0;
-  padding: clamp(1.25rem, 3vw, 2rem);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 1.25rem;
-  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
-  opacity: var(--v);
-  transform: translate3d(0, calc(var(--o) * -48px), 0) scale(calc(0.94 + var(--v) * 0.06));
-  overflow: hidden;
-  will-change: transform, opacity;
-}
-.ws-cap {
-  margin-bottom: 1.5rem;
+.ws-index-t {
   font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--muted-foreground);
-}
-.ws-bar {
-  flex: 1;
-  height: 100%;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08));
-  transform-origin: bottom;
-  transform: scaleY(calc(var(--h) * (0.08 + 0.92 * clamp(0, var(--g) * 1.4 - var(--k) * 0.04, 1))));
-  border-radius: 2px 2px 0 0;
-}
-.ws-scan {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 1px;
-  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-  transform: translate3d(calc(var(--g) * 26rem), 0, 0);
-}
-.ws-meter {
-  display: block;
-  margin-top: 1.5rem;
-  height: 2px;
-  background: rgba(255, 255, 255, 0.12);
-}
-.ws-meter > span {
-  display: block;
-  height: 100%;
-  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), #fff);
-  transform-origin: left;
-  transform: scaleX(calc(var(--g) * 0.87));
-}
-.ws-fan {
-  position: relative;
-  height: 10rem;
-  margin-top: 1rem;
-}
-.ws-fan-card {
-  position: absolute;
-  inset: 0 18% auto 18%;
-  height: 8rem;
-  padding: 1rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.6rem;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 0.9rem;
-  background: rgba(10, 10, 12, 0.92);
-  transform: translate3d(
-      calc(var(--g) * (var(--k) - 1) * 2.4rem),
-      calc(var(--g) * var(--k) * 1.6rem),
-      0
-    )
-    rotate(calc(var(--g) * (var(--k) - 1) * 5deg));
-}
-.ws-fan-card i {
-  display: block;
-  height: 6px;
-  border-radius: 3px;
-  background: rgba(255, 255, 255, 0.16);
-}
-.ws-fan-card i:first-child {
-  width: 45%;
-  background: rgba(255, 255, 255, 0.5);
 }
 
 /* ---------- CTA final: eco del orb ---------- */
