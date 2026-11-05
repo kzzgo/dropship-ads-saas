@@ -51,7 +51,7 @@ async function AdDetail({ params }: { params: Promise<{ id: string }> }) {
                 Abrir landing <ExternalLink />
               </a>
             </Button>
-            <Button variant="lime" size="sm" asChild>
+            <Button variant="action" size="sm" asChild>
               <Link href={`/generator?source_ad_id=${ad.id}`}>✨ Generar variante</Link>
             </Button>
           </>

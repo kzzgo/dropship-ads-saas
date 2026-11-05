@@ -197,6 +197,7 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
             <GeneratorForm values={values} onChange={patchValues} />
             <Button
               type="submit"
+              variant="action"
               size="lg"
               className="w-full"
               loading={busy}

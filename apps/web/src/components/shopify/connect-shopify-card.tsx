@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeftRight, Check, Radar } from "lucide-react";
+import { ArrowLeftRight, Check } from "lucide-react";
+import { PulseMark } from "@/components/layout/logo";
 import { PlatformBadge } from "@/components/ads/platform-badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,8 +38,8 @@ export function ConnectShopifyCard() {
         <li>3 Listo</li>
       </ol>
       <div className="flex items-center justify-center gap-4">
-        <span className="grid size-8 place-items-center rounded-lg bg-logo-gradient">
-          <Radar className="size-[18px] text-black" aria-hidden />
+        <span className="grid size-8 place-items-center rounded-lg bg-logo-gradient text-foreground">
+          <PulseMark className="h-[18px] w-5" />
         </span>
         <ArrowLeftRight className="text-muted-foreground" aria-hidden />
         <PlatformBadge platform="shopify" size="md" />
@@ -75,7 +76,8 @@ export function ConnectShopifyCard() {
         <Button
           type="submit"
           size="lg"
-          className="w-full bg-platform-shopify text-white hover:bg-platform-shopify/90"
+          variant="action"
+          className="w-full"
         >
           Conectar con Shopify
         </Button>

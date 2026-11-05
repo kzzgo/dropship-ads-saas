@@ -1,3 +1,3 @@
-export const BRAND_NAME = "AdRadar";
-export const BRAND_TAGLINE = "Encuentra los anuncios que están ganando";
-export const BRAND_SUPPORT_EMAIL = "soporte@adradar.example"; // INTEGRATION(brand): email real
+export const BRAND_NAME = "WinSignal";
+export const BRAND_TAGLINE = "Encuentra la señal. Ignora el ruido.";
+export const BRAND_SUPPORT_EMAIL = "soporte@example.com"; // INTEGRATION(brand): dominio real pendiente (k)

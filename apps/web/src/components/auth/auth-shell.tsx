@@ -15,12 +15,12 @@ function DefaultAside() {
       <div className="space-y-8">
         <h2 className="text-4xl font-semibold tracking-tight">
           Encuentra los anuncios que están{" "}
-          <span className="text-brand-lime">ganando</span>
+          <span className="text-foreground">ganando</span>
         </h2>
         <ul className="space-y-3 text-base">
           {BULLETS.map((b) => (
             <li key={b} className="flex items-center gap-2">
-              <Check className="size-4 shrink-0 text-brand-lime" aria-hidden />
+              <Check className="size-4 shrink-0 text-foreground" aria-hidden />
               {b}
             </li>
           ))}
@@ -33,7 +33,7 @@ function DefaultAside() {
         <div className="mb-2 flex items-center gap-2">
           <span className="size-6 rounded-full bg-muted" />
           <span className="text-xs font-medium">{BRAND_NAME} · Meta</span>
-          <span className="ml-auto rounded-full bg-brand-lime px-2 py-0.5 text-xs font-semibold text-brand-lime-foreground">
+          <span className="ml-auto rounded-full bg-inverse px-2 py-0.5 text-xs font-semibold text-inverse-foreground">
             92
           </span>
         </div>

@@ -1,23 +1,14 @@
 import type { Metadata } from "next";
-import { Geist_Mono, Inter } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import { Toaster } from "@/components/ui/sonner";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
-
 export const metadata: Metadata = {
-  title: `${BRAND_NAME} — Anuncios ganadores para dropshippers`,
-  description: `${BRAND_TAGLINE}. Buscador de anuncios ganadores, colecciones y ROAS de Shopify.`,
+  title: `${BRAND_NAME} — ${BRAND_TAGLINE}`,
+  description:
+    "Anuncios ganadores de Meta, TikTok y Google, validados con tu Shopify y con creatives de IA.",
 };
 
 export default function RootLayout({
@@ -28,7 +19,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`${inter.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">
         {children}

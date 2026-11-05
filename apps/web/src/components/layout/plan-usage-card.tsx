@@ -22,12 +22,12 @@ export function PlanUsageCard({ account }: { account: AccountSummary }) {
         value={pct}
         aria-label="Búsquedas usadas hoy"
         className="h-1.5 bg-white/10"
-        indicatorClassName="bg-brand-lime"
+        indicatorClassName="bg-foreground"
       />
       <p className="text-2xs text-sidebar-muted-foreground tabular">
         {formatNumber(searchesToday)}/{formatNumber(searchesLimit)} búsquedas hoy
       </p>
-      <Button asChild variant="lime" size="xs" className="w-full">
+      <Button asChild variant="action" size="xs" className="w-full">
         <Link href="/billing">Mejorar plan</Link>
       </Button>
     </div>

@@ -104,7 +104,7 @@ function NameForm({
         <Button type="button" variant="ghost" onClick={onDone}>
           Cancelar
         </Button>
-        <Button type="submit" loading={pending}>
+        <Button type="submit" variant="action" loading={pending}>
           Guardar
         </Button>
       </DialogFooter>

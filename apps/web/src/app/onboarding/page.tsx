@@ -6,6 +6,7 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Stepper } from "@/components/onboarding/stepper";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { BRAND_NAME } from "@/lib/brand";
 import {
   Card,
   CardContent,
@@ -123,7 +124,7 @@ export default function OnboardingPage() {
     <AuthShell>
       <Card className="w-full rounded-2xl p-6">
         <CardHeader className="px-0">
-          <CardTitle>Configura AdRadar</CardTitle>
+          <CardTitle>Configura {BRAND_NAME}</CardTitle>
           <CardDescription>
             Paso {step + 1} de {STEPS.length}: {STEPS[step]}
           </CardDescription>
@@ -202,7 +203,7 @@ export default function OnboardingPage() {
           >
             Atrás
           </Button>
-          <Button onClick={onNext} disabled={nextDisabled}>
+          <Button variant="action" onClick={onNext} disabled={nextDisabled}>
             {step === STEPS.length - 1 ? "Ir al dashboard" : "Siguiente"}
           </Button>
         </CardFooter>

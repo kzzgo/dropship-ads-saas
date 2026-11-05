@@ -4,13 +4,24 @@ import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { Loader2 } from "lucide-react"
 
+const ACTION =
+  "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
+  "transition-[filter,box-shadow] duration-150 " +
+  "hover:brightness-106 hover:shadow-action-hover " +
+  "active:brightness-95 active:shadow-action " +
+  "focus-visible:border-action-border focus-visible:ring-ring/50 " +
+  "disabled:brightness-75 disabled:saturate-50 disabled:shadow-none " +
+  "aria-expanded:brightness-106 [&_svg]:text-action-foreground"
+
 const buttonVariants = cva(
   "group/button inline-flex shrink-0 items-center justify-center rounded-lg border border-transparent bg-clip-padding text-sm font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:ring-3 focus-visible:ring-ring/50 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
         default: "bg-primary text-primary-foreground hover:bg-primary/90",
-        lime: "bg-brand-lime text-brand-lime-foreground hover:bg-brand-lime/90",
+        action: ACTION,
+        // alias de `action` (no borrar: evita romper usos existentes)
+        lime: ACTION,
         inverse: "bg-inverse text-inverse-foreground hover:bg-inverse/90",
         outline:
           "border-border bg-background hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
@@ -20,7 +31,7 @@ const buttonVariants = cva(
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground",
         destructive:
           "bg-destructive text-destructive-foreground hover:bg-destructive/90 focus-visible:ring-destructive/30",
-        link: "text-primary underline-offset-4 hover:underline",
+        link: "text-foreground underline-offset-4 hover:underline",
       },
       size: {
         xs: "h-6 gap-1 rounded-md px-2 text-xs [&_svg:not([class*='size-'])]:size-3",
