@@ -3,138 +3,272 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Catchr — landing v4 bg preview</title>
+<title>Catchr — landing v4 ribbons + orb preview</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #000; color: #F5F5F5;
+  html, body { background: #000; color: #F5F5F5;
     font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; }
-  canvas#bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
-  main { position: relative; z-index: 1; min-height: 220vh; display: flex; flex-direction: column;
-    align-items: center; justify-content: flex-start; padding: 18vh 1.5rem 40vh; text-align: center; }
-  .mark { width: 36px; height: 36px; margin-bottom: 2rem; opacity: .92; }
-  h1 { font-size: clamp(3.5rem, 12vw, 7.5rem); font-weight: 560; letter-spacing: -0.04em;
-    line-height: .95; font-weight: 500; }
-  p.sub { margin-top: 1.25rem; font-size: clamp(1.125rem, 2.2vw, 1.5rem); font-weight: 400;
-    letter-spacing: -0.01em; line-height: 1.35; max-width: 28rem; color: #C4C4C4; }
-  .cta { margin-top: 2.5rem; display: inline-flex; gap: .75rem; flex-wrap: wrap; justify-content: center; }
-  .btn { appearance: none; border: 0; border-radius: 999px; padding: .85rem 1.35rem; font-size: .95rem;
-    font-weight: 500; cursor: default; }
+  body { min-height: 100%; }
+  .hero {
+    position: relative; min-height: 100svh; overflow: hidden; background: #000;
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    align-items: center; padding: 0 clamp(1.25rem, 4vw, 3.5rem);
+    gap: clamp(1rem, 3vw, 2.5rem);
+  }
+  .hero__stage {
+    position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  }
+  .hero__stage canvas { width: 100%; height: 100%; display: block; }
+  .hero__copy {
+    position: relative; z-index: 1; max-width: 28rem; padding: 18vh 0 12vh;
+  }
+  .mark { width: 32px; height: 32px; margin-bottom: 1.5rem; opacity: .92; }
+  h1 { font-size: clamp(3rem, 9vw, 5.5rem); font-weight: 500; letter-spacing: -0.04em; line-height: .95; }
+  p.sub { margin-top: 1.1rem; font-size: clamp(1.05rem, 2vw, 1.35rem); color: #C4C4C4;
+    letter-spacing: -0.01em; line-height: 1.35; max-width: 26rem; }
+  .cta { margin-top: 2rem; display: inline-flex; gap: .75rem; flex-wrap: wrap; }
+  .btn { border: 0; border-radius: 999px; padding: .85rem 1.35rem; font-size: .95rem; font-weight: 500; }
   .btn-action { background: linear-gradient(180deg, #C8F54A, #8FCE00); color: #09090B; }
   .btn-ghost { background: transparent; color: #F5F5F5; border: 1px solid rgba(255,255,255,.24); }
-  .meta { margin-top: 1.5rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: #9A9A9A; }
-  .hint { position: fixed; left: 1rem; bottom: 1rem; z-index: 2; font-size: 11px; color: #9A9A9A;
-    font-family: ui-monospace, monospace; opacity: .7; }
+  .meta { margin-top: 1.35rem; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #9A9A9A; }
+  .hero__spacer { position: relative; z-index: 0; min-height: 12rem; } /* keeps right column */
+  section.rest { position: relative; z-index: 1; padding: 6rem 1.5rem 8rem; max-width: 56rem; margin: 0 auto; }
+  section.rest h2 { font-size: clamp(1.75rem, 4vw, 2.5rem); font-weight: 500; letter-spacing: -0.03em; }
+  section.rest p { margin-top: 1rem; color: #9A9A9A; max-width: 36rem; line-height: 1.5; }
+  .hint { position: fixed; left: 1rem; bottom: 1rem; z-index: 3; font: 11px/1.3 ui-monospace, monospace;
+    color: #9A9A9A; opacity: .75; max-width: 22rem; }
+  @media (max-width: 800px) {
+    .hero { grid-template-columns: 1fr; align-items: end; min-height: 100svh; }
+    .hero__copy { padding: 6rem 0 2rem; max-width: none; }
+    .hero__spacer { min-height: 42vh; }
+  }
 </style>
 </head>
 <body>
-<canvas id="bg" aria-hidden="true"></canvas>
-<main>
-  <svg class="mark" viewBox="16 16 36 32" fill="none" stroke="#F5F5F5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-    <path d="M22 20v24" stroke-width="5"/>
-    <path d="M30 26c6 0 10 4 10 6s-4 6-10 6" stroke-width="4"/>
-    <path d="M30 20c12 0 18 7 18 12s-6 12-18 12" stroke-width="3.5" opacity="0.85"/>
-  </svg>
-  <h1>Catchr</h1>
-  <p class="sub">Pilla los ganadores antes que nadie.</p>
-  <div class="cta">
-    <span class="btn btn-action">Empezar gratis</span>
-    <span class="btn btn-ghost">Ver ads</span>
+<section class="hero" id="hero" aria-label="Catchr hero">
+  <div class="hero__stage" aria-hidden="true"><canvas id="bg"></canvas></div>
+  <div class="hero__copy">
+    <svg class="mark" viewBox="16 16 36 32" fill="none" stroke="#F5F5F5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22 20v24" stroke-width="5"/>
+      <path d="M30 26c6 0 10 4 10 6s-4 6-10 6" stroke-width="4"/>
+      <path d="M30 20c12 0 18 7 18 12s-6 12-18 12" stroke-width="3.5" opacity="0.85"/>
+    </svg>
+    <h1>Catchr</h1>
+    <p class="sub">Pilla los ganadores antes que nadie.</p>
+    <div class="cta">
+      <span class="btn btn-action">Empezar gratis</span>
+      <span class="btn btn-ghost">Ver ads</span>
+    </div>
+    <p class="meta">Spy de ads · Shopify · Creatives con IA</p>
   </div>
-  <p class="meta">Spy de ads · Shopify · Creatives con IA</p>
-</main>
-<p class="hint">v4 bg · waves + particles · move cursor · scroll</p>
+  <div class="hero__spacer" aria-hidden="true"></div>
+</section>
+<section class="rest">
+  <h2>Qué hace</h2>
+  <p>Detecta señales · Decide con score · Actúa en Shopify. El resto de la página queda en negro: la pieza ribbons+orb vive solo en el hero.</p>
+</section>
+<p class="hint">v4 §2b · ribbons → orb · hero-local · sin captura desmodus · move cursor</p>
 <script>
 (function () {
+  const hero = document.getElementById('hero');
   const canvas = document.getElementById('bg');
-  const ctx = canvas.getContext('2d', { alpha: false });
+  const ctx = canvas.getContext('2d', { alpha: true });
   const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const isMobile = matchMedia('(max-width: 640px)').matches;
+  const mobile = matchMedia('(max-width: 800px)').matches;
 
-  const LINES = isMobile ? 24 : 40;
-  const POINTS = isMobile ? 64 : 96;
-  const AMP = 18;
-  const FREQ = 1.25;
-  const SPEED = 0.35;
-  const OPACITY = 0.07;
-  const RADIUS = 220;
-  const STRENGTH = 28;
-  const PHASE_PER_PX = 0.0012;
-  const PARTICLE_N = isMobile ? 24 : 48;
-  const DPR_MAX = isMobile ? 1.5 : 1.75;
+  const RIBBON_N = mobile ? 4 : 7;
+  const POINTS = mobile ? 32 : 48;
+  const DPR_MAX = mobile ? 1.5 : 1.75;
 
   let w = 0, h = 0, dpr = 1;
+  let nodeX = 0, nodeY = 0, baseNX = 0, baseNY = 0;
   let mx = 0, my = 0, tx = 0, ty = 0;
-  let scrollY = 0;
+  let scrollPhase = 0;
   let raf = 0;
   let visible = true;
-  const particles = [];
+  let ribbons = [];
 
   function resize() {
+    const rect = hero.getBoundingClientRect();
     dpr = Math.min(window.devicePixelRatio || 1, DPR_MAX);
-    w = window.innerWidth;
-    h = window.innerHeight;
+    w = Math.max(1, Math.floor(rect.width));
+    h = Math.max(1, Math.floor(rect.height));
     canvas.width = Math.floor(w * dpr);
     canvas.height = Math.floor(h * dpr);
     canvas.style.width = w + 'px';
     canvas.style.height = h + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    if (particles.length === 0) {
-      for (let i = 0; i < PARTICLE_N; i++) {
-        particles.push({
-          x: Math.random() * w,
-          y: Math.random() * h,
-          vx: (Math.random() - 0.5) * 0.15,
-          vy: (Math.random() - 0.5) * 0.15,
-          o: 0.10 + Math.random() * 0.08,
-          s: 1 + Math.random() * 0.6,
-        });
-      }
+
+    // desktop: right-center; mobile: lower center
+    baseNX = mobile ? w * 0.52 : w * 0.72;
+    baseNY = mobile ? h * 0.62 : h * 0.48;
+    nodeX = baseNX; nodeY = baseNY;
+
+    ribbons = [];
+    for (let i = 0; i < RIBBON_N; i++) {
+      const a = (-Math.PI * 0.15) + (i / (RIBBON_N - 1 || 1)) * (Math.PI * 1.15);
+      const dist = Math.max(w, h) * (0.72 + (i % 3) * 0.08);
+      const sx = baseNX + Math.cos(a) * dist * (mobile ? 0.85 : 1);
+      const sy = baseNY + Math.sin(a) * dist * 0.75 - h * 0.05;
+      ribbons.push({
+        sx, sy,
+        c1x: baseNX + Math.cos(a + 0.4) * dist * 0.55,
+        c1y: baseNY + Math.sin(a + 0.35) * dist * 0.4,
+        c2x: baseNX + Math.cos(a - 0.25) * dist * 0.28,
+        c2y: baseNY + Math.sin(a - 0.2) * dist * 0.22,
+        w0: 18 + (i % 3) * 8,
+        w1: 2.5 + (i % 2),
+        phase: i * 0.7,
+        hueJ: i * 0.13,
+      });
     }
   }
 
+  function cubicPoint(p0, p1, p2, p3, t) {
+    const u = 1 - t, uu = u * u, tt = t * t;
+    return {
+      x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+      y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y,
+    };
+  }
+
   function draw(tSec) {
-    const phase = (reduced ? 0 : tSec * SPEED) + scrollY * PHASE_PER_PX;
-    mx += (tx - mx) * 0.08;
-    my += (ty - my) * 0.08;
+    const breath = reduced ? 1 : (1 + 0.04 * Math.sin(tSec / 5.5 * Math.PI * 2));
+    mx += (tx - mx) * 0.07;
+    my += (ty - my) * 0.07;
 
-    ctx.fillStyle = '#000';
-    ctx.fillRect(0, 0, w, h);
+    const dx = (mx - baseNX) / Math.max(w, 1);
+    const dy = (my - baseNY) / Math.max(h, 1);
+    nodeX = baseNX + dx * 8;
+    nodeY = baseNY + dy * 8;
 
-    ctx.lineWidth = 1;
-    ctx.strokeStyle = 'rgba(245,245,245,' + OPACITY + ')';
-    for (let i = 0; i < LINES; i++) {
-      const baseY = ((i + 1) / (LINES + 1)) * h;
-      const edge = Math.min(baseY / (h * 0.12), (h - baseY) / (h * 0.12), 1);
-      ctx.globalAlpha = edge;
+    ctx.clearRect(0, 0, w, h);
+
+    // optional faint particles in hero only
+    ctx.fillStyle = 'rgba(245,245,245,0.08)';
+    for (let i = 0; i < (mobile ? 8 : 14); i++) {
+      const px = (Math.sin(i * 12.1 + tSec * 0.05) * 0.5 + 0.5) * w;
+      const py = (Math.cos(i * 7.7 + tSec * 0.04) * 0.5 + 0.5) * h;
+      ctx.fillRect(px, py, 1.2, 1.2);
+    }
+
+    const node = { x: nodeX, y: nodeY };
+    for (let i = 0; i < ribbons.length; i++) {
+      const r = ribbons[i];
+      const wob = reduced ? 0 : Math.sin(tSec * 0.35 + r.phase + scrollPhase) * 28;
+      const wob2 = reduced ? 0 : Math.cos(tSec * 0.28 + r.phase) * 18;
+      // cursor bend on controls
+      const pull = 24;
+      const p0 = { x: r.sx, y: r.sy };
+      const p1 = {
+        x: r.c1x + wob + (mx - r.c1x) * 0.04,
+        y: r.c1y + wob2 + (my - r.c1y) * 0.04,
+      };
+      const p2 = {
+        x: r.c2x - wob * 0.4 + (mx - node.x) * 0.02,
+        y: r.c2y + wob * 0.3 + (my - node.y) * 0.02,
+      };
+      const p3 = {
+        x: node.x + Math.cos(r.phase) * 4,
+        y: node.y + Math.sin(r.phase) * 4,
+      };
+
       ctx.beginPath();
-      for (let j = 0; j < POINTS; j++) {
-        const nx = j / (POINTS - 1);
-        const x = nx * w;
-        let y = baseY
-          + Math.sin(nx * Math.PI * 2 * FREQ + phase + i * 0.35) * AMP
-          + Math.sin(nx * Math.PI * 2 * FREQ * 2.1 + phase * 1.3 + i) * AMP * 0.35;
-        const d = Math.hypot(x - mx, baseY - my);
-        if (d < RADIUS) {
-          const f = 1 - d / RADIUS;
-          y += STRENGTH * f * f;
-        }
-        if (j === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      for (let j = 0; j <= POINTS; j++) {
+        const u = j / POINTS;
+        // travel highlight offset
+        const pt = cubicPoint(p0, p1, p2, p3, u);
+        // slight outward normal thicken via second pass — single stroke with variable width approx
+        if (j === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
       }
+      const grad = ctx.createLinearGradient(p0.x, p0.y, p3.x, p3.y);
+      grad.addColorStop(0, 'rgba(245,245,255,0)');
+      grad.addColorStop(0.25, 'rgba(245,245,255,0.10)');
+      grad.addColorStop(0.7, 'rgba(245,245,255,0.20)');
+      grad.addColorStop(1, 'rgba(245,245,255,0.06)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = (r.w0 + r.w1) * 0.35;
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+      ctx.globalAlpha = 0.85;
       ctx.stroke();
-    }
-    ctx.globalAlpha = 1;
 
-    for (const p of particles) {
-      if (!reduced) {
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0) p.x = w; if (p.x > w) p.x = 0;
-        if (p.y < 0) p.y = h; if (p.y > h) p.y = 0;
+      // soft ribbon body (wider, lower alpha)
+      ctx.beginPath();
+      for (let j = 0; j <= POINTS; j++) {
+        const pt = cubicPoint(p0, p1, p2, p3, j / POINTS);
+        if (j === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
       }
-      ctx.fillStyle = 'rgba(245,245,245,' + p.o + ')';
-      ctx.fillRect(p.x, p.y, p.s, p.s);
+      ctx.strokeStyle = 'rgba(245,245,255,0.06)';
+      ctx.lineWidth = r.w0 * 0.55;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // flow spark
+      if (!reduced) {
+        const fu = (tSec * 0.12 + r.hueJ + scrollPhase * 0.05) % 1;
+        const sp = cubicPoint(p0, p1, p2, p3, fu);
+        const sg = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, 10);
+        sg.addColorStop(0, 'rgba(255,255,255,0.35)');
+        sg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = sg;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, 10, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
+
+    // orb glow
+    const glowR = (mobile ? 90 : 120) * breath;
+    const g = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, glowR);
+    g.addColorStop(0, 'rgba(245,245,255,0.22)');
+    g.addColorStop(0.35, 'rgba(235,240,255,0.10)');
+    g.addColorStop(1, 'rgba(245,245,255,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, glowR, 0, Math.PI * 2);
+    ctx.fill();
+
+    // ring
+    const ringR = (mobile ? 44 : 58) * breath;
+    ctx.strokeStyle = 'rgba(245,245,245,0.22)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, ringR, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // crosshair
+    const ch = glowR * 0.85;
+    ctx.strokeStyle = 'rgba(245,245,245,0.16)';
+    ctx.beginPath();
+    ctx.moveTo(node.x - ch, node.y); ctx.lineTo(node.x + ch, node.y);
+    ctx.moveTo(node.x, node.y - ch); ctx.lineTo(node.x, node.y + ch);
+    ctx.stroke();
+
+    // ticks
+    ctx.strokeStyle = 'rgba(245,245,245,0.18)';
+    for (let k = 0; k < 8; k++) {
+      const ang = (k / 8) * Math.PI * 2;
+      const x0 = node.x + Math.cos(ang) * (ringR - 5);
+      const y0 = node.y + Math.sin(ang) * (ringR - 5);
+      const x1 = node.x + Math.cos(ang) * (ringR + 4);
+      const y1 = node.y + Math.sin(ang) * (ringR + 4);
+      ctx.beginPath();
+      ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    }
+
+    // core
+    const coreR = (mobile ? 12 : 16) * (reduced ? 1 : (1 + 0.03 * Math.sin(tSec / 5.5 * Math.PI * 2)));
+    const c = ctx.createRadialGradient(node.x, node.y, 0, node.x, node.y, coreR * 2.2);
+    c.addColorStop(0, 'rgba(255,255,255,0.9)');
+    c.addColorStop(0.45, 'rgba(255,255,255,0.35)');
+    c.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = c;
+    ctx.beginPath();
+    ctx.arc(node.x, node.y, coreR * 2.2, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   function loop(now) {
@@ -148,16 +282,32 @@
     raf = requestAnimationFrame(loop);
   }
 
+  const io = new IntersectionObserver((entries) => {
+    visible = entries[0]?.isIntersecting !== false && document.visibilityState === 'visible';
+    if (visible) {
+      if (reduced) draw(0); else start();
+    } else if (raf) {
+      cancelAnimationFrame(raf); raf = 0;
+    }
+  }, { threshold: 0.05 });
+  io.observe(hero);
+
   window.addEventListener('resize', () => { resize(); if (reduced) draw(0); }, { passive: true });
-  window.addEventListener('pointermove', (e) => { tx = e.clientX; ty = e.clientY; }, { passive: true });
-  window.addEventListener('scroll', () => { scrollY = window.scrollY || 0; }, { passive: true });
+  window.addEventListener('pointermove', (e) => {
+    const rect = hero.getBoundingClientRect();
+    tx = e.clientX - rect.left;
+    ty = e.clientY - rect.top;
+  }, { passive: true });
+  window.addEventListener('scroll', () => {
+    scrollPhase = (window.scrollY || 0) * 0.0008;
+  }, { passive: true });
   document.addEventListener('visibilitychange', () => {
     visible = document.visibilityState === 'visible';
     if (visible) { if (reduced) draw(0); else start(); }
   });
 
   resize();
-  tx = w * 0.5; ty = h * 0.4; mx = tx; my = ty;
+  tx = baseNX; ty = baseNY; mx = tx; my = ty;
   if (reduced) draw(0); else start();
 })();
 </script>
