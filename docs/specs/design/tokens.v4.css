@@ -1,0 +1,267 @@
+/* =====================================================================
+   tokens.v4.css — Versión Tailwind v4 (CSS-first, sin tailwind.config)
+   Repo: apps/web usa tailwindcss ^4 + shadcn (style "radix-nova") +
+   `@import "shadcn/tailwind.css"`. Este archivo es el reemplazo COMPLETO
+   de apps/web/src/app/globals.css (prompt designer/01).
+   Mismos valores que tokens.css (HSL de TrendTrack verificados), pero
+   expresados como color completo `hsl(...)` porque en v4 los tokens se
+   consumen directamente (`--color-primary: var(--primary)`).
+   REBRANDING: tocar SOLO el bloque "MARCA" de :root.
+   [V] verificado en CSS de app.trendtrack.io · [P] medido en capturas · [I] inferido
+   ===================================================================== */
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* ---------- MARCA ---------- */
+  --brand: hsl(107 98% 40%);              /* #2DCA02 [V] */
+  --brand-foreground: hsl(0 0% 0%);       /* [V] */
+  --brand-lime: hsl(83 100% 50%);         /* #9CFD00 [V] */
+  --brand-lime-foreground: hsl(240 4% 10%);
+  --brand-bright: hsl(108 98% 65%);       /* #72FD4E [V] logo */
+  --brand-neon: hsl(133 100% 48%);        /* #00F537 [V] */
+  --brand-soft: hsl(83 99% 57%);          /* #AAFE24 [V] logo */
+  --brand-subtle: hsl(104 70% 95%);       /* #EDFBE8 [I] */
+  --brand-gradient-from: var(--brand-lime);
+  --brand-gradient-to: var(--brand-neon);
+  --logo-gradient-from: var(--brand-bright);
+  --logo-gradient-to: var(--brand-soft);
+
+  /* ---------- Superficies (light por defecto) [V] ---------- */
+  --background: hsl(0 0% 100%);
+  --foreground: hsl(240 3% 10%);          /* #19191B */
+  --canvas: hsl(60 11% 96%);              /* #F7F7F5 [P] */
+  --card: hsl(0 0% 100%);
+  --card-foreground: hsl(20 14.3% 4.1%);
+  --popover: hsl(0 0% 100%);
+  --popover-foreground: hsl(20 14.3% 4.1%);
+  --primary: var(--brand);
+  --primary-foreground: var(--brand-foreground);
+  --secondary: hsl(60 4.8% 95.9%);        /* #F5F5F4 */
+  --secondary-foreground: hsl(24 9.8% 10%);
+  --muted: hsl(60 4.8% 95.9%);
+  --muted-foreground: hsl(25 5.3% 44.7%); /* #78716C */
+  --accent: hsl(240 5% 96%);
+  --accent-foreground: hsl(24 9.8% 10%);
+  --destructive: hsl(0 84.2% 60.2%);      /* #EF4444 */
+  --destructive-foreground: hsl(60 9.1% 97.8%);
+  --border: hsl(20 5.9% 90%);             /* #E7E5E4 */
+  --input: hsl(20 5.9% 90%);
+  --ring: hsl(20 14.3% 4.1%);
+  --radius: 0.5rem;                       /* 8px [V] */
+
+  --inverse: hsl(240 3% 10%);             /* chip activo / "Más filtros" [P] */
+  --inverse-foreground: hsl(0 0% 100%);
+
+  /* ---------- Semánticos ---------- */
+  --success: hsl(142 71% 45%);            /* #22C55E [I] */
+  --success-foreground: hsl(0 0% 100%);
+  --success-subtle: hsl(141 79% 85%);     /* #BBF7D0 [V] */
+  --success-strong: hsl(142 76% 36%);     /* #16A34A [V] */
+  --danger: hsl(359 87% 63%);             /* #F34E52 [V] */
+  --danger-subtle: hsl(0 93% 94%);        /* #FEE2E2 [I] */
+  --warning: hsl(38 92% 50%);             /* #F59E0B [I] */
+  --warning-subtle: hsl(48 96% 89%);
+  --info: hsl(211 100% 50%);              /* #007AFF [V] */
+  --info-subtle: hsl(214 95% 93%);
+  --promo: hsl(25 95% 53%);               /* #F97316 [V] */
+
+  /* ---------- Plataformas ---------- */
+  --platform-meta: hsl(217 100% 52%);     /* #0866FF [I] */
+  --platform-facebook: hsl(214 89% 52%);  /* #1877F2 [I] (Platform = "facebook" en types) */
+  --platform-instagram: hsl(330 81% 54%); /* #E4405F aprox [I] */
+  --platform-tiktok-red: hsl(348 99% 58%);/* #FE2C55 [V] */
+  --platform-tiktok-cyan: hsl(178 90% 55%);/* #25F4EE [V] */
+  --platform-google: hsl(217 89% 61%);    /* #4285F4 [I] */
+  --platform-shopify: hsl(81 48% 51%);    /* #95BF47 [I] */
+
+  /* ---------- Charts [V] ---------- */
+  --chart-1: hsl(107 98% 40%);
+  --chart-2: hsl(173 58% 39%);
+  --chart-3: hsl(108 98% 37%);
+  --chart-4: hsl(108 98% 24%);
+  --chart-5: hsl(108 98% 10%);
+  --chart-up: var(--success);
+  --chart-down: var(--danger);
+
+  /* ---------- Sidebar (oscuro siempre) [P] ---------- */
+  --sidebar: hsl(0 0% 0%);
+  --sidebar-foreground: hsl(0 0% 100%);
+  --sidebar-muted-foreground: hsl(0 0% 64%);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: hsl(0 0% 0%);
+  --sidebar-accent: hsl(0 0% 14%);        /* #232323 */
+  --sidebar-accent-foreground: hsl(0 0% 100%);
+  --sidebar-border: hsl(0 0% 100% / 0.06);
+  --sidebar-ring: var(--brand);
+
+  /* ---------- Layout ---------- */
+  --sidebar-width: 15rem;
+  --sidebar-width-collapsed: 4.5rem;
+  --topbar-height: 3.5rem;
+
+  /* ---------- Sombras [I] ---------- */
+  --shadow-card: 0 0 0 1px rgb(15 15 16 / 0.06), 0 1px 3px rgb(15 15 16 / 0.06);
+  --shadow-pop: 0 8px 24px -4px rgb(15 15 16 / 0.12), 0 0 0 1px rgb(15 15 16 / 0.06);
+}
+
+.dark {
+  --background: hsl(240 3% 10%);
+  --foreground: hsl(0 0% 100%);
+  --canvas: hsl(240 4% 7%);
+  --card: hsl(240 3% 10%);
+  --card-foreground: hsl(0 0% 100%);
+  --popover: hsl(240 3% 10%);
+  --popover-foreground: hsl(0 0% 100%);
+  --secondary: hsl(240 3% 20%);
+  --secondary-foreground: hsl(0 0% 100%);
+  --muted: hsl(240 3% 20%);
+  --muted-foreground: hsl(240 5% 64.9%);
+  --accent: hsl(240 3% 20%);
+  --accent-foreground: hsl(0 0% 100%);
+  --destructive: hsl(0 62.8% 30.6%);
+  --destructive-foreground: hsl(0 0% 100%);
+  --border: hsl(240 3% 20%);
+  --input: hsl(240 3% 20%);
+  --ring: hsl(240 4.9% 83.9%);
+  --inverse: hsl(0 0% 100%);
+  --inverse-foreground: hsl(240 3% 10%);
+  --brand-subtle: hsl(107 60% 12%);
+  --success-subtle: hsl(142 60% 15%);
+  --danger-subtle: hsl(0 60% 18%);
+}
+
+@theme inline {
+  /* shadcn base */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-inverse: var(--inverse);
+  --color-inverse-foreground: var(--inverse-foreground);
+  /* marca */
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-lime: var(--brand-lime);
+  --color-brand-lime-foreground: var(--brand-lime-foreground);
+  --color-brand-bright: var(--brand-bright);
+  --color-brand-neon: var(--brand-neon);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-subtle: var(--brand-subtle);
+  /* semánticos */
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-success-subtle: var(--success-subtle);
+  --color-success-strong: var(--success-strong);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --color-promo: var(--promo);
+  /* plataformas */
+  --color-platform-meta: var(--platform-meta);
+  --color-platform-facebook: var(--platform-facebook);
+  --color-platform-instagram: var(--platform-instagram);
+  --color-platform-tiktok-red: var(--platform-tiktok-red);
+  --color-platform-tiktok-cyan: var(--platform-tiktok-cyan);
+  --color-platform-google: var(--platform-google);
+  --color-platform-shopify: var(--platform-shopify);
+  /* charts */
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-up: var(--chart-up);
+  --color-chart-down: var(--chart-down);
+  /* sidebar */
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* tipografía: next/font expone --font-inter y --font-geist-mono */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-heading: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* escala densa (13px cuerpo app) */
+  --text-2xs: 0.6875rem;  --text-2xs--line-height: 1rem;
+  --text-xs: 0.75rem;     --text-xs--line-height: 1rem;
+  --text-sm: 0.8125rem;   --text-sm--line-height: 1.25rem;
+  --text-base: 0.875rem;  --text-base--line-height: 1.375rem;
+  --text-md: 1rem;        --text-md--line-height: 1.5rem;
+  --text-lg: 1.125rem;    --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem;     --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem;     --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem;   --text-3xl--line-height: 2.25rem;
+  --text-4xl: 2.375rem;   --text-4xl--line-height: 1.1;
+
+  /* radios (valores fijos, no multiplicadores de --radius) */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: var(--radius);   /* 8px botones/inputs */
+  --radius-xl: 0.75rem;         /* 12px cards */
+  --radius-2xl: 1rem;           /* 16px panel/modales */
+  --radius-3xl: 1.5rem;
+  --radius-4xl: 2rem;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --spacing-sidebar: var(--sidebar-width);
+  --spacing-sidebar-collapsed: var(--sidebar-width-collapsed);
+  --spacing-topbar: var(--topbar-height);
+
+  --animate-shimmer: shimmer 1.4s infinite;
+  @keyframes shimmer { 100% { transform: translateX(100%); } }
+}
+
+@utility bg-brand-gradient {
+  background-image: linear-gradient(90deg, var(--brand-gradient-from), var(--brand-gradient-to));
+}
+@utility bg-logo-gradient {
+  background-image: linear-gradient(90deg, var(--logo-gradient-from), var(--logo-gradient-to));
+}
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-feature-settings: "cv11", "ss01";
+  }
+  body {
+    @apply bg-background text-foreground text-sm antialiased;
+  }
+}

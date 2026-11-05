@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sistema de diseño v1 — preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+<style>:root{
+    /* ---------- MARCA (único sitio a tocar en el rebranding) ---------- */
+    --brand: 107 98% 40%;              /* #2DCA02 [V] = --primary de la app */
+    --brand-foreground: 0 0% 0%;       /* texto sobre verde [V] (60 0% 0%) */
+    --brand-lime: 83 100% 50%;         /* #9CFD00 [V] brand--green-lt / from-[#9CFD00] */
+    --brand-lime-foreground: 240 3% 10%;
+    --brand-green-bright: 108 98% 65%; /* #72FD4E [V] logo stop 1 */
+    --brand-green-neon: 133 100% 48%;  /* #00F537 [V] to-[#00F537] */
+    --brand-lime-soft: 83 99% 57%;     /* #AAFE24 [V] logo stop 2 */
+    --brand-gradient-from: 83 100% 50%;   /* #9CFD00 [V] */
+    --brand-gradient-to: 133 100% 48%;    /* #00F537 [V] */
+    --brand-subtle: 104 70% 95%;       /* #EDFBE8 [I] fondos "Saved", banners */
+    --brand-ring: 107 98% 40%;
+
+    /* ---------- Superficies (light, por defecto) [V] shadcn :root app ---------- */
+    --background: 0 0% 100%;           /* #FFFFFF [V] */
+    --foreground: 240 3% 10%;          /* #19191B [V] */
+    --canvas: 60 11% 96%;               /* #F7F7F5 [P] fondo área de contenido (layout 2026) */
+    --card: 0 0% 100%;                 /* [V] */
+    --card-foreground: 20 14.3% 4.1%;  /* #0C0A09 [V] */
+    --popover: 0 0% 100%;              /* [V] */
+    --popover-foreground: 20 14.3% 4.1%;
+    --primary: var(--brand);           /* [V] 107 98% 40% */
+    --primary-foreground: var(--brand-foreground);
+    --secondary: 60 4.8% 95.9%;        /* #F5F5F4 [V] */
+    --secondary-foreground: 24 9.8% 10%; /* #1C1917 [V] */
+    --muted: 60 4.8% 95.9%;            /* #F5F5F4 [V] */
+    --muted-foreground: 25 5.3% 44.7%; /* #78716C [V] */
+    --accent: 240 5% 96%;              /* #F4F4F5 [V] */
+    --accent-foreground: 24 9.8% 10%;  /* [V] */
+    --destructive: 0 84.2% 60.2%;      /* #EF4444 [V] */
+    --destructive-foreground: 60 9.1% 97.8%; /* [V] */
+    --border: 20 5.9% 90%;             /* #E7E5E4 [V] */
+    --input: 20 5.9% 90%;              /* [V] */
+    --ring: 20 14.3% 4.1%;             /* [V] */
+    --radius: 0.5rem;                  /* 8px [V] */
+
+    /* ---------- Inversa / primario neutro (botón negro "More Filters", chip activo) ---------- */
+    --inverse: 240 3% 10%;             /* #19191B [P] */
+    --inverse-foreground: 0 0% 100%;
+
+    /* ---------- Semánticos ---------- */
+    --success: 142 71% 45%;            /* #22C55E [I] punto "activo", Δ positivo */
+    --success-foreground: 0 0% 100%;
+    --success-subtle: 141 79% 85%;     /* #BBF7D0 [V] system--green-200 → badge +% */
+    --success-strong: 142 76% 36%;     /* #16A34A [V] system--green */
+    --danger: 359 87% 63%;             /* #F34E52 [V] system--red, sparkline/Δ negativo */
+    --danger-subtle: 0 93% 94%;        /* #FEE2E2 [I] badge −% */
+    --warning: 38 92% 50%;             /* #F59E0B [I] */
+    --warning-subtle: 48 96% 89%;      /* #FEF3C7 [I] */
+    --info: 211 100% 50%;              /* #007AFF [V] system--blue */
+    --info-subtle: 214 95% 93%;        /* #DBEAFE [I] */
+    --promo: 25 95% 53%;               /* #F97316 [V] naranja "Q4 Replay"/fuego */
+
+    /* ---------- Plataformas publicitarias ---------- */
+    --platform-meta: 217 100% 52%;     /* #0866FF [I] color oficial Meta */
+    --platform-tiktok-red: 348 99% 58%;  /* #FE2C55 [V] bg-[#FE2C55] */
+    --platform-tiktok-cyan: 178 90% 55%; /* #25F4EE [V] bg-[#25F4EE] */
+    --platform-google: 217 89% 61%;    /* #4285F4 [I] */
+    --platform-shopify: 81 48% 51%;    /* #95BF47 [I] color oficial Shopify */
+    --platform-pinterest: 351 100% 45%;/* #E60023 [I] */
+
+    /* ---------- Charts [V] valores de la app ---------- */
+    --chart-1: 107 98% 40%;  /* #2DCA02 */
+    --chart-2: 173 58% 39%;  /* #2A9D8F */
+    --chart-3: 108 98% 37%;  /* #2DBA02 */
+    --chart-4: 108 98% 24%;  /* #1D7A01 */
+    --chart-5: 108 98% 10%;  /* #0C3300 */
+    --chart-up: 142 71% 45%;   /* sparkline verde [P] */
+    --chart-down: 359 87% 63%; /* sparkline rojo [P] */
+
+    /* ---------- Sidebar (oscuro en ambos modos) [P] ---------- */
+    --sidebar-background: 0 0% 0%;        /* #000000 [P] layout clásico; #161616 en rail 2026 */
+    --sidebar-foreground: 0 0% 100%;      /* items activos */
+    --sidebar-muted-foreground: 0 0% 64%; /* #A3A3A3 [I] títulos de sección y items inactivos */
+    --sidebar-primary: var(--brand);
+    --sidebar-primary-foreground: 0 0% 0%;
+    --sidebar-accent: 0 0% 14%;           /* #232323 [P] fondo item activo/hover */
+    --sidebar-accent-foreground: 0 0% 100%;
+    --sidebar-border: 0 0% 100% / 0.06;   /* [V] alpha--white-6 */
+    --sidebar-ring: var(--brand);
+
+    /* ---------- Layout ---------- */
+    --sidebar-width: 15rem;          /* 240px [P] */
+    --sidebar-width-collapsed: 4.5rem; /* 72px [P] icon rail */
+    --topbar-height: 3.5rem;         /* 56px [P] */
+    --content-inset: 0.5rem;         /* 8px: panel blanco flotante sobre sidebar negro [P] */
+    --content-radius: 1rem;          /* 16px [P] */
+
+    /* ---------- Sombras ---------- */
+    --shadow-xs: 0 1px 2px 0 rgb(15 15 16 / 0.05);                 /* [I] */
+    --shadow-card: 0 0 0 1px rgb(15 15 16 / 0.06), 0 1px 3px rgb(15 15 16 / 0.06); /* [I] basado en alpha--dark-6 [V] */
+    --shadow-pop: 0 8px 24px -4px rgb(15 15 16 / 0.12), 0 0 0 1px rgb(15 15 16 / 0.06); /* [I] */
+    --shadow-glow-brand: 0 0 0 4px hsl(107 98% 40% / 0.15);        /* [I] focus verde */
+
+    /* ---------- Tipografía ---------- */
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;        /* [V] app usa Inter */
+    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;    /* [I] web usa Instrument Sans 600 [V] */
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* [V] web usa Geist Mono */}
+body{font-family:var(--font-sans);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+.tabular{font-variant-numeric:tabular-nums}
+[data-lucide]{width:16px;height:16px;stroke-width:1.75}
+.i14 [data-lucide],svg.i14{width:14px;height:14px}.i18 svg{width:18px;height:18px}
+</style>
+<script>
+const h=v=>`hsl(var(--${v}) / <alpha-value>)`;
+tailwind.config={theme:{extend:{
+colors:{border:h('border'),input:h('input'),ring:h('ring'),background:h('background'),foreground:h('foreground'),canvas:h('canvas'),
+primary:{DEFAULT:h('primary'),foreground:h('primary-foreground')},secondary:{DEFAULT:h('secondary'),foreground:h('secondary-foreground')},
+destructive:{DEFAULT:h('destructive'),foreground:h('destructive-foreground')},muted:{DEFAULT:h('muted'),foreground:h('muted-foreground')},
+accent:{DEFAULT:h('accent'),foreground:h('accent-foreground')},popover:{DEFAULT:h('popover'),foreground:h('popover-foreground')},card:{DEFAULT:h('card'),foreground:h('card-foreground')},
+inverse:{DEFAULT:h('inverse'),foreground:h('inverse-foreground')},
+brand:{DEFAULT:h('brand'),foreground:h('brand-foreground'),lime:h('brand-lime'),'lime-foreground':h('brand-lime-foreground'),bright:h('brand-green-bright'),neon:h('brand-green-neon'),soft:h('brand-lime-soft'),subtle:h('brand-subtle')},
+success:{DEFAULT:h('success'),subtle:h('success-subtle'),strong:h('success-strong')},danger:{DEFAULT:h('danger'),subtle:h('danger-subtle')},warning:{DEFAULT:h('warning'),subtle:h('warning-subtle')},info:{DEFAULT:h('info'),subtle:h('info-subtle')},promo:h('promo'),
+platform:{meta:h('platform-meta'),'tiktok-red':h('platform-tiktok-red'),'tiktok-cyan':h('platform-tiktok-cyan'),google:h('platform-google'),shopify:h('platform-shopify')},
+sidebar:{DEFAULT:h('sidebar-background'),foreground:h('sidebar-foreground'),muted:h('sidebar-muted-foreground'),accent:h('sidebar-accent')}},
+fontSize:{'2xs':['0.6875rem','1rem'],xs:['0.75rem','1rem'],sm:['0.8125rem','1.25rem'],base:['0.875rem','1.375rem'],md:['1rem','1.5rem'],lg:['1.125rem','1.625rem'],xl:['1.25rem','1.75rem'],'2xl':['1.5rem','2rem'],'3xl':['1.875rem','2.25rem'],'4xl':['2.375rem','1.1']},
+borderRadius:{lg:'var(--radius)',md:'calc(var(--radius) - 2px)',sm:'calc(var(--radius) - 4px)',xl:'0.75rem','2xl':'1rem'},
+boxShadow:{xs:'var(--shadow-xs)',card:'var(--shadow-card)',pop:'var(--shadow-pop)'},
+backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradient-from)),hsl(var(--brand-gradient-to)))','logo-gradient':'linear-gradient(90deg,hsl(var(--brand-green-bright)),hsl(var(--brand-lime-soft)))'}
+}}};
+</script>
+</head>
+<body class="bg-canvas text-foreground text-sm">
+<div class="max-w-[1440px] mx-auto p-8 space-y-10">
+
+<header class="flex items-center gap-3">
+  <div class="size-10 rounded-xl bg-logo-gradient grid place-items-center font-bold text-black text-xl">T</div>
+  <div><h1 class="text-2xl font-semibold tracking-tight">Sistema de diseño v1</h1><p class="text-muted-foreground">Réplica provisional TrendTrack · Next.js + Tailwind + shadcn/ui · tokens en <code class="font-mono text-xs">tokens.css</code></p></div>
+</header>
+
+<!-- PALETA -->
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold">Paleta</h2>
+  <div id="palette" class="grid grid-cols-8 gap-3"></div>
+</section>
+
+<!-- TIPOGRAFÍA + BOTONES -->
+<section class="grid grid-cols-2 gap-6">
+  <div class="rounded-xl border bg-card p-6 space-y-3">
+    <h2 class="text-xl font-semibold mb-2">Tipografía · Inter</h2>
+    <div class="text-4xl font-semibold">Encuentra lo que gana</div>
+    <div class="text-2xl font-semibold tracking-tight">H1 página — Anuncios</div>
+    <div class="text-xl font-semibold">H2 sección / drawer</div>
+    <div class="text-md font-semibold">H3 card — Tráfico en el tiempo</div>
+    <div class="text-base font-medium">Cuerpo 14 / botones e inputs</div>
+    <div class="text-sm">Cuerpo app 13 px — Descubre los anuncios que más escalan en tu nicho.</div>
+    <div class="text-xs font-medium text-muted-foreground">LABEL 12 · CABECERA TABLA</div>
+    <div class="text-3xl font-semibold tabular">825K <span class="text-base font-mono text-muted-foreground">Geist Mono 1 255 771</span></div>
+  </div>
+  <div class="rounded-xl border bg-card p-6 space-y-4">
+    <h2 class="text-xl font-semibold">Botones, inputs, badges</h2>
+    <div class="flex flex-wrap gap-2 items-center">
+      <button class="h-9 px-4 rounded-lg bg-primary text-primary-foreground font-medium text-base">Primario</button>
+      <button class="h-9 px-4 rounded-lg bg-brand-lime text-brand-lime-foreground font-medium text-base inline-flex items-center gap-1.5"><i data-lucide="play-circle"></i>Ver demo</button>
+      <button class="h-9 px-4 rounded-lg bg-inverse text-inverse-foreground font-medium text-base inline-flex items-center gap-1.5">Más filtros<i data-lucide="plus"></i></button>
+      <button class="h-9 px-4 rounded-lg bg-secondary font-medium text-base">Secundario</button>
+      <button class="h-9 px-4 rounded-lg border bg-background shadow-xs font-medium text-base inline-flex items-center gap-1.5"><i data-lucide="download"></i>Exportar CSV</button>
+      <button class="h-9 px-4 rounded-lg hover:bg-accent font-medium text-base">Ghost</button>
+      <button class="h-9 px-4 rounded-lg bg-destructive text-destructive-foreground font-medium text-base">Eliminar</button>
+      <button class="h-9 px-4 rounded-lg bg-primary text-primary-foreground font-medium text-base opacity-50">Disabled</button>
+    </div>
+    <div class="flex gap-2 items-center">
+      <button class="h-6 px-2 rounded-md bg-secondary text-xs font-medium">xs</button>
+      <button class="h-8 px-3 rounded-lg bg-secondary text-sm font-medium">sm</button>
+      <button class="h-9 px-4 rounded-lg bg-secondary text-base font-medium">md</button>
+      <button class="h-10 px-5 rounded-lg bg-secondary text-base font-medium">lg</button>
+      <button class="size-8 rounded-lg grid place-items-center hover:bg-accent border"><i data-lucide="more-horizontal"></i></button>
+    </div>
+    <div class="grid grid-cols-2 gap-3">
+      <div class="relative"><i data-lucide="search" class="absolute left-3 top-2.5 text-muted-foreground"></i><input class="h-9 w-full rounded-lg bg-muted pl-9 pr-12 text-sm outline-none" placeholder="Buscar anuncios, marcas…"><kbd class="absolute right-2 top-2 text-2xs rounded border bg-background px-1.5 py-0.5 text-muted-foreground">⌘K</kbd></div>
+      <input class="h-9 w-full rounded-lg border border-primary ring-4 ring-primary/15 px-3 text-base outline-none" value="Focus">
+    </div>
+    <div class="flex flex-wrap gap-2 items-center">
+      <span class="inline-flex items-center h-6 px-2 rounded-md border text-xs">Tiendas <b class="ml-1 tabular">1 255 771</b></span>
+      <span class="inline-flex items-center gap-0.5 h-5 px-1.5 rounded-md bg-success-subtle text-success-strong text-2xs font-medium">↑ 22 %</span>
+      <span class="inline-flex items-center gap-0.5 h-5 px-1.5 rounded-md bg-danger-subtle text-danger text-2xs font-medium">↓ 27 %</span>
+      <span class="h-5 px-2 rounded-full bg-brand text-brand-foreground text-2xs font-medium inline-flex items-center">Nuevo</span>
+      <span class="h-5 px-2 rounded-full bg-sidebar-accent text-sidebar-muted text-2xs font-medium inline-flex items-center">Pronto</span>
+      <span class="inline-flex items-center gap-1 text-xs text-muted-foreground"><span class="size-1.5 rounded-full bg-success"></span>112 días</span>
+      <span class="size-5 rounded-md bg-muted grid place-items-center"><svg class="i14" viewBox="0 0 24 24" fill="hsl(var(--platform-meta))"><path d="M6.9 5C4 5 2 8.7 2 12.6 2 15.3 3.3 17 5.3 17c1.7 0 2.9-1 4.6-3.8l1.5-2.5.8 1.3c1.9 3.2 3.3 5 5.6 5 2.4 0 4.2-2.2 4.2-5.6C22 8 19.9 5 17 5c-1.8 0-3.3 1.3-4.6 3.2C11 6.2 9.3 5 6.9 5Zm.1 2.5c1.2 0 2.3.9 3.8 3.1l-1.4 2.2C8 14.9 7 15.6 6 15.6c-1 0-1.6-1-1.6-2.8C4.4 9.7 5.7 7.5 7 7.5Zm9.8.1c1.4 0 2.6 2 2.6 5 0 1.8-.7 2.9-1.7 2.9-1.1 0-1.9-1-3.6-3.8l-1-1.7c1.2-1.6 2.4-2.4 3.7-2.4Z"/></svg></span>
+      <span class="size-5 rounded-md bg-inverse grid place-items-center text-2xs font-bold"><span style="color:hsl(var(--platform-tiktok-cyan))">♪</span></span>
+      <span class="text-base">🇺🇸 🇬🇧 🇨🇦</span>
+    </div>
+  </div>
+</section>
+
+<!-- APP SHELL MOCK: ADS EXPLORER -->
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold">App shell · Ads explorer</h2>
+  <div class="flex bg-sidebar rounded-2xl overflow-hidden h-[1080px]">
+    <aside class="w-60 shrink-0 text-sidebar-foreground flex flex-col px-3 py-4">
+      <div class="h-10 flex items-center justify-between mb-2 px-1"><div class="flex items-center gap-2"><div class="size-8 rounded-lg bg-logo-gradient grid place-items-center font-bold text-black">T</div><span class="text-lg font-semibold">Trendtrack</span></div><i data-lucide="panel-left-close" class="text-sidebar-muted"></i></div>
+      <div id="nav" class="space-y-0.5"></div>
+      <div class="mt-auto space-y-2">
+        <div class="rounded-xl bg-sidebar-accent p-3 space-y-2"><div class="text-sm font-semibold">Plan Starter</div><div class="h-1.5 rounded-full bg-white/10"><div class="h-full w-3/4 rounded-full bg-brand-lime"></div></div><div class="text-2xs text-sidebar-muted">23/30 búsquedas esta semana</div><button class="h-6 w-full rounded-md bg-brand-lime text-brand-lime-foreground text-xs font-medium">Mejorar plan</button></div>
+        <div class="h-12 px-2 rounded-lg flex items-center gap-2.5 border-t border-white/5 pt-2"><div class="size-8 rounded-lg bg-white/90 text-black grid place-items-center text-xs font-semibold">CL</div><div class="min-w-0"><div class="text-sm font-medium">Clem</div><div class="text-2xs text-sidebar-muted truncate">clem@ejemplo.com</div></div><i data-lucide="chevrons-up-down" class="ml-auto text-sidebar-muted"></i></div>
+      </div>
+    </aside>
+    <div class="flex-1 my-2 mr-2 rounded-2xl bg-background overflow-hidden flex flex-col">
+      <div class="h-14 px-6 flex items-center gap-4 border-b">
+        <h1 class="text-2xl font-semibold tracking-tight">Anuncios</h1><span class="inline-flex items-center h-6 px-2 rounded-md border text-xs font-semibold tabular">1 204 838</span>
+        <div class="relative w-[400px] mx-auto"><i data-lucide="search" class="absolute left-3 top-2.5 text-muted-foreground"></i><input class="h-9 w-full rounded-lg bg-muted pl-9 text-sm outline-none" placeholder="Buscar anuncios, marcas, palabras clave…"></div>
+        <button class="size-8 rounded-lg grid place-items-center hover:bg-accent"><i data-lucide="eye-off"></i></button>
+        <button class="h-8 px-3 rounded-lg bg-brand-lime text-brand-lime-foreground text-sm font-medium inline-flex items-center gap-1.5"><i data-lucide="play-circle"></i>Ver demo</button>
+      </div>
+      <div class="px-6 py-4 space-y-3 overflow-hidden">
+        <div id="presets" class="flex gap-2"></div>
+        <div class="rounded-xl border p-4 space-y-3">
+          <div class="flex items-center gap-2"><span class="text-xs font-medium uppercase tracking-wide text-muted-foreground mr-2">Filtros</span><span class="h-7 px-3 rounded-full bg-muted text-xs font-medium inline-flex items-center">Ads</span><span class="h-7 px-3 rounded-full bg-inverse text-inverse-foreground text-xs font-medium inline-flex items-center">EU/UK</span><span class="h-7 px-3 rounded-full bg-muted text-xs font-medium inline-flex items-center">Página</span><span class="h-7 px-3 rounded-full bg-muted text-xs font-medium inline-flex items-center">Tienda</span></div>
+          <div id="chips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="flex items-center justify-between"><div class="flex items-center gap-3"><button class="h-8 px-3 rounded-lg border shadow-xs text-sm font-medium inline-flex items-center gap-1.5"><i data-lucide="arrow-down-wide-narrow"></i>Relevancia<i data-lucide="chevron-down"></i></button><span class="text-muted-foreground">148 resultados</span></div>
+          <div class="h-8 rounded-lg bg-muted p-0.5 flex"><span class="size-7 rounded-md bg-background shadow-xs grid place-items-center"><i data-lucide="layout-grid"></i></span><span class="size-7 grid place-items-center text-muted-foreground"><i data-lucide="list"></i></span></div></div>
+        <div id="adgrid" class="grid gap-4 grid-cols-[repeat(auto-fill,minmax(240px,1fr))]"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SHOPS TABLE -->
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold">Shops explorer · Data table</h2>
+  <div class="rounded-xl border bg-card overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-muted/60 h-10 border-b"><tr class="text-xs font-medium text-muted-foreground text-left">
+        <th class="px-3 w-[320px]"><span class="inline-flex items-center gap-1.5"><i data-lucide="store" class="!w-3.5 !h-3.5"></i>Tienda</span></th><th class="px-3">Más vendidos</th><th class="px-3">Nicho</th>
+        <th class="px-3"><span class="inline-flex items-center gap-1 text-foreground">Visitas/mes<i data-lucide="arrow-down" class="!w-3.5 !h-3.5"></i></span></th><th class="px-3">Mercado</th><th class="px-3"><span class="inline-flex items-center gap-1">Ads activos<i data-lucide="arrow-up-down" class="!w-3.5 !h-3.5 opacity-40"></i></span></th><th class="w-12"></th></tr></thead>
+      <tbody id="shoprows"></tbody>
+    </table>
+    <div class="h-12 px-4 border-t flex items-center justify-between text-sm"><span class="text-muted-foreground">1–25 de 1 255 771</span><span class="h-8 px-3 rounded-lg border inline-flex items-center gap-1.5">25 por página<i data-lucide="chevron-down"></i></span>
+      <div class="flex items-center gap-1"><span class="size-7 rounded-lg border grid place-items-center"><i data-lucide="chevron-left"></i></span><span class="px-2">1 / 50 215</span><span class="size-7 rounded-lg border grid place-items-center"><i data-lucide="chevron-right"></i></span></div></div>
+  </div>
+</section>
+
+<!-- KPIs + CHART + DRAWER INSIGHT -->
+<section class="grid grid-cols-12 gap-4">
+  <div class="col-span-12 grid grid-cols-4 gap-4" id="kpis"></div>
+  <div class="col-span-8 rounded-xl border bg-card p-4">
+    <div class="flex justify-between items-center mb-4"><h3 class="text-sm font-semibold">Tráfico en el tiempo</h3><div class="h-7 rounded-md bg-muted p-0.5 flex text-xs"><span class="h-6 px-2 grid place-items-center">3M</span><span class="h-6 px-2 grid place-items-center">6M</span><span class="h-6 px-2 rounded-[5px] bg-background shadow-xs grid place-items-center font-medium">TODO</span></div></div>
+    <svg viewBox="0 0 800 220" class="w-full h-[220px]"><defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="hsl(var(--chart-1))" stop-opacity=".25"/><stop offset="1" stop-color="hsl(var(--chart-1))" stop-opacity="0"/></linearGradient></defs>
+      <g stroke="hsl(var(--border))" stroke-dasharray="3 3"><line x1="0" x2="800" y1="40" y2="40"/><line x1="0" x2="800" y1="100" y2="100"/><line x1="0" x2="800" y1="160" y2="160"/></g>
+      <path id="area" fill="url(#g)"/><path id="line" fill="none" stroke="hsl(var(--chart-1))" stroke-width="2.5"/><g id="pts"></g></svg>
+    <div class="pt-3 mt-3 border-t flex justify-between text-xs"><span class="text-muted-foreground">Países visitantes</span><span>🇺🇸 59 % · 🇬🇧 10 % · 🇦🇺 7 % · 🇨🇦 5 %</span></div>
+  </div>
+  <div class="col-span-4 space-y-4">
+    <div class="rounded-xl border border-primary/30 bg-brand-subtle p-4 flex gap-3"><i data-lucide="lightbulb" class="!w-5 !h-5 text-primary shrink-0"></i><div><div class="text-sm font-semibold">Este anuncio está escalando</div><div class="text-sm text-muted-foreground">+38 % de alcance en 7 días y 1 279 duplicados activos.</div></div></div>
+    <div class="rounded-xl border border-primary/30 bg-brand-subtle px-4 py-3 flex items-center gap-3"><i data-lucide="sparkles" class="!w-5 !h-5 text-primary"></i><div class="text-sm"><b>Desbloquea filtros avanzados</b><div class="text-muted-foreground">Disponible en Pro</div></div><button class="ml-auto h-8 px-3 rounded-lg bg-brand-lime text-brand-lime-foreground text-sm font-medium">Mejorar a Pro</button></div>
+    <div class="rounded-xl border bg-popover shadow-pop px-4 py-3 flex items-center gap-3 text-sm"><i data-lucide="check-circle-2" class="text-primary"></i>Guardado en “Carpeta por defecto”<button class="ml-auto h-6 px-2 rounded-md bg-secondary text-xs font-medium">Deshacer</button></div>
+    <div class="rounded-xl border bg-card p-4 flex flex-col items-center text-center gap-2"><div class="size-12 rounded-2xl bg-muted grid place-items-center"><i data-lucide="search-x" class="!w-6 !h-6 text-muted-foreground"></i></div><div class="text-md font-semibold">Sin resultados</div><div class="text-sm text-muted-foreground">Prueba a quitar algún filtro.</div><button class="h-8 px-3 rounded-lg border text-sm font-medium">Limpiar filtros</button></div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section class="space-y-3">
+  <h2 class="text-xl font-semibold">Pricing</h2>
+  <div class="h-10 rounded-full bg-muted p-1 inline-flex text-sm"><span class="h-8 px-4 rounded-full inline-flex items-center">Mensual</span><span class="h-8 px-4 rounded-full inline-flex items-center whitespace-nowrap">Trimestral <b class="ml-1 text-2xs bg-brand text-black rounded-full px-1.5">−15 %</b></span><span class="h-8 px-4 rounded-full bg-background shadow-xs inline-flex items-center whitespace-nowrap font-medium">Anual <b class="ml-1 text-2xs bg-brand text-black rounded-full px-1.5">−30 %</b></span></div>
+  <div id="pricing" class="grid grid-cols-4 gap-4"></div>
+</section>
+</div>
+
+<script>
+const sw=[['brand','#2DCA02 · V'],['brand-lime','#9CFD00 · V'],['brand-green-neon','#00F537 · V'],['brand-green-bright','#72FD4E · V'],['brand-lime-soft','#AAFE24 · V'],['brand-subtle','#EDFBE8 · I'],['foreground','#19191B · V'],['muted-foreground','#78716C · V'],
+['border','#E7E5E4 · V'],['secondary','#F5F5F4 · V'],['canvas','#F7F7F5 · P'],['sidebar-background','#000000 · P'],['sidebar-accent','#232323 · P'],['success','#22C55E · I'],['success-subtle','#BBF7D0 · V'],['danger','#F34E52 · V'],
+['destructive','#EF4444 · V'],['info','#007AFF · V'],['promo','#F97316 · V'],['warning','#F59E0B · I'],['platform-meta','#0866FF · I'],['platform-tiktok-red','#FE2C55 · V'],['platform-tiktok-cyan','#25F4EE · V'],['platform-shopify','#95BF47 · I']];
+palette.innerHTML=sw.map(([t,l])=>`<div class="rounded-xl border bg-card overflow-hidden"><div class="h-14" style="background:hsl(var(--${t}))"></div><div class="p-2"><div class="text-xs font-medium truncate">${t}</div><div class="text-2xs text-muted-foreground font-mono">${l}</div></div></div>`).join('')+`<div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-brand-gradient"></div><div class="p-2"><div class="text-xs font-medium">brand-gradient</div><div class="text-2xs text-muted-foreground font-mono">#9CFD00 → #00F537 · V</div></div></div><div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-logo-gradient"></div><div class="p-2"><div class="text-xs font-medium">logo-gradient</div><div class="text-2xs text-muted-foreground font-mono">#72FD4E → #AAFE24 · V</div></div></div>`;
+const nav=[['Resumen'],['house','Inicio'],['Análisis'],['store','Tiendas'],['megaphone','Anuncios',1],['package','Productos','Nuevo'],['radar','Tracker'],['sparkles','Generador de ads'],['Favoritos'],['folder','Anuncios guardados','>'],['folder','Tiendas guardadas','>'],['Cuenta'],['shopping-bag','Conectar Shopify'],['settings','Ajustes'],['gift','Consigue 1 mes gratis']];
+document.getElementById('nav').innerHTML=nav.map(n=>n.length==1?`<div class="px-2 pt-4 pb-1 text-xs font-medium text-sidebar-muted">${n[0]}</div>`:`<div class="h-9 px-2 rounded-lg flex items-center gap-2.5 text-sm font-medium i18 ${n[2]===1?'bg-sidebar-accent text-white':'text-white/80'}"><i data-lucide="${n[0]}" class="${n[0]=='gift'?'text-brand-lime':''}"></i>${n[1]}${n[2]==='Nuevo'?'<span class="ml-auto h-5 px-2 rounded-full bg-brand text-black text-2xs font-medium inline-flex items-center">Nuevo</span>':''}${n[2]==='>'?'<i data-lucide="chevron-right" class="ml-auto text-sidebar-muted"></i>':''}</div>`).join('');
+presets.innerHTML=[['layers','Todos',1],['flame','Nuevos'],['trending-up','Escalando'],['radar','Solo seguidas'],['bookmark','Mis filtros']].map(([i,l,a])=>`<span class="h-8 px-3 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 i14 ${a?'bg-inverse text-inverse-foreground border-inverse':'bg-background'}"><i data-lucide="${i}"></i>${l}</span>`).join('');
+chips.innerHTML=[['dollar-sign','CPM'],['eye','Alcance: 100K–10M',1],['trending-up','Crecim. alcance'],['wallet','Gasto'],['layout-grid','Plataforma: Meta',1],['globe','País'],['film','Formato'],['languages','Idioma'],['calendar-days','Días activo'],['mouse-pointer-click','CTA'],['users','Género'],['user','Edad']].map(([i,l,a])=>`<span class="h-8 pl-2.5 pr-2 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 i14 ${a?'border-primary/40 bg-brand-subtle':'bg-background'}"><i data-lucide="${i}" class="text-muted-foreground"></i>${l}<i data-lucide="${a?'x':'chevron-down'}"></i></span>`).join('')+`<span class="h-8 px-3 rounded-full bg-inverse text-inverse-foreground text-sm font-medium inline-flex items-center gap-1.5 i14">Más filtros<i data-lucide="plus"></i></span>`;
+const ads=[['Pawaviva Furry','#2/7','pawaviva.com','🐶 Convierte a tu amigo peludo en un regalo inolvidable para estas fiestas','Regalo de Navidad para amantes de mascotas','Comprar','53,4M','480,2K','4,3K',112,'1 279',true,'refs/ad-media-ejemplo.jpg','#e8d8c8'],
+['El Mundo','#1/23','ad.doubleclick.net','Disfruta de estar preparado siempre para cualquier situación gracias a…','Galaxy S25 con IA','Más info','53,1M','477,8K','20,6K',23,'4',false,'','#2c2d31'],
+['Ryze Superfoods','#6/7','ryzesuperfoods.com','Looking for a coffee that doesn’t crash? ☕ Our mushroom blend…','Obsessed With Your Morning?','Comprar','40,8M','448,3K','224,2K',2,'590',true,'','#d6e4d0'],
+['Royal Kingdom','#83/337','itunes.apple.com','⭐ Sin anuncios ⭐ Construye tu reino y conquista…','Sin ADS y GRATIS','Jugar','48,2M','433,9K','16,1K',27,'20',true,'','#f3e3b0'],
+['Zalando','#12/6575','zalando.es','Un chute de serotonina en un outfit 💚 @zalando…','Zalando','Más info','46,0M','431,7K','11,7K',37,'101',false,'','#cfd8e3']];
+adgrid.innerHTML=ads.map(a=>`<article class="rounded-xl border bg-card shadow-card overflow-hidden flex flex-col">
+ <div class="p-3 space-y-2">
+  <div class="flex items-center gap-1.5 text-2xs tabular i14 whitespace-nowrap overflow-hidden"><span class="size-6 rounded-md bg-muted grid place-items-center"><svg viewBox="0 0 24 24" width="13" height="13" fill="hsl(var(--platform-meta))"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg></span><span class="h-6 px-1.5 rounded-md border inline-flex items-center gap-1"><i data-lucide="eye"></i>${a[6]}</span><span class="h-6 px-1.5 rounded-md border inline-flex items-center gap-1"><i data-lucide="dollar-sign"></i>${a[7]}</span><span class="h-6 px-1.5 rounded-md border inline-flex items-center gap-1"><i data-lucide="calendar"></i>${a[8]}</span></div>
+  <div class="flex items-center gap-2"><div class="size-8 rounded-full ring-1 ring-border grid place-items-center text-xs font-semibold" style="background:${a[13]}">${a[0][0]}</div><div class="min-w-0 flex-1"><div class="text-sm font-semibold truncate">${a[0]} <span class="text-2xs text-muted-foreground font-normal">${a[1]}</span></div><div class="text-2xs text-muted-foreground">7 ads activos · 164,7M</div></div><i data-lucide="more-horizontal" class="text-muted-foreground"></i></div>
+  <div class="flex items-center gap-1 text-xs text-muted-foreground"><span class="size-1.5 rounded-full ${a[11]?'bg-success':'bg-muted-foreground'}"></span>${a[9]} días</div>
+  <div class="flex justify-between text-xs text-muted-foreground whitespace-nowrap"><span>24 ene 2026 – Hoy</span><span class="inline-flex items-center gap-1 i14"><i data-lucide="copy"></i><b class="text-primary font-semibold">${a[10]}</b> duplicados</span></div>
+  <p class="text-sm line-clamp-2">${a[3]}</p>
+ </div>
+ <div class="relative aspect-[4/5] bg-muted" style="background:${a[13]}">${a[12]?`<img src="${a[12]}" class="absolute inset-0 w-full h-full object-cover">`:''}<span class="absolute inset-0 m-auto size-12 rounded-full bg-black/40 backdrop-blur grid place-items-center text-white"><i data-lucide="play" class="!w-5 !h-5 fill-white"></i></span></div>
+ <div class="p-3 space-y-1"><div class="text-2xs text-muted-foreground truncate">${a[2]}</div><div class="flex items-start gap-2"><div class="text-sm font-semibold line-clamp-2 flex-1">${a[4]}</div><button class="h-6 px-2 rounded-md bg-secondary text-xs font-medium shrink-0">${a[5]}</button></div></div>
+ <div class="p-2 border-t mt-auto"><button class="h-8 w-full rounded-lg ${a[11]&&a[9]<30?'bg-primary text-primary-foreground':'bg-secondary'} text-sm font-medium flex items-center px-2 gap-2 i14"><i data-lucide="${a[11]&&a[9]<30?'bookmark-check':'bookmark'}"></i><span class="flex-1 truncate">${a[11]&&a[9]<30?'Guardado':'Guardar en favoritos'}</span><i data-lucide="chevron-down"></i></button></div>
+</article>`).join('');
+function spark(d,up,w=120,hh=32){const mx=Math.max(...d),mn=Math.min(...d);const p=d.map((v,i)=>`${(i/(d.length-1)*w).toFixed(1)},${(hh-2-(v-mn)/(mx-mn||1)*(hh-4)).toFixed(1)}`).join(' ');return `<svg width="${w}" height="${hh}"><polyline points="${p}" fill="none" stroke="hsl(var(--chart-${up?'up':'down'}))" stroke-width="1.5"/></svg>`}
+const shops=[['momcozy','momcozy.com','20/05/2021 (4 años y 7 meses)','🇭🇰',['Ropa','Personas y sociedad'],380,'9,6 M',[5,5.5,5.2,6,6.4,6.1,7,7.5,8,8.6,9,9.6],true,'🇺🇸','🇨🇦 🇬🇧',560,[9,8,8.5,7,7.5,6,6.2,5.8,5,5.5,5.2,4.9],false,'#efe6e1'],
+['Loop Earplugs','loopearplugs.com','16/11/2020 (5 años y 1 mes)','🇧🇪',['Electrónica','Salud'],50,'3,9 M',[3,3.1,3,3.2,3.3,3.2,3.5,3.4,3.6,3.7,3.8,3.9],true,'🇺🇸','🇬🇧 🇦🇺',1109,[5,6,5.5,6.3,6,7,6.4,7.2,6.8,7.5,7,7.3],true,'#ececec'],
+['RIDGE® Official','ridge.com','28/08/2014 (11 años y 4 meses)','🇺🇸',['Ropa','Viajes y transporte'],1082,'3,8 M',[2.5,2.8,2.7,3,3.1,3.3,3.2,3.4,3.6,3.5,3.7,3.8],true,'🇺🇸','🇮🇳 🇨🇦',731,[8,7.5,7.8,7,6.8,7.2,6.5,6.7,6.1,6.4,6,5.8],false,'#3a3a32'],
+['Dr. Squatch','drsquatch.com','19/11/2019 (6 años y 1 mes)','🇺🇸',['Varios'],550,'3,2 M',[4,3.8,3.9,3.6,3.7,3.4,3.5,3.3,3.4,3.2,3.3,3.2],false,'🇺🇸','🇬🇧 🇨🇦',225,[3,3.5,3.2,3.8,3.4,3.9,3.6,4,3.7,3.9,4.1,4],true,'#5b3b26']];
+shoprows.innerHTML=shops.map(s=>`<tr class="h-[88px] border-b hover:bg-muted/40">
+<td class="px-3"><div class="flex items-center gap-3"><div class="relative w-24 h-14 rounded-md border overflow-hidden" style="background:linear-gradient(160deg,${s[14]},#fff)"><span class="absolute bottom-0.5 right-1 text-sm">${s[3]}</span></div><div class="min-w-0"><div class="text-sm font-semibold flex items-center gap-1">${s[0]}<i data-lucide="bookmark" class="!w-3.5 !h-3.5 text-muted-foreground"></i></div><div class="text-xs text-muted-foreground underline flex items-center gap-1"><span class="size-3 rounded-sm bg-platform-shopify inline-block"></span>${s[1]}</div><div class="text-xs text-muted-foreground">${s[2]}</div></div></div></td>
+<td class="px-3"><div class="flex gap-1.5">${[0,1,2].map(i=>`<div class="size-12 rounded-md border bg-muted" style="background:linear-gradient(${40+i*60}deg,${s[14]},#f5f5f4)"></div>`).join('')}</div><div class="text-xs font-medium mt-1 tabular">${s[5]} productos</div></td>
+<td class="px-3"><div class="flex flex-col gap-1 items-start">${s[4].map(c=>`<span class="h-6 px-2 rounded-full border text-xs inline-flex items-center">${c}</span>`).join('')}</div></td>
+<td class="px-3"><div class="text-sm font-semibold tabular">${s[6]}</div>${spark(s[7],s[8])}</td>
+<td class="px-3"><div class="text-xl leading-none">${s[9]}</div><div class="text-xs">${s[10]}</div></td>
+<td class="px-3"><div class="flex items-center gap-1.5 text-sm font-semibold tabular"><svg viewBox="0 0 24 24" width="14" height="14" fill="hsl(var(--platform-meta))"><circle cx="7" cy="12" r="4"/><circle cx="17" cy="12" r="4"/></svg>${s[11]}</div>${spark(s[12],s[13])}</td>
+<td class="px-3"><i data-lucide="more-horizontal" class="text-muted-foreground"></i></td></tr>`).join('');
+kpis.innerHTML=[['users','Visitas mensuales','825K','↓ 16 %',0],['megaphone','Ads activos','4 229','↑ 12 %',1],['package','Productos','23','↑ 3',1],['star','Trustpilot','3,4','2K reseñas',2]].map(k=>`<div class="rounded-xl border bg-card p-4 flex flex-col gap-2 min-h-[104px]"><div class="text-xs font-medium text-muted-foreground flex items-center gap-1.5 i14"><i data-lucide="${k[0]}"></i>${k[1]}</div><div class="flex items-baseline gap-2"><span class="text-3xl font-semibold tabular tracking-tight">${k[2]}</span><span class="h-5 px-1.5 rounded-md text-2xs font-medium inline-flex items-center ${k[4]==0?'bg-danger-subtle text-danger':k[4]==1?'bg-success-subtle text-success-strong':'bg-muted text-muted-foreground'}">${k[3]}</span></div></div>`).join('');
+const v=[232,160,355,493,503,540,423,598,966,1000,980,825];const X=i=>20+i*(760/11),Y=x=>200-x/1200*180;
+const d=v.map((x,i)=>`${i?'L':'M'}${X(i)},${Y(x)}`).join(' ');line.setAttribute('d',d);area.setAttribute('d',d+` L${X(11)},200 L${X(0)},200 Z`);
+pts.innerHTML=v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4" fill="white" stroke="hsl(var(--chart-1))" stroke-width="2"/><text x="${X(i)}" y="${Y(x)-10}" text-anchor="middle" font-size="11" fill="hsl(var(--muted-foreground))">${x>=1000?(x/1000).toFixed(1)+'M':x+'K'}</text>`).join('');
+const plans=[['Starter','Encuentra las tiendas top y espía su estrategia','34',['Lookups: 5/sem','Brandtracker: 2','1 asiento'],0],['Pro','Para jugadores serios que quieren ver el mercado antes que nadie','62',['Lookups: 30/sem','Brandtracker: 10','API/MCP: créditos'],1],['Business','Para escalar por encima de la competencia','111',['Lookups: ilimitados','Brandtracker: 20','3 asientos (+29 $/asiento)'],0]];
+pricing.innerHTML=plans.map(p=>`<div class="rounded-2xl ${p[4]?'border-2 border-primary shadow-pop':'border'} bg-card p-6 flex flex-col gap-5 relative">${p[4]?'<span class="absolute -top-3 left-6 h-6 px-2 rounded-full bg-brand text-black text-xs font-medium inline-flex items-center">Más popular</span>':''}<div><div class="text-lg font-semibold">${p[0]}</div><div class="text-sm text-muted-foreground min-h-10">${p[1]}</div></div><div><span class="text-4xl font-semibold tabular">${p[2]} €</span><span class="text-sm text-muted-foreground"> /mes, facturado anualmente</span></div><button class="h-10 rounded-lg ${p[4]?'bg-primary text-primary-foreground':'border'} font-medium text-base">Empezar gratis</button><ul class="space-y-2.5 text-sm">${p[3].map(f=>`<li class="flex items-center gap-2"><i data-lucide="check" class="text-primary"></i>${f}</li>`).join('')}</ul></div>`).join('')+`<div class="rounded-2xl bg-inverse text-inverse-foreground p-6 flex flex-col gap-5"><div><div class="text-lg font-semibold">Enterprise</div><div class="text-sm text-white/70">Para grandes marcas, agencias y organizaciones</div></div><div class="text-4xl font-semibold">A medida</div><button class="h-10 rounded-lg bg-brand-lime text-brand-lime-foreground font-medium text-base">Contactar ventas</button><ul class="space-y-2.5 text-sm"><li>Usuarios ilimitados</li><li>Contrato API a medida</li><li>Slack dedicado</li></ul></div>`;
+lucide.createIcons();
+</script>
+</body></html>
