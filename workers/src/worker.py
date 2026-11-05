@@ -25,6 +25,8 @@ async def process(conn, job):
             ad.variants_count = variants.get(ad_id, ad.variants_count)
             snap.variants_count = ad.variants_count
             db.upsert_score(cur, ad_id, score_v1(ad, snap.engagement))
+        # contadores de anunciantes (incluye ads desactivados: is_active se actualiza en upsert_ad)
+        db.refresh_advertisers(cur, [a.page_id for a, _ in results])
     conn.commit()
     return len(results)
 
