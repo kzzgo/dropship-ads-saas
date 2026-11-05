@@ -1,71 +1,37 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BRAND_TAGLINE } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
-import { ParticleNetwork } from "@/components/marketing/particle-network";
 import { Reveal } from "./fx/reveal";
-import { Label, Display, Lede } from "./typography";
-
-function SignalRadar() {
-  return (
-    <div className="ws-radar">
-      <div className="ws-radar__glow" />
-      <div className="ws-radar__rings" />
-      <div className="ws-radar__sweep" />
-      <div className="ws-radar__cross" />
-      <span className="ws-radar__blip" style={{ "--x": "68%", "--y": "30%", "--d": "0s" } as CSSProperties} />
-      <span className="ws-radar__blip" style={{ "--x": "61%", "--y": "63%", "--d": "2.3s" } as CSSProperties} />
-      <span className="ws-radar__blip" style={{ "--x": "36%", "--y": "27%", "--d": "4.6s" } as CSSProperties} />
-      <div className="ws-radar__mark">
-        <PulseMark />
-      </div>
-    </div>
-  );
-}
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-[clamp(4.5rem,10vw,7.5rem)] pb-[clamp(4rem,8vw,6rem)]">
-      <ParticleNetwork />
-      <div className="ws-vignette" aria-hidden="true" />
-      <div className="relative mx-auto grid w-(--ws-frame) items-center gap-[clamp(2rem,5vw,4rem)] min-[921px]:grid-cols-[1.05fr_0.95fr]">
-        <Reveal>
-          <Label>Ad Library · Shopify · IA</Label>
-          <Display className="max-[920px]:max-w-[18ch]">
-            La señal de los anuncios que ya están ganando.
-          </Display>
-          <Lede>
-            Explora Meta, TikTok y Google, valida con tu Shopify y genera el
-            siguiente creative con IA — sin inventarte el ROAS del competidor.
-          </Lede>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
-              <Link href="/login">Empezar gratis</Link>
-            </Button>
-            <a
-              href="#como"
-              className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"
-            >
-              Ver cómo funciona{" "}
-              <span
-                className="inline-block transition-transform duration-200 motion-safe:group-hover/ghost:translate-x-1"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </a>
-          </div>
-          <p className="mt-8 font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-            {BRAND_TAGLINE}
-          </p>
-        </Reveal>
-        <Reveal className="mx-auto w-full max-w-[420px] max-[920px]:order-first min-[921px]:max-w-none">
-          <div aria-hidden="true">
-            <SignalRadar />
-          </div>
-        </Reveal>
-      </div>
+    <section
+      id="hero"
+      className="relative flex min-h-svh flex-col items-center justify-center px-6 pt-17 pb-16 text-center"
+    >
+      {/* 2 anillos estáticos (spec §3), sin barrido ni blips */}
+      <div className="ws-rings" aria-hidden="true" />
+      <Reveal className="relative flex flex-col items-center">
+        <PulseMark className="mb-8 h-8 w-9 text-foreground" />
+        <h1 className="max-w-[12ch] text-[clamp(3.5rem,12vw,7.5rem)] leading-[0.95] font-medium tracking-[-0.04em]">
+          {BRAND_NAME}
+        </h1>
+        <p className="mt-5 max-w-md text-[clamp(1.125rem,2.2vw,1.5rem)] leading-[1.35] tracking-[-0.01em] text-ink-secondary">
+          {BRAND_TAGLINE}
+        </p>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+          <Button variant="action" size="lg" className="h-11 px-6 text-[0.9375rem]" asChild>
+            <Link href="/login">Empezar gratis</Link>
+          </Button>
+          <Button variant="ghost" size="lg" className="h-11 px-6 text-[0.9375rem]" asChild>
+            <Link href="#producto">Ver ads</Link>
+          </Button>
+        </div>
+        <p className="mt-8 font-mono text-[13px] tracking-[0.14em] text-muted-foreground uppercase">
+          Spy de ads · Shopify · Creatives con IA
+        </p>
+      </Reveal>
     </section>
   );
 }

@@ -2,18 +2,8 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/marketing/nav";
 import { Hero } from "@/components/marketing/hero";
-import {
-  Benefits,
-  Faq,
-  FinalCta,
-  HowItWorks,
-  MarketingFooter,
-  Marquee,
-  Pricing,
-  Signals,
-  WhatItDoes,
-  WhyUs,
-} from "@/components/marketing/sections";
+import { CtaFooter, Precios, Producto } from "@/components/marketing/sections";
+import { WaveField } from "@/components/marketing/wave-field";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
@@ -55,19 +45,13 @@ export default function LandingPage() {
       <Suspense fallback={<MarketingNav signedIn={false} />}>
         <NavWithSession />
       </Suspense>
-      <main id="top">
+      <WaveField />
+      <main id="top" className="relative z-1">
         <Hero />
-        <Marquee />
-        <WhatItDoes />
-        <Benefits />
-        <HowItWorks />
-        <WhyUs />
-        <Signals />
-        <Pricing />
-        <Faq />
-        <FinalCta />
+        <Producto />
+        <Precios />
+        <CtaFooter />
       </main>
-      <MarketingFooter />
     </>
   );
 }

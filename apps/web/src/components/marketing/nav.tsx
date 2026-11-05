@@ -3,46 +3,34 @@ import { Button } from "@/components/ui/button";
 import { PulseMark } from "@/components/layout/logo";
 import { BRAND_NAME } from "@/lib/brand";
 
-const LINKS = [
-  { href: "#producto", label: "Producto" },
-  { href: "#como", label: "Cómo" },
-  { href: "#precios", label: "Precios" },
-  { href: "#faq", label: "FAQ" },
-];
-
 export function MarketingNav({ signedIn }: { signedIn: boolean }) {
   return (
-    <header className="sticky top-0 z-40 h-17 border-b border-border bg-background/70 backdrop-blur-[14px]">
-      <div className="mx-auto flex h-full w-(--ws-frame) items-center gap-6">
+    <header className="absolute inset-x-0 top-0 z-40 h-17">
+      <div className="mx-auto flex h-full w-full max-w-5xl items-center gap-6 px-6">
         <a
           className="mr-auto inline-flex items-center gap-2.5"
           href="#top"
           aria-label={BRAND_NAME}
         >
-          <span className="grid size-7 place-items-center rounded-lg border border-action-border bg-logo-gradient text-foreground shadow-glow-white">
-            <PulseMark className="h-4 w-4.5" />
-          </span>
+          <PulseMark className="h-[1.625rem] w-[1.8rem] text-foreground" />
           <span className="text-[1.05rem] font-semibold tracking-[-0.02em]">
             {BRAND_NAME}
           </span>
         </a>
-        <nav
-          className="hidden gap-6 text-sm text-muted-foreground md:flex"
-          aria-label="Principal"
-        >
-          {LINKS.map((l) => (
-            <a key={l.href} href={l.href} className="hover:text-foreground">
-              {l.label}
-            </a>
-          ))}
-        </nav>
-        <Button variant="action" size="sm" className="h-9 px-4" asChild>
-          {signedIn ? (
+        {signedIn ? (
+          <Button variant="action" size="sm" className="h-9 px-4" asChild>
             <Link href="/ads">Ir al panel</Link>
-          ) : (
-            <Link href="/login">Empezar gratis</Link>
-          )}
-        </Button>
+          </Button>
+        ) : (
+          <>
+            <Link href="/login" className="text-sm text-muted-foreground hover:text-foreground">
+              Entrar
+            </Link>
+            <Button variant="action" size="sm" className="h-9 px-4" asChild>
+              <Link href="/login">Empezar</Link>
+            </Button>
+          </>
+        )}
       </div>
     </header>
   );
