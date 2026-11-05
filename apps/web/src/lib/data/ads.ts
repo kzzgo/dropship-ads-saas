@@ -7,6 +7,7 @@ import type {
   AdCta,
   AdFilters,
   AdFormat,
+  AdSnapshot,
   AdSort,
   DatePreset,
   Niche,
@@ -151,4 +152,25 @@ export async function listAdsByAdvertiser(
   return mockAds.filter(
     (a) => a.page_id === advertiserId && a.id !== excludeAdId,
   );
+}
+
+/**
+ * Histórico del alcance UE por snapshot (mock determinista, acumulativo hasta `eu_total_reach`).
+ * // INTEGRATION(GET /api/ads/:id): snapshots
+ */
+export async function getAdSnapshots(id: string): Promise<AdSnapshot[]> {
+  await Promise.resolve();
+  const ad = mockAds.find((a) => a.id === id);
+  if (!ad || ad.eu_total_reach === null) return [];
+  const points = Math.min(Math.max(ad.days_active, 2), 12);
+  const start = Date.parse(ad.first_seen);
+  const end = Date.parse(ad.last_seen);
+  const total = ad.eu_total_reach;
+  return Array.from({ length: points }, (_, i) => {
+    const t = (i + 1) / points;
+    return {
+      date: new Date(start + (end - start) * (i / (points - 1))).toISOString().slice(0, 10),
+      eu_total_reach: Math.round(total * Math.pow(t, 1.4)),
+    };
+  });
 }
