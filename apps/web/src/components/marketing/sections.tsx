@@ -7,7 +7,7 @@ import { TiltCard } from "./tilt-card";
 import { Display, H2, Label, Lede } from "./typography";
 
 const frame = "mx-auto w-(--ws-frame)";
-const section = "py-[clamp(6rem,14vw,10rem)]";
+const section = "scroll-mt-20 py-[clamp(6rem,14vw,10rem)]";
 
 export function Marquee() {
   const item = (
@@ -63,7 +63,7 @@ export function WhatItDoes() {
 
 export function Benefits() {
   return (
-    <section className="pt-[clamp(3rem,6vw,5rem)] pb-[clamp(6rem,12vw,9rem)]">
+    <section className="pt-[clamp(3rem,6vw,5rem)] pb-0">
       <div className={frame}>
         <Reveal className="grid border-y border-border min-[821px]:grid-cols-3">
           {[
@@ -363,7 +363,7 @@ export function Faq() {
 export function FinalCta() {
   return (
     <section
-      className="relative overflow-hidden border-t border-border px-(--ws-gutter) py-[clamp(7rem,16vw,11rem)] text-center"
+      className="scroll-mt-20 relative overflow-hidden border-t border-border px-(--ws-gutter) py-[clamp(7rem,16vw,11rem)] text-center"
       id="empezar"
     >
       <div
