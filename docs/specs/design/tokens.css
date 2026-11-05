@@ -1,5 +1,5 @@
 /* =====================================================================
-   tokens.css — WinSignal × Desmodus B/N (brief CMO v3 definitivo) · shadcn v3
+   tokens.css — Catchr × Desmodus B/N (brief CMO v3 definitivo) · shadcn v3
    HSL SIN hsl() (se consume como hsl(var(--x) / <alpha>) en tailwind.config.ts).
    Referencia v3: el repo (Tailwind v4, oklch) usa tokens.v4.css.
    · Dark es :root, sin variante light. Monocromo + glows blancos.

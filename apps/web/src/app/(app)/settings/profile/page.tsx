@@ -21,7 +21,7 @@ export default async function ProfileSettingsPage() {
 
   return (
     <div className="mx-auto max-w-5xl space-y-6">
-      <PageHeader title="Perfil" description="Tu business card pública en WinSignal." />
+      <PageHeader title="Perfil" description="Tu business card pública en Catchr." />
       <ProfileForm initial={profile} userId={userId} avatarBaseUrl={avatarBaseUrl} />
     </div>
   );

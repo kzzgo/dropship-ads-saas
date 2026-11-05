@@ -1,6 +1,6 @@
-# Designer-10 — Rebrand a WinSignal v3 (solo piel: tokens B/N, Geist, marca, logo mono, favicon/OG y botón `action`)
+# Designer-10 — Rebrand a Catchr v3 (solo piel: tokens B/N, Geist, marca, logo mono, favicon/OG y botón `action`)
 
-**Rama sugerida:** `feat/design-rebrand-winsignal` · **Base:** `main` ≥ 2584f18 (PRs #5–#18: FE-01…04, designer 01–09, INT-B, generador, login con contraseña) · **Fuente:** brief CMO v3 **definitivo** "WinSignal" (05/11/2026), que sustituye a v1 (verde TrendTrack) y v2 (violeta/fucsia).
+**Rama sugerida:** `feat/design-rebrand-catchr` · **Base:** `main` ≥ 2584f18 (PRs #5–#18: FE-01…04, designer 01–09, INT-B, generador, login con contraseña) · **Fuente:** brief CMO v3 **definitivo** "Catchr" (05/11/2026), que sustituye a v1 (verde TrendTrack) y v2 (violeta/fucsia).
 **Alcance cerrado:** `globals.css`, fuente Geist, `brand.ts`, logo mono, favicon/OG, variante `action` de Button y su aplicación a los botones de acción, y grep residual. Nada de layout, features ni rediseño de componentes.
 
 **Look:** desmodus.co — negro/blanco, hairlines blancas, glows blancos sutiles, solo dark. **Única excepción cromática:** los botones de acción en metal verde "Metal Signal".
@@ -17,7 +17,7 @@ Si una ruta se ha movido, localízala con `rg` y edita esa; **no crees duplicado
 
 ## Leer
 - `docs/specs/design/tokens.v4.css` (fuente de verdad, oklch, dark en `:root`, sin `.dark`), `README.md` §1, §4 y §11, y `components.md` §1 (variante `action`).
-- `docs/specs/design/logo/`: `winsignal-pulse-mark-mono.svg` (glifo `currentColor`), `winsignal-pulse-mark.svg` (chip negro + glifo), `winsignal-favicon.svg`, `favicon.ico`, `apple-icon.png`. Horizontal: `docs/specs/design/logo-winsignal.svg`.
+- `docs/specs/design/logo/`: `catchr-pulse-mark-mono.svg` (glifo `currentColor`), `catchr-pulse-mark.svg` (chip negro + glifo), `catchr-favicon.svg`, `favicon.ico`, `apple-icon.png`. Horizontal: `docs/specs/design/logo-catchr.svg`.
 - `apps/web/AGENTS.md` y, para `next/font`, `icon`, `apple-icon` y `opengraph-image`, `apps/web/node_modules/next/dist/docs/`.
 
 ## 1. `src/app/globals.css` → `tokens.v4.css` (solo dark)
@@ -56,19 +56,19 @@ Reemplaza `globals.css` **entero** por `docs/specs/design/tokens.v4.css`:
 
 ## 3. `src/lib/brand.ts` y textos
 ```ts
-export const BRAND_NAME = "WinSignal"; // S mayúscula, siempre
-export const BRAND_TAGLINE = "Encuentra la señal. Ignora el ruido.";
-export const BRAND_SUPPORT_EMAIL = "soporte@winsignal.example"; // INTEGRATION(brand): dominio real pendiente (k)
+export const BRAND_NAME = "Catchr"; // C mayúscula, sin «e», siempre
+export const BRAND_TAGLINE = "Pilla los ganadores antes que nadie.";
+export const BRAND_SUPPORT_EMAIL = "soporte@catchr.example"; // INTEGRATION(brand): dominio real pendiente (k)
 ```
 - `metadata` de `layout.tsx`: `title` = `` `${BRAND_NAME} — ${BRAND_TAGLINE}` ``, `description` = "Anuncios ganadores de Meta, TikTok y Google, validados con tu Shopify y con creatives de IA.".
 - "AdRadar" literal → `{BRAND_NAME}` en `src/app/login/page.tsx` ("Entra en …") y `src/app/onboarding/page.tsx` ("Configura …").
-- `src/lib/data/account.ts`: `demo@adradar.example` → `demo@winsignal.example`. `src/lib/mocks/shopify.ts`: `adradar-demo.myshopify.com` → `winsignal-demo.myshopify.com`.
+- `src/lib/data/account.ts`: `demo@adradar.example` → `demo@catchr.example`. `src/lib/mocks/shopify.ts`: `adradar-demo.myshopify.com` → `catchr-demo.myshopify.com`.
 - `src/components/auth/auth-shell.tsx`: `text-brand-lime` (palabra "ganando" y checks) → `text-foreground`; el badge `bg-brand-lime … text-brand-lime-foreground` → `bg-inverse text-inverse-foreground` (blanco). Sin más cambios.
 
 ## 4. Logo mono: `src/components/layout/logo.tsx`
-Glifo del CMO (`/workspace/branding/winsignal-pulse-mark-mono-v3.svg`) en `currentColor`. **Conserva la firma** `{ href, variant, className }`:
+Glifo del CMO (`/workspace/branding/catchr-pulse-mark-mono-v3.svg`) en `currentColor`. **Conserva la firma** `{ href, variant, className }`:
 ```tsx
-// = docs/specs/design/logo/winsignal-pulse-mark-mono.svg
+// = docs/specs/design/logo/catchr-pulse-mark-mono.svg
 export function PulseMark({ className }: { className?: string }) {
   return (
     <svg viewBox="16 16 36 32" fill="none" stroke="currentColor" strokeLinecap="round"
@@ -89,11 +89,11 @@ export function PulseMark({ className }: { className?: string }) {
 | Acción | Ruta | Origen |
 |---|---|---|
 | sustituir | `src/app/favicon.ico` | `docs/specs/design/logo/favicon.ico` (16/32/48) |
-| crear | `src/app/icon.svg` | `docs/specs/design/logo/winsignal-favicon.svg` |
+| crear | `src/app/icon.svg` | `docs/specs/design/logo/catchr-favicon.svg` |
 | crear | `src/app/apple-icon.png` | `docs/specs/design/logo/apple-icon.png` (180×180, opaco) |
-| crear | `src/app/opengraph-image.tsx` | `ImageResponse` de `next/og`, 1200×630, `alt` "WinSignal — Encuentra la señal. Ignora el ruido." |
+| crear | `src/app/opengraph-image.tsx` | `ImageResponse` de `next/og`, 1200×630, `alt` "Catchr — Pilla los ganadores antes que nadie." |
 
-OG: fondo `#000000`; arriba a la izquierda el SVG de `logo/winsignal-pulse-mark.svg` inline a 96 px (chip #1A1A1A→#0A0A0A con borde blanco 18 % y glifo `#F5F5F5`); al lado "WinSignal" 64 px peso 600 `#F5F5F5`, tracking −0.02em; debajo la tagline 32 px `#9A9A9A`. Glow opcional: un `radial-gradient(circle at 20% 30%, rgba(255,255,255,0.08), transparent 60%)` de fondo. **Sin verde ni gradientes de color.** Es la única excepción a "sin hex": `// hex: ImageResponse no resuelve tokens`.
+OG: fondo `#000000`; arriba a la izquierda el SVG de `logo/catchr-pulse-mark.svg` inline a 96 px (chip #1A1A1A→#0A0A0A con borde blanco 18 % y glifo `#F5F5F5`); al lado "Catchr" 64 px peso 600 `#F5F5F5`, tracking −0.02em; debajo la tagline 32 px `#9A9A9A`. Glow opcional: un `radial-gradient(circle at 20% 30%, rgba(255,255,255,0.08), transparent 60%)` de fondo. **Sin verde ni gradientes de color.** Es la única excepción a "sin hex": `// hex: ImageResponse no resuelve tokens`.
 
 ## 6. Button: variante `action` (metal verde) — `src/components/ui/button.tsx`
 Añade en `cva` (clases exactas de `components.md` §1):
@@ -126,13 +126,13 @@ action:
 Todo lo demás queda monocromo: no añadas `action` en otros sitios ni toques más clases.
 
 ## 7. Grep residual (app entera **y** `/collections`, `/shopify`, `/generator`)
-Los tres primeros `rg` tienen que salir **vacíos**. El de `Winsignal` va **sin** `-i` (busca la s minúscula prohibida; "WinSignal" no coincide):
+Los tres primeros `rg` tienen que salir **vacíos**. El de `CatchR|Catcher` va **sin** `-i` (busca grafías prohibidas; "Catchr" no coincide):
 ```bash
 cd apps/web
 OLD='adradar|#2DCA02|#9CFD00|#00F537|#72FD4E|#AAFE24|#EDFBE8|hsl\(107 98% 40%\)|hsl\(83 100% 50%\)|oklch\(0\.86 0\.24 142\)|oklch\(0\.55 0\.18 145\)|font-inter'
 VIOLET='#A855F7|#E879F9|#8B5CF6|#F472B6|#C084FC|#1A1025|#2A1840|303\.9|322\.16|292\.72|349\.76'
 rg -n -i "$OLD|$VIOLET" src
-rg -n "Winsignal" src
+rg -n "CatchR|Catcher" src
 rg -n -i "$OLD|$VIOLET|\bRadar\b" "src/app/(app)/collections" "src/app/(app)/shopify" "src/app/(app)/generator" \
   src/components/collections src/components/shopify src/components/generator
 rg -n 'variant="lime"|text-brand-lime|bg-brand-lime|text-black|bg-white\b' src --glob '!src/app/(dev)/**'
@@ -144,7 +144,7 @@ rg -n 'variant="lime"|text-brand-lime|bg-brand-lime|text-black|bg-white\b' src -
 - [ ] `diff src/app/globals.css ../../docs/specs/design/tokens.v4.css` vacío (salvo variables de fuente, documentado). Sin `.dark` y sin clase `dark` en `<html>`.
 - [ ] Body en Geist (paquete `geist`), sin `next/font/google` para Inter; `font-mono` = Geist Mono.
 - [ ] La app es negro/blanco: fondo y sidebar #000, cards #121212, texto #F5F5F5/#9A9A9A, chips/checkbox/slider blancos. **El único color de marca** es el metal verde en los botones de §6 (gradiente, borde blanco 18 %, glow; hover más brillante).
-- [ ] Sidebar, login y ConnectShopifyCard muestran el Pulse Mark mono blanco sobre chip negro y el wordmark "WinSignal". Ningún `Radar` como logo.
+- [ ] Sidebar, login y ConnectShopifyCard muestran el Pulse Mark mono blanco sobre chip negro y el wordmark "Catchr". Ningún `Radar` como logo.
 - [ ] `/favicon.ico`, `/icon.svg`, `/apple-icon.png` y `/opengraph-image` responden 200 y son mono (blanco sobre negro).
 - [ ] Los tres primeros `rg` de §7 salen vacíos; no hay hex nuevos fuera de `globals.css` y `opengraph-image.tsx`.
 - [ ] Sin cambios de layout. `git diff --stat` solo toca: `globals.css`, `layout.tsx`, `package.json`/lock; `brand.ts`, `account.ts`, mock de Shopify, `logo.tsx`, `auth-shell.tsx`; `button.tsx` y las líneas de botón de §6; iconos y OG; texto de `login`/`onboarding`.

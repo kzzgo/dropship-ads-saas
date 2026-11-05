@@ -1,4 +1,4 @@
-# Investigación de estilo: desmodus.co → WinSignal (B/N)
+# Investigación de estilo: desmodus.co → Catchr (B/N)
 
 Fecha: 05/11/2026 (Europe/Madrid). Fuentes: HTML de `https://desmodus.co/` y sus hojas `/_nuxt/entry.BasJ6ljf.css`, `LandingSection`, `WhatWeDoSection`, `HowWeWorkSection`, `WhyDesmodusSection`, `Footer`, `Dropdown` y `Mark` (descargadas con curl), más una captura con Chrome headless a 1440×900 (el canvas WebGL del hero no se renderiza en headless).
 Leyenda: **[V]** verificado en el HTML/CSS · **[I]** inferido o decisión nuestra.
@@ -6,10 +6,10 @@ Leyenda: **[V]** verificado en el HTML/CSS · **[I]** inferido o decisión nuest
 ## 1. Qué es Desmodus a nivel visual
 - Sitio Nuxt; `<html data-theme="dark">` por defecto y `<meta name="theme-color" content="#000000">` **[V]**. Hay tema light (`:root[data-theme=light]`) pero el default es dark **[V]**.
 - Estética "intel/tech": negro casi puro, tipografía grande y fina, etiquetas mono en MAYÚSCULAS con tracking muy abierto, hairlines blancas al 10–24 %, iluminación (filamentos y anillos de luz en canvas) como único "color" **[V]** (copy alt-text de las ilustraciones + CSS `box-shadow` con halos blancos).
-- **No usa violeta ni fucsia.** Su único acento cromático es un **coral/rojo** (hue 27) **[V]**. WinSignal v3 sigue su monocromo; su coral se sustituye por el metal verde **solo** en botones de acción (brief CMO v3). No se usa coral.
+- **No usa violeta ni fucsia.** Su único acento cromático es un **coral/rojo** (hue 27) **[V]**. Catchr v3 sigue su monocromo; su coral se sustituye por el metal verde **solo** en botones de acción (brief CMO v3). No se usa coral.
 
 ## 2. Paleta (dark, landing) **[V]**
-| Token Desmodus | oklch | ≈ hex | Equivalente WinSignal |
+| Token Desmodus | oklch | ≈ hex | Equivalente Catchr |
 |---|---|---|---|
 | `--color-landing-paper` | oklch(12% .002 285) | #060606 | `background` #09090B |
 | `--color-landing-paper-raised` | oklch(15.5% .002 285) | #0C0C0D | — |
@@ -34,7 +34,7 @@ Hue neutro 285 (zinc frío) **[V]** coincide con los neutros del brief v2 (#0909
 - Escala fluida: display `clamp(2.5rem, 4vw, 4.75rem)`, h2 `clamp(1.75rem, 3.2vw, 3.5rem)`, body `clamp(1rem, 1.1vw, 1.125rem)`, label `clamp(.6875rem, .78vw, .8125rem)`; medida de texto 68ch.
 - Tracking: titulares −0.02em; labels en mayúsculas +0.09em a +0.38em.
 
-**Decisión WinSignal [I]:** la app usa **Geist** (paquete `geist`, decisión CTO; hoy carga Inter); Geist Mono para cifras. IBM Plex Sans y Martian Mono = opcionales para la landing (post-MVP).
+**Decisión Catchr [I]:** la app usa **Geist** (paquete `geist`, decisión CTO; hoy carga Inter); Geist Mono para cifras. IBM Plex Sans y Martian Mono = opcionales para la landing (post-MVP).
 
 ## 4. Forma, línea y movimiento **[V]**
 - Radios mínimos: control 0.125rem, control landing 0.375rem, panel 0.75rem, pill 999px.
@@ -43,7 +43,7 @@ Hue neutro 285 (zinc frío) **[V]** coincide con los neutros del brief v2 (#0909
 - Movimiento: `--ease-out: cubic-bezier(.16,1,.3,1)`; micro 120 ms, corto 180–220 ms, reveal 720 ms.
 - Layout: frame máx. 120rem, gutter `clamp(1.25rem, 5vw, 6rem)`, header 4.5rem.
 
-## 5. Propuesta para WinSignal (aplicada en tokens v3, brief CMO definitivo)
+## 5. Propuesta para Catchr (aplicada en tokens v3, brief CMO definitivo)
 1. **Dark como `:root`**, sin variante light (CTO). Fondo/sidebar #000, paper (panel) #0A0A0A, card #121212, elevado #1A1A1A, hairline blanco 11 % / 24 %, texto #F5F5F5 / #C4C4C4 / #9A9A9A **[V brief v3]**.
 2. **Monocromo como Desmodus**; jerarquía por luminancia y glows blancos (`shadow-glow-white`). Única excepción cromática: botones de acción en metal verde "Metal Signal" (#E8FF8A → #C8F54A → #8FCE00, texto #09090B) en lugar del coral **[V brief v3]**.
 3. **Labels mono en mayúsculas** (`font-mono text-2xs uppercase tracking-[0.12em] text-muted-foreground`) para cabeceras de tabla y metadatos del ad card: es barato y da el tono "intel" **[I]**. *Opcional; no se incluye en el prompt 10 (fuera de alcance: no toca componentes).*

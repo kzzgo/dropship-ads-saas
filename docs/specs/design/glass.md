@@ -1,4 +1,4 @@
-# Glass — addendum del sistema v3 (WinSignal B/N)
+# Glass — addendum del sistema v3 (Catchr B/N)
 
 > 05/11/2026 · Addendum de `README.md` §4 y `components.md`. **Monocromo:** el cristal es blanco con transparencia sobre negro; los bordes "metal" son **gris/plata**, nunca verdes. El verde metálico sigue siendo **solo** `variant="action"` (y `chart-1`). Nada de violeta.
 > Uso: superficies destacadas (landing, perfil, KPIs hero, modales de marketing). **No** en tablas densas, inputs ni el grid de ads (rendimiento y legibilidad).
@@ -137,17 +137,17 @@ Variantes: `glass glass-subtle` (fondos grandes), `glass glass-strong` (modales/
 
 ## (b) Radar / Pulse Mark de la landing — rediseño  ⚠️ **toca la marca → avisar al CMO**
 
-**Estado actual** (`/workspace/branding/landing-v3/index.html` l. 54–95, `styles.css` l. 248–295, captura `winsignal-v3-01.png`):
+**Estado actual** (`/workspace/branding/landing-v3/index.html` l. 54–95, `styles.css` l. 248–295, captura `catchr-v3-01.png`):
 - 4 anillos con opacidades crecientes 0,10→0,38 y grosores 1–1,5 px que **giran** (48/36/28 s) → demasiado presentes y el giro de un círculo no se percibe (coste sin efecto).
 - Barrido = cuña SVG con `transform-box: fill-box` + `transform-origin: 0 0`: rota sobre la esquina de su caja, no sobre el centro → en la captura aparece como un **triángulo duro que se sale arriba a la izquierda** (bug visual).
-- Glifo central = arcos + línea dibujados a mano, **no** la geometría del Pulse Mark oficial (`winsignal-pulse-mark-mono.svg`), a escala ~170 px con glow: compite con el titular.
+- Glifo central = arcos + línea dibujados a mano, **no** la geometría del Pulse Mark oficial (`catchr-pulse-mark-mono.svg`), a escala ~170 px con glow: compite con el titular.
 - Ticks, blips y glow radial al 22 % pulsando: correcto en intención, algo cargado.
 
 ### Propuesta principal "Quiet Radar" (HTML + CSS autocontenidos)
 Anillos estáticos de 1 px (blanco 6–10 %), barrido `conic-gradient` blanco 0→18 % rotando 7 s alrededor del centro real, glow radial suave, Pulse Mark oficial monocromo centrado con un pulso sutil (escala 1→1,03, 4 s). Todo en CSS/HTML, sin JS.
 
 ```html
-<div class="ws-radar" role="img" aria-label="WinSignal: radar de señales">
+<div class="ws-radar" role="img" aria-label="Catchr: radar de señales">
   <div class="ws-radar__glow"></div>
   <div class="ws-radar__rings"></div>
   <div class="ws-radar__sweep"></div>
@@ -241,7 +241,7 @@ Tamaños: 520 px en desktop, 90vw en móvil; el chip del Pulse Mark es el 22 % (
 Orbe/halo estático con grano (SVG `feTurbulence` en data-URI) y una línea de señal tipo osciloscopio que atraviesa el halo; el Pulse Mark pequeño encima. Movimiento opcional: la traza se "dibuja" una vez (1,6 s) al entrar.
 
 ```html
-<div class="ws-orb" role="img" aria-label="WinSignal: señal">
+<div class="ws-orb" role="img" aria-label="Catchr: señal">
   <div class="ws-orb__halo"></div>
   <div class="ws-orb__grain"></div>
   <svg class="ws-orb__scope" viewBox="0 0 520 120" preserveAspectRatio="none" aria-hidden="true">
@@ -462,8 +462,8 @@ Estados:
 
 Quiet Radar es la versión **aprobada y activa** (ya aplicada en la landing v3). "Halo + osciloscopio" se queda como alternativa documentada, **no activa**. Si `apps/web` ya incluye el radar antiguo, hay que sustituirlo por Quiet Radar.
 
-1. Usa solo la geometría oficial: los paths del SVG mono (`docs/specs/design/logo/winsignal-pulse-mark-mono.svg`) o el SVG inline de §b. No redibujes los arcos a mano.
+1. Usa solo la geometría oficial: los paths del SVG mono (`docs/specs/design/logo/catchr-pulse-mark-mono.svg`) o el SVG inline de §b. No redibujes los arcos a mano.
 2. El mark va en monocromo `#F5F5F5` sobre un chip con gradiente `#1A1A1A→#0A0A0A`. Puede llevar glow blanco.
 3. Nunca tiñas el mark de verde ni de metal: el metal es exclusivo de `variant="action"`.
 4. En el hero, el chip ocupa ~22 % del diámetro del radar y no debe competir con el H1.
-5. El wordmark va aparte y siempre se escribe «WinSignal», con S mayúscula.
+5. El wordmark va aparte y siempre se escribe «Catchr», con C mayúscula y sin «e».

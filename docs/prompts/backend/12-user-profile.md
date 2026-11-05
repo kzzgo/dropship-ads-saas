@@ -1,7 +1,7 @@
 # 12 — Perfil de usuario + business card de cristal + avatares
 
 > Una sola sesión de Claude Code (la lanza el CTO). Rama: `feat/user-profile` desde `origin/main`.
-> Reglas comunes: `docs/prompts/designer/00-README.md` (Next 16: lee `apps/web/AGENTS.md` y `node_modules/next/dist/docs/`; `params`/`searchParams` son Promises; cero hex en JSX/TSX; tokens v3 B/N; verde metálico solo en `variant="action"`; copy en español, **WinSignal** con S mayúscula).
+> Reglas comunes: `docs/prompts/designer/00-README.md` (Next 16: lee `apps/web/AGENTS.md` y `node_modules/next/dist/docs/`; `params`/`searchParams` son Promises; cero hex en JSX/TSX; tokens v3 B/N; verde metálico solo en `variant="action"`; copy en español, **Catchr** con S mayúscula).
 
 ## 1. Migración `supabase/migrations/0011_profiles_card_avatars.sql` (idempotente)
 Añádela también al final de `supabase/schema.sql` (cabecera → `0001..0011`). No edites migraciones anteriores.
@@ -37,5 +37,5 @@ Añádela también al final de `supabase/schema.sql` (cabecera → `0001..0011`)
 ## 4. Tests y criterios
 - Tests de los esquemas zod (casos válidos e inválidos) y del mapeo 23505 → 409 si es fácil de aislar.
 - `cd apps/web && npm run typecheck && npm test && npm run build` en verde; `npm run lint` sin errores nuevos (hoy 5).
-- Grep de marca vacío en `apps/web/src` y `apps/web/public`: `rg -n -i "adradar|winsignal" | rg -v WinSignal`, y sin violetas/fucsias ni lima antiguo.
+- Grep de marca vacío en `apps/web/src` y `apps/web/public`: `rg -n -i "adradar|catchr" | rg -v Catchr`, y sin violetas/fucsias ni lima antiguo.
 - Haz commit en la rama actual solo de tus archivos. No hagas push.
