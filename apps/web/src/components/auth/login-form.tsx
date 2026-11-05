@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Separator } from "@/components/ui/separator";
 import { GoogleIcon } from "@/components/auth/google-icon";
 import { createClient } from "@/lib/supabase/client";
+import { authCallbackUrl, parseSignupPlan } from "@/lib/signup-plan";
 import { isPasswordLoginEnabled, safeNextPath } from "@/lib/password-login";
 import { CELEBRATE_KEY } from "@/lib/login-celebration";
 
@@ -21,6 +22,9 @@ const RESEND_SECONDS = 30;
 export function LoginForm() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const plan = parseSignupPlan(searchParams.get("plan"));
+  const callbackUrl = () =>
+    authCallbackUrl(window.location.origin, { plan, next: searchParams.get("next") });
   const [password, setPassword] = useState("");
   const [pwError, setPwError] = useState<string | null>(null);
   const [email, setEmail] = useState("");
@@ -47,7 +51,11 @@ export function LoginForm() {
     try {
       const { error: authError } = await createClient().auth.signInWithOtp({
         email: email.trim(),
-        options: { emailRedirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+          emailRedirectTo: callbackUrl(),
+          // Queda en auth.users.raw_user_meta_data al crear la cuenta.
+          ...(plan ? { data: { signup_plan: plan } } : {}),
+        },
       });
       if (authError) {
         setError(
@@ -72,7 +80,7 @@ export function LoginForm() {
     try {
       const { error: authError } = await createClient().auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: { redirectTo: callbackUrl() },
       });
       if (authError) {
         setError("No pudimos iniciar sesión con Google. Inténtalo de nuevo.");
@@ -144,6 +152,11 @@ export function LoginForm() {
 
   return (
     <div className="space-y-6">
+      {plan === "waitlist" && (
+        <div className="rounded-lg border bg-muted/40 p-3 text-sm text-foreground" role="status">
+          Estás en la lista de espera. Entra con tu email y te avisamos cuando abramos cupos.
+        </div>
+      )}
       {expired && (
         <div
           className="rounded-lg bg-warning-subtle p-3 text-sm text-foreground"
