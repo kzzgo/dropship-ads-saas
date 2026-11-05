@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { syncGenerationFromKie } from "@/lib/ai/run-generation";
 
-export const runtime = "nodejs";
 
 /**
  * Optional kie callBackUrl target.
