@@ -16,7 +16,7 @@ Archivos de esta carpeta:
 | `README.md` | Esta guía: principios, layout, tipografía, color, estados, accesibilidad, mapa de pantallas + wireframes |
 | `tokens.v4.css` | **Repo (Tailwind v4):** reemplazo completo de `apps/web/src/app/globals.css`, colores oklch, dark en `:root` |
 | `tokens.css` | Referencia v3: variables formato shadcn (HSL sin `hsl()`) |
-| `logo-catchr.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/catchr-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal "Catchr", favicon SVG/PNG/ICO, apple-icon, icon-512 |
+| `logo-catchr.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/catchr-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal `catchr` (+ variante mono `currentColor`), favicon SVG/PNG/ICO, apple-icon, icon-512 |
 | `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
 | `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
