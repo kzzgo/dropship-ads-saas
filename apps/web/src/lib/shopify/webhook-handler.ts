@@ -3,6 +3,7 @@ import { verifyWebhookHmac } from "./hmac";
 import { requireShopifyEnv } from "./env";
 import { createServiceClient } from "@/lib/supabase/server";
 import { normalizeShopDomain } from "./shop-domain";
+import { NULL_TOKEN_COLUMNS } from "./token-store";
 
 export type WebhookKind =
   | "app_uninstalled"
@@ -51,8 +52,7 @@ export async function handleShopifyWebhook(
       await supabase
         .from("shopify_stores")
         .update({
-          access_token_ciphertext: null,
-          access_token_iv: null,
+          ...NULL_TOKEN_COLUMNS,
           uninstalled_at: new Date().toISOString(),
         })
         .eq("shop_domain", shop);

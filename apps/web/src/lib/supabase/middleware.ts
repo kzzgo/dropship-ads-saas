@@ -30,7 +30,15 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   const path = request.nextUrl.pathname;
-  const protectedPaths = ["/dashboard", "/settings"];
+  const protectedPaths = [
+    "/ads",
+    "/billing",
+    "/collections",
+    "/generator",
+    "/products",
+    "/settings",
+    "/shopify",
+  ];
   const isProtected = protectedPaths.some(
     (p) => path === p || path.startsWith(`${p}/`),
   );
@@ -44,7 +52,7 @@ export async function updateSession(request: NextRequest) {
 
   if (path === "/login" && user) {
     const url = request.nextUrl.clone();
-    url.pathname = "/dashboard";
+    url.pathname = "/ads";
     return NextResponse.redirect(url);
   }
 

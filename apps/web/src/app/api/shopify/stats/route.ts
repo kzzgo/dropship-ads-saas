@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { normalizeShopDomain } from "@/lib/shopify/shop-domain";
 import { getUserIdFromRequest } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
-import { decryptAccessToken } from "@/lib/shopify/token-crypto";
+import { decryptTokenColumns } from "@/lib/shopify/token-store";
 import { fetchStoreStats, type StatsRange } from "@/lib/shopify/stats";
 
 /**
@@ -54,7 +54,7 @@ export async function GET(req: NextRequest) {
       );
     }
 
-    const accessToken = decryptAccessToken({
+    const accessToken = decryptTokenColumns({
       access_token_ciphertext: data.access_token_ciphertext,
       access_token_iv: data.access_token_iv,
       key_version: data.key_version,
