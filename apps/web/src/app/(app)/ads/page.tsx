@@ -9,7 +9,7 @@ import { AdFiltersPanel } from "@/components/ads/ad-filters";
 import { AdsMobileFilters } from "@/components/ads/ads-mobile-filters";
 import { AdsPagination } from "@/components/ads/ads-pagination";
 import { Button } from "@/components/ui/button";
-import { listAdvertisers, listAds, listCollections, parseAdFilters } from "@/lib/data";
+import { listAdvertisersByPageIds, listAds, listCollections, parseAdFilters } from "@/lib/data";
 import AdsLoading from "./loading";
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>;
@@ -19,11 +19,8 @@ const FILTER_KEYS = ["q", "countries", "platforms", "format", "niche", "cta", "s
 async function AdsExplorer({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const filters = parseAdFilters(params);
-  const [result, advertisers, collections] = await Promise.all([
-    listAds(filters),
-    listAdvertisers(),
-    listCollections(),
-  ]);
+  const [result, collections] = await Promise.all([listAds(filters), listCollections()]);
+  const advertisers = await listAdvertisersByPageIds(result.items.map((a) => a.page_id));
   const advertiserById = new Map(advertisers.map((a) => [a.id, a]));
   const activeCount = FILTER_KEYS.filter((k) => {
     const v = params[k];

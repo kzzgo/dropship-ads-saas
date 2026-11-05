@@ -7,7 +7,7 @@ import { CollectionDetailActions } from "@/components/collections/collection-det
 import { EmptyState } from "@/components/layout/empty-state";
 import { PageHeader } from "@/components/layout/page-header";
 import { Button } from "@/components/ui/button";
-import { getAdById, getCollectionById, listAdvertisers, listCollections } from "@/lib/data";
+import { getAdById, getCollectionById, listAdvertisersByPageIds, listCollections } from "@/lib/data";
 import CollectionsLoading from "../loading";
 
 async function CollectionDetail({ params }: { params: Promise<{ id: string }> }) {
@@ -15,12 +15,12 @@ async function CollectionDetail({ params }: { params: Promise<{ id: string }> })
   const collection = await getCollectionById(id);
   if (!collection) notFound();
 
-  const [ads, advertisers, collections] = await Promise.all([
+  const [ads, collections] = await Promise.all([
     Promise.all(collection.adIds.map((adId) => getAdById(adId))),
-    listAdvertisers(),
     listCollections(),
   ]);
   const items = ads.filter((a): a is NonNullable<typeof a> => a !== null);
+  const advertisers = await listAdvertisersByPageIds(items.map((a) => a.page_id));
   const advertiserById = new Map(advertisers.map((a) => [a.id, a]));
 
   return (
