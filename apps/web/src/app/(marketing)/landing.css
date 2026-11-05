@@ -1,39 +1,368 @@
-/* Landing Catchr v4 minimal — solo lo que Tailwind no cubre. */
+/* Landing Catchr v4 — motion. Solo transform/opacity (+ blur puntual en reveal). */
 
-/* Reveal: SSR visible; solo se oculta si JS lo arma (ver fx/reveal.tsx).
-   ?reveal=1 lo desarma en el cliente. */
-[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(16px);
+.ws-landing {
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
 }
-[data-reveal="in"] {
-  opacity: 1;
-  transform: none;
+
+/* ---------- Reveals (SSR visible; se arma desde fx/reveal.tsx) ---------- */
+.ws-item {
   transition:
-    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity 900ms var(--ease) calc(var(--i, 0) * 90ms),
+    transform 900ms var(--ease) calc(var(--i, 0) * 90ms),
+    filter 900ms var(--ease) calc(var(--i, 0) * 90ms);
+}
+[data-reveal="hidden"] .ws-item {
+  opacity: 0;
+  transform: translate3d(0, 28px, 0);
+  filter: blur(10px);
 }
 
-/* 2 anillos estáticos detrás del titular (blanco 6 %) */
-.ws-rings {
-  --d: min(420px, 70vw);
+.ws-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
+}
+.ws-word-i {
+  display: inline-block;
+  transition: transform 1000ms var(--ease) calc(var(--i, 0) * 80ms + 120ms);
+}
+[data-reveal="hidden"] .ws-word-i {
+  transform: translate3d(0, 112%, 0);
+}
+
+.ws-line {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(245, 245, 255, 0.5), rgba(245, 245, 255, 0));
+  transform-origin: left;
+  transition: transform 1400ms var(--ease) 300ms;
+}
+[data-reveal="hidden"] .ws-line {
+  transform: scaleX(0);
+}
+
+/* ---------- Hover: glow que sigue al cursor + magnetismo ---------- */
+.ws-fx {
+  position: relative;
+  display: inline-flex;
+  transition: transform 380ms var(--ease);
+}
+div.ws-fx {
+  display: block;
+}
+.ws-fx-glow {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle, rgba(245, 247, 255, 0.2), rgba(245, 247, 255, 0) 65%);
+  transition: opacity 300ms ease;
+  will-change: transform;
+}
+.ws-fx:hover > .ws-fx-glow {
+  opacity: 1;
+}
+.ws-fx > :not(.ws-fx-glow) {
+  position: relative;
+  z-index: 1;
+}
+.ws-card {
+  position: relative;
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.015);
+  transition:
+    border-color 400ms ease,
+    background-color 400ms ease,
+    transform 500ms var(--ease);
+}
+.ws-card:hover {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.03);
+}
+.ws-card > .ws-line {
+  z-index: 1;
+}
+.ws-bullet {
+  position: relative;
+  padding-left: 1.4rem;
+  transition:
+    color 250ms ease,
+    transform 350ms var(--ease);
+}
+.ws-bullet::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0.78em;
+  width: 0.6rem;
+  height: 1px;
+  background: rgba(245, 245, 255, 0.5);
+  transform-origin: left;
+  transition: transform 350ms var(--ease);
+}
+.ws-bullet:hover {
+  color: #fff;
+  transform: translate3d(4px, 0, 0);
+}
+.ws-bullet:hover::before {
+  transform: scaleX(1.8);
+}
+.ws-arrow span {
+  display: inline-block;
+  margin-left: 0.4rem;
+  transition: transform 350ms var(--ease);
+}
+.ws-arrow:hover span {
+  transform: translate3d(5px, 0, 0);
+}
+.ws-underline {
+  position: relative;
+}
+.ws-underline::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px 0;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 350ms var(--ease);
+}
+.ws-underline:hover::after {
+  transform: scaleX(1);
+}
+
+/* ---------- Hero ---------- */
+.ws-ribbons {
+  -webkit-mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 48%);
+  mask-image: linear-gradient(90deg, rgba(0, 0, 0, 0.3), #000 48%);
+  will-change: transform, opacity;
+}
+@media (max-width: 767px) {
+  .ws-ribbons {
+    -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), #000 45%);
+    mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.35), #000 45%);
+  }
+}
+.ws-hint {
+  position: absolute;
+  bottom: 1.75rem;
+  left: 50%;
+  width: 1px;
+  height: 44px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+.ws-hint span {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.85);
+  animation: ws-hint 2.4s var(--ease) infinite;
+}
+@keyframes ws-hint {
+  0% { transform: translate3d(0, -100%, 0); }
+  60%, 100% { transform: translate3d(0, 100%, 0); }
+}
+
+/* ---------- Producto: sticky guiado por scroll ---------- */
+.ws-stage {
+  --v0: 1; --v1: 1; --v2: 1;
+  --o0: 0; --o1: 0; --o2: 0;
+  --g0: 1; --g1: 1; --g2: 1;
+}
+.ws-pin .ws-steps {
+  display: grid;
+  gap: clamp(3rem, 8vh, 5rem);
+}
+.ws-pin .ws-visual {
+  display: none;
+}
+.ws-pin .ws-tick {
+  display: none;
+}
+.ws-mask {
+  overflow: hidden;
+  padding-bottom: 0.14em;
+  margin-bottom: -0.14em;
+}
+.ws-mask-i {
+  display: inline-block;
+}
+
+.ws-pin[data-mode="pinned"] {
+  height: 360svh;
+}
+.ws-pin[data-mode="pinned"] .ws-stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+}
+.ws-pin[data-mode="pinned"] .ws-pin-grid {
+  padding-block: 4rem;
+}
+.ws-pin[data-mode="pinned"] .ws-steps {
+  display: grid;
+  gap: 0;
+  height: 17rem;
+}
+.ws-pin[data-mode="pinned"] .ws-step {
+  grid-area: 1 / 1;
+  opacity: var(--v);
+  transform: translate3d(0, calc(var(--o) * -70px), 0);
+  will-change: transform, opacity;
+}
+.ws-pin[data-mode="pinned"] .ws-mask-i {
+  transform: translate3d(0, calc((1 - var(--v)) * 115%), 0);
+  will-change: transform;
+}
+.ws-pin[data-mode="pinned"] .ws-tick {
+  display: block;
+  width: 7rem;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.ws-tick > span {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform-origin: left;
+  transform: scaleX(var(--g));
+}
+.ws-pin[data-mode="pinned"] .ws-visual {
+  display: block;
+  position: relative;
+  width: 100%;
+  max-width: 28rem;
+  aspect-ratio: 1 / 0.86;
+  justify-self: end;
+}
+.ws-frame {
+  position: absolute;
+  inset: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 1.25rem;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+  opacity: var(--v);
+  transform: translate3d(0, calc(var(--o) * -48px), 0) scale(calc(0.94 + var(--v) * 0.06));
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.ws-cap {
+  margin-bottom: 1.5rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+}
+.ws-bar {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08));
+  transform-origin: bottom;
+  transform: scaleY(calc(var(--h) * (0.08 + 0.92 * clamp(0, var(--g) * 1.4 - var(--k) * 0.04, 1))));
+  border-radius: 2px 2px 0 0;
+}
+.ws-scan {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 1px;
+  background: linear-gradient(180deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+  transform: translate3d(calc(var(--g) * 26rem), 0, 0);
+}
+.ws-meter {
+  display: block;
+  margin-top: 1.5rem;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.ws-meter > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.3), #fff);
+  transform-origin: left;
+  transform: scaleX(calc(var(--g) * 0.87));
+}
+.ws-fan {
+  position: relative;
+  height: 10rem;
+  margin-top: 1rem;
+}
+.ws-fan-card {
+  position: absolute;
+  inset: 0 18% auto 18%;
+  height: 8rem;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0.9rem;
+  background: rgba(10, 10, 12, 0.92);
+  transform: translate3d(
+      calc(var(--g) * (var(--k) - 1) * 2.4rem),
+      calc(var(--g) * var(--k) * 1.6rem),
+      0
+    )
+    rotate(calc(var(--g) * (var(--k) - 1) * 5deg));
+}
+.ws-fan-card i {
+  display: block;
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.16);
+}
+.ws-fan-card i:first-child {
+  width: 45%;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+/* ---------- CTA final: eco del orb ---------- */
+.ws-orb {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: var(--d);
+  width: min(34rem, 90vw);
   aspect-ratio: 1;
-  translate: -50% -50%;
-  pointer-events: none;
+  margin: calc(min(34rem, 90vw) / -2) 0 0 calc(min(34rem, 90vw) / -2);
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(245, 247, 255, 0.1), rgba(245, 247, 255, 0) 62%);
+  animation: ws-breathe 5.5s ease-in-out infinite;
 }
-
-.ws-rings::after {
+.ws-orb::before,
+.ws-orb::after {
   content: "";
   position: absolute;
-  inset: -22%;
+  inset: 22%;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(245, 247, 255, 0.1);
+}
+.ws-orb::after {
+  inset: 8%;
+  border-color: rgba(245, 247, 255, 0.05);
+}
+@keyframes ws-breathe {
+  0%, 100% { transform: scale(1); opacity: 0.7; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+
+.ws-nav {
+  animation: ws-fade 1200ms var(--ease) both;
+}
+@keyframes ws-fade {
+  from { opacity: 0; transform: translate3d(0, -8px, 0); }
 }
 
 html:has(.ws-landing) { scroll-behavior: smooth; }
@@ -42,7 +371,9 @@ html:has(.ws-landing) { scroll-behavior: smooth; }
   .ws-landing *, .ws-landing *::before, .ws-landing *::after {
     animation: none !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
   html:has(.ws-landing) { scroll-behavior: auto; }
-  [data-reveal] { opacity: 1 !important; transform: none !important; }
+  .ws-item, .ws-word-i, .ws-line { opacity: 1 !important; transform: none !important; filter: none !important; }
+  .ws-fx { transform: none !important; }
 }

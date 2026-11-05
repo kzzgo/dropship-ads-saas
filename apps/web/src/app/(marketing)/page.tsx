@@ -2,8 +2,9 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import { MarketingNav } from "@/components/marketing/nav";
 import { Hero } from "@/components/marketing/hero";
-import { CtaFooter, Precios, Producto } from "@/components/marketing/sections";
-import { WaveField } from "@/components/marketing/wave-field";
+import { CtaFooter, Precios } from "@/components/marketing/sections";
+import { Producto } from "@/components/marketing/producto";
+import { ScrollProgress } from "@/components/marketing/fx/scroll-fx";
 import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
@@ -45,7 +46,7 @@ export default function LandingPage() {
       <Suspense fallback={<MarketingNav signedIn={false} />}>
         <NavWithSession />
       </Suspense>
-      <WaveField />
+      <ScrollProgress />
       <main id="top" className="relative z-1">
         <Hero />
         <Producto />
