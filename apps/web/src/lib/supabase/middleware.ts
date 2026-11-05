@@ -50,7 +50,8 @@ export async function updateSession(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  if (path === "/login" && user) {
+  // Con sesión, la landing (/) y /login llevan al panel.
+  if ((path === "/" || path === "/login") && user) {
     const url = request.nextUrl.clone();
     url.pathname = "/ads";
     return NextResponse.redirect(url);
