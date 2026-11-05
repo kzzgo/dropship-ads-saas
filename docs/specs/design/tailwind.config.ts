@@ -4,12 +4,12 @@ import { fontFamily } from "tailwindcss/defaultTheme";
 /**
  * Tailwind v3 (shadcn/ui "new-york"). Todos los colores salen de tokens.css.
  * Tailwind v4: ver README §10 (bloque @theme inline equivalente).
- * Fuentes: cargar con next/font → variables --font-inter / --font-geist-mono.
+ * Fuentes: cargar con next/font → variables --font-geist-sans / --font-geist-mono.
  */
 const hsl = (v: string) => `hsl(var(--${v}) / <alpha-value>)`;
 
 const config: Config = {
-  darkMode: ["class"],
+  darkMode: ["class"], // sin uso: dark es :root (no se añade clase .dark)
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     container: { center: true, padding: "1.5rem", screens: { "2xl": "1440px" } },
@@ -32,11 +32,12 @@ const config: Config = {
         brand: {
           DEFAULT: hsl("brand"),
           foreground: hsl("brand-foreground"),
+          hover: hsl("brand-hover"),
           lime: hsl("brand-lime"),
           "lime-foreground": hsl("brand-lime-foreground"),
-          bright: hsl("brand-green-bright"),
-          neon: hsl("brand-green-neon"),
-          soft: hsl("brand-lime-soft"),
+          bright: hsl("brand-bright"),
+          neon: hsl("brand-neon"),
+          soft: hsl("brand-soft"),
           subtle: hsl("brand-subtle"),
         },
         success: { DEFAULT: hsl("success"), foreground: hsl("success-foreground"), subtle: hsl("success-subtle"), strong: hsl("success-strong") },
@@ -69,8 +70,8 @@ const config: Config = {
         },
       },
       fontFamily: {
-        sans: ["var(--font-inter)", "Inter", ...fontFamily.sans],
-        display: ["var(--font-inter)", "Inter", ...fontFamily.sans],
+        sans: ["var(--font-geist-sans)", "Geist", ...fontFamily.sans],
+        display: ["var(--font-geist-sans)", "Geist", "Satoshi", ...fontFamily.sans],
         mono: ["var(--font-geist-mono)", "Geist Mono", ...fontFamily.mono],
       },
       fontSize: {
@@ -109,7 +110,7 @@ const config: Config = {
       },
       backgroundImage: {
         "brand-gradient": "linear-gradient(90deg, hsl(var(--brand-gradient-from)), hsl(var(--brand-gradient-to)))",
-        "logo-gradient": "linear-gradient(90deg, hsl(var(--brand-green-bright)), hsl(var(--brand-lime-soft)))",
+        "logo-gradient": "linear-gradient(135deg, hsl(var(--brand-gradient-from)), hsl(var(--brand-gradient-to)))",
         "chart-fill": "linear-gradient(180deg, hsl(var(--chart-1) / 0.25), hsl(var(--chart-1) / 0))",
       },
       keyframes: {

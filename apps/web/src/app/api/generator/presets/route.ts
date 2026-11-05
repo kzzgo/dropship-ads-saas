@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parsePresetMarkdown } from "@/lib/ai/parse-preset";
 
-export const runtime = "nodejs";
 
 async function requireUser() {
   const supabase = await createClient();

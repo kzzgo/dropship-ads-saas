@@ -1,146 +1,121 @@
 /* =====================================================================
-   Design tokens v1 — SaaS de inteligencia ecom (réplica provisional TrendTrack)
-   Formato shadcn/ui: valores HSL sin "hsl()" → usar como hsl(var(--token)).
-   REBRANDING: cambia SOLO el bloque "MARCA" (y opcionalmente las fuentes).
-   Leyenda:  [V] = verificado en CSS de app.trendtrack.io / trendtrack.io
-             [P] = medido por píxel en capturas oficiales
-             [I] = inferido / decisión de diseño
+   tokens.css — Winsignal × Desmodus dark (brief v2) · formato shadcn v3
+   HSL SIN hsl() (se consume como hsl(var(--x) / <alpha>) en tailwind.config.ts).
+   Referencia v3: el repo (Tailwind v4, oklch) usa tokens.v4.css.
+   · Dark es :root. El MVP no tiene variante light ni clase .dark.
+   · HSL calculado desde el hex con los decimales necesarios para volver
+     exactamente al hex (los valores enteros del brief se desvían ±1).
    ===================================================================== */
 
 @layer base {
   :root {
-    /* ---------- MARCA (único sitio a tocar en el rebranding) ---------- */
-    --brand: 107 98% 40%;              /* #2DCA02 [V] = --primary de la app */
-    --brand-foreground: 0 0% 0%;       /* texto sobre verde [V] (60 0% 0%) */
-    --brand-lime: 83 100% 50%;         /* #9CFD00 [V] brand--green-lt / from-[#9CFD00] */
-    --brand-lime-foreground: 240 3% 10%;
-    --brand-green-bright: 108 98% 65%; /* #72FD4E [V] logo stop 1 */
-    --brand-green-neon: 133 100% 48%;  /* #00F537 [V] to-[#00F537] */
-    --brand-lime-soft: 83 99% 57%;     /* #AAFE24 [V] logo stop 2 */
-    --brand-gradient-from: 83 100% 50%;   /* #9CFD00 [V] */
-    --brand-gradient-to: 133 100% 48%;    /* #00F537 [V] */
-    --brand-subtle: 104 70% 95%;       /* #EDFBE8 [I] fondos "Saved", banners */
-    --brand-ring: 107 98% 40%;
+    color-scheme: dark;
+    /* ---------- MARCA — Winsignal × Desmodus dark (brief v2) · único bloque a tocar en un rebrand ---------- */
+    --brand: 271 91% 65%; /* #A855F7 — primary violeta */
+    --brand-foreground: 240 10% 4%; /* #09090B — tinta oscura: 5,03:1 sobre #A855F7 (blanco = 3,96:1, no AA) */
+    --brand-hover: 270 95.2% 75.3%; /* #C084FC — hover CTA (aclara en dark) · #09090B 7,53:1 */
+    --brand-lime: 292 91.4% 72.5%; /* #E879F9 — acento fucsia (nombre heredado de la lima) · upsell/"Nuevo" */
+    --brand-lime-foreground: 240 10% 4%; /* #09090B — 8,09:1 sobre #E879F9 */
+    --brand-bright: 270 95.2% 75.3%; /* #C084FC — violeta claro: texto/icono de marca sobre negro (7,53:1) */
+    --brand-neon: 328.6 85.5% 70.2%; /* #F472B6 — rosa (extremo del gradiente) */
+    --brand-soft: 267 45.5% 17.3%; /* #2A1840 — violeta tintado más fuerte que subtle (hover de chips) */
+    --brand-subtle: 268.6 39.6% 10.4%; /* #1A1025 — fondos "Saved", banners, chips activos */
+    --brand-ring: var(--brand); /* #A855F7 · 5,03:1 sobre canvas */
+    --brand-gradient-from: 258.3 89.5% 66.3%; /* #8B5CF6 — gradiente 135° (logo, tile, marketing) */
+    --brand-gradient-to: var(--brand-neon); /* #F472B6 */
+    --logo-gradient-from: var(--brand-gradient-from);
+    --logo-gradient-to: var(--brand-gradient-to);
 
-    /* ---------- Superficies (light, por defecto) [V] shadcn :root app ---------- */
-    --background: 0 0% 100%;           /* #FFFFFF [V] */
-    --foreground: 240 3% 10%;          /* #19191B [V] */
-    --canvas: 60 11% 96%;               /* #F7F7F5 [P] fondo área de contenido (layout 2026) */
-    --card: 0 0% 100%;                 /* [V] */
-    --card-foreground: 20 14.3% 4.1%;  /* #0C0A09 [V] */
-    --popover: 0 0% 100%;              /* [V] */
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: var(--brand);           /* [V] 107 98% 40% */
+    /* ---------- Superficies — dark es :root (no hay variante light en el MVP) ---------- */
+    --background: 240 10% 4%; /* #09090B — canvas */
+    --foreground: 0 0% 98%; /* #FAFAFA — 19,06:1 sobre canvas */
+    --canvas: 240 10% 4%; /* #09090B */
+    --card: 240 5.3% 7.5%; /* #121214 — surface */
+    --card-foreground: 0 0% 98%; /* #FAFAFA */
+    --popover: 240 10% 12%; /* #1C1C22 — surface elevated */
+    --popover-foreground: 0 0% 98%; /* #FAFAFA */
+    --primary: var(--brand);
     --primary-foreground: var(--brand-foreground);
-    --secondary: 60 4.8% 95.9%;        /* #F5F5F4 [V] */
-    --secondary-foreground: 24 9.8% 10%; /* #1C1917 [V] */
-    --muted: 60 4.8% 95.9%;            /* #F5F5F4 [V] */
-    --muted-foreground: 25 5.3% 44.7%; /* #78716C [V] */
-    --accent: 240 5% 96%;              /* #F4F4F5 [V] */
-    --accent-foreground: 24 9.8% 10%;  /* [V] */
-    --destructive: 0 84.2% 60.2%;      /* #EF4444 [V] */
-    --destructive-foreground: 60 9.1% 97.8%; /* [V] */
-    --border: 20 5.9% 90%;             /* #E7E5E4 [V] */
-    --input: 20 5.9% 90%;              /* [V] */
-    --ring: 20 14.3% 4.1%;             /* [V] */
-    --radius: 0.5rem;                  /* 8px [V] */
+    --secondary: 240 10% 12%; /* #1C1C22 */
+    --secondary-foreground: 0 0% 98%; /* #FAFAFA */
+    --muted: 240 10% 12%; /* #1C1C22 */
+    --muted-foreground: 240 5% 65%; /* #A1A1AA — 7,76:1 canvas · 6,62:1 sobre muted */
+    --accent: 240 10% 12%; /* #1C1C22 — hover neutro shadcn (no es el acento fucsia) */
+    --accent-foreground: 0 0% 98%; /* #FAFAFA */
+    --destructive: 0 84.2% 60.2%; /* #EF4444 */
+    --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+    --border: 240 4% 16%; /* #27272A */
+    --input: 240 4% 16%; /* #27272A */
+    --ring: var(--brand-ring);
+    --inverse: 0 0% 98%; /* #FAFAFA — chip activo / "Más filtros" */
+    --inverse-foreground: 240 10% 4%; /* #09090B */
 
-    /* ---------- Inversa / primario neutro (botón negro "More Filters", chip activo) ---------- */
-    --inverse: 240 3% 10%;             /* #19191B [P] */
-    --inverse-foreground: 0 0% 100%;
+    /* ---------- Semánticos (tonos intactos; *-subtle oscurecidos para fondo negro) ---------- */
+    --success: 142.1 70.6% 45.3%; /* #22C55E */
+    --success-foreground: 240 10% 4%; /* #09090B */
+    --success-subtle: 144.4 47.4% 11.2%; /* #0F2A1A */
+    --success-strong: 142 69% 58%; /* #4ADE80 — texto de Δ positivo sobre dark */
+    --danger: 358.5 87.3% 62.9%; /* #F34E52 */
+    --danger-subtle: 353.6 43.8% 12.5%; /* #2E1215 */
+    --warning: 37.7 92.1% 50.2%; /* #F59E0B */
+    --warning-subtle: 39 69% 10%; /* #2B1F08 */
+    --info: 211.3 100% 50%; /* #007AFF */
+    --info-subtle: 218 55% 13%; /* #0F1C33 */
+    --promo: 24.6 95% 53.1%; /* #F97316 */
 
-    /* ---------- Semánticos ---------- */
-    --success: 142 71% 45%;            /* #22C55E [I] punto "activo", Δ positivo */
-    --success-foreground: 0 0% 100%;
-    --success-subtle: 141 79% 85%;     /* #BBF7D0 [V] system--green-200 → badge +% */
-    --success-strong: 142 76% 36%;     /* #16A34A [V] system--green */
-    --danger: 359 87% 63%;             /* #F34E52 [V] system--red, sparkline/Δ negativo */
-    --danger-subtle: 0 93% 94%;        /* #FEE2E2 [I] badge −% */
-    --warning: 38 92% 50%;             /* #F59E0B [I] */
-    --warning-subtle: 48 96% 89%;      /* #FEF3C7 [I] */
-    --info: 211 100% 50%;              /* #007AFF [V] system--blue */
-    --info-subtle: 214 95% 93%;        /* #DBEAFE [I] */
-    --promo: 25 95% 53%;               /* #F97316 [V] naranja "Q4 Replay"/fuego */
+    /* ---------- Plataformas (intactas) ---------- */
+    --platform-meta: 217.2 100% 51.6%; /* #0866FF */
+    --platform-facebook: 213.9 89.3% 52.2%; /* #1877F2 */
+    --platform-instagram: 348.7 75.2% 57.3%; /* #E4405F */
+    --platform-tiktok-red: 348.3 99.1% 58.4%; /* #FE2C55 */
+    --platform-tiktok-cyan: 178.3 90.4% 55.1%; /* #25F4EE */
+    --platform-google: 217.4 89% 60.8%; /* #4285F4 */
+    --platform-shopify: 81 48.4% 51.4%; /* #95BF47 */
 
-    /* ---------- Plataformas publicitarias ---------- */
-    --platform-meta: 217 100% 52%;     /* #0866FF [I] color oficial Meta */
-    --platform-tiktok-red: 348 99% 58%;  /* #FE2C55 [V] bg-[#FE2C55] */
-    --platform-tiktok-cyan: 178 90% 55%; /* #25F4EE [V] bg-[#25F4EE] */
-    --platform-google: 217 89% 61%;    /* #4285F4 [I] */
-    --platform-shopify: 81 48% 51%;    /* #95BF47 [I] color oficial Shopify */
-    --platform-pinterest: 351 100% 45%;/* #E60023 [I] */
+    /* ---------- Charts (dependen de marca) ---------- */
+    --chart-1: var(--brand); /* #A855F7 */
+    --chart-2: var(--brand-lime); /* #E879F9 */
+    --chart-3: 258.3 89.5% 66.3%; /* #8B5CF6 */
+    --chart-4: 328.6 85.5% 70.2%; /* #F472B6 */
+    --chart-5: 240 4% 46%; /* #71717A — neutro */
+    --chart-up: var(--success);
+    --chart-down: var(--danger);
 
-    /* ---------- Charts [V] valores de la app ---------- */
-    --chart-1: 107 98% 40%;  /* #2DCA02 */
-    --chart-2: 173 58% 39%;  /* #2A9D8F */
-    --chart-3: 108 98% 37%;  /* #2DBA02 */
-    --chart-4: 108 98% 24%;  /* #1D7A01 */
-    --chart-5: 108 98% 10%;  /* #0C3300 */
-    --chart-up: 142 71% 45%;   /* sparkline verde [P] */
-    --chart-down: 359 87% 63%; /* sparkline rojo [P] */
-
-    /* ---------- Sidebar (oscuro en ambos modos) [P] ---------- */
-    --sidebar-background: 0 0% 0%;        /* #000000 [P] layout clásico; #161616 en rail 2026 */
-    --sidebar-foreground: 0 0% 100%;      /* items activos */
-    --sidebar-muted-foreground: 0 0% 64%; /* #A3A3A3 [I] títulos de sección y items inactivos */
+    /* ---------- Sidebar (negro) ---------- */
+    --sidebar-background: 0 0% 0%; /* #000000 */
+    --sidebar-foreground: 0 0% 98%; /* #FAFAFA */
+    --sidebar-muted-foreground: 240 5% 65%; /* #A1A1AA */
     --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 14%;           /* #232323 [P] fondo item activo/hover */
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 100% / 0.06;   /* [V] alpha--white-6 */
+    --sidebar-primary-foreground: var(--brand-foreground);
+    --sidebar-accent: 240 10% 12%; /* #1C1C22 — item activo/hover */
+    --sidebar-accent-foreground: 0 0% 98%; /* #FAFAFA */
+    --sidebar-border: 0 0% 100% / 0.06; /* #FFFFFF / 0.06 */
     --sidebar-ring: var(--brand);
 
-    /* ---------- Layout ---------- */
-    --sidebar-width: 15rem;          /* 240px [P] */
-    --sidebar-width-collapsed: 4.5rem; /* 72px [P] icon rail */
-    --topbar-height: 3.5rem;         /* 56px [P] */
-    --content-inset: 0.5rem;         /* 8px: panel blanco flotante sobre sidebar negro [P] */
-    --content-radius: 1rem;          /* 16px [P] */
+    --radius: 0.5rem;
 
-    /* ---------- Sombras ---------- */
-    --shadow-xs: 0 1px 2px 0 rgb(15 15 16 / 0.05);                 /* [I] */
-    --shadow-card: 0 0 0 1px rgb(15 15 16 / 0.06), 0 1px 3px rgb(15 15 16 / 0.06); /* [I] basado en alpha--dark-6 [V] */
-    --shadow-pop: 0 8px 24px -4px rgb(15 15 16 / 0.12), 0 0 0 1px rgb(15 15 16 / 0.06); /* [I] */
-    --shadow-glow-brand: 0 0 0 4px hsl(107 98% 40% / 0.15);        /* [I] focus verde */
+    /* ---------- Layout ---------- */
+    --sidebar-width: 15rem;            /* 240px */
+    --sidebar-width-collapsed: 4.5rem; /* 72px */
+    --topbar-height: 3.5rem;           /* 56px */
+    --content-inset: 0.5rem;           /* panel flotante sobre sidebar negro */
+    --content-radius: 1rem;
+
+    /* ---------- Sombras (dark) ---------- */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-pop: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+    --shadow-glow-brand: 0 0 0 4px hsl(271 91% 65% / 0.25);
 
     /* ---------- Tipografía ---------- */
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;        /* [V] app usa Inter */
-    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;    /* [I] web usa Instrument Sans 600 [V] */
-    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* [V] web usa Geist Mono */
+    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;        /* fuente actual de apps/web (se mantiene) */
+    --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;     /* display/marketing (Desmodus usa Geist Variable) */
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* opcional: "Martian Mono" para métricas */
   }
+}
 
-  /* Modo oscuro — valores [V] del .dark de la app (excepto brand). Opcional en MVP. */
-  .dark {
-    --background: 240 3% 10%;          /* #19191B */
-    --foreground: 0 0% 100%;
-    --canvas: 240 4% 7%;               /* #111113 [I] */
-    --card: 240 3% 10%;
-    --card-foreground: 0 0% 100%;
-    --popover: 240 3% 10%;
-    --popover-foreground: 0 0% 100%;
-    --primary: var(--brand);           /* [I] la app usa blanco; mantenemos verde para coherencia */
-    --primary-foreground: var(--brand-foreground);
-    --secondary: 240 3% 20%;           /* #323235 */
-    --secondary-foreground: 0 0% 100%;
-    --muted: 240 3% 20%;
-    --muted-foreground: 240 5% 64.9%;  /* #A1A1AA */
-    --accent: 240 3% 20%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 240 3% 20%;
-    --input: 240 3% 20%;
-    --ring: 240 4.9% 83.9%;
-    --inverse: 0 0% 100%;
-    --inverse-foreground: 240 3% 10%;
-    --brand-subtle: 107 60% 12%;
-    --success-subtle: 142 60% 15%;
-    --danger-subtle: 0 60% 18%;
-    --chart-1: 107 98% 40%;
-  }
-
+@layer base {
   * { @apply border-border; }
-  html { font-feature-settings: "cv11", "ss01"; }
   body { @apply bg-background text-foreground antialiased; font-family: var(--font-sans); }
   .tabular { font-variant-numeric: tabular-nums; }
 }
