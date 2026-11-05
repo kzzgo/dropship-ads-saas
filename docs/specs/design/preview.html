@@ -2,110 +2,114 @@
 <html lang="es">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sistema de diseño v1 — preview</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Geist+Mono&display=swap" rel="stylesheet">
+<title>Winsignal — sistema de diseño v2 (dark) — preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono&display=swap" rel="stylesheet">
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
 <style>:root{
-    /* ---------- MARCA (único sitio a tocar en el rebranding) ---------- */
-    --brand: 107 98% 40%;              /* #2DCA02 [V] = --primary de la app */
-    --brand-foreground: 0 0% 0%;       /* texto sobre verde [V] (60 0% 0%) */
-    --brand-lime: 83 100% 50%;         /* #9CFD00 [V] brand--green-lt / from-[#9CFD00] */
-    --brand-lime-foreground: 240 3% 10%;
-    --brand-green-bright: 108 98% 65%; /* #72FD4E [V] logo stop 1 */
-    --brand-green-neon: 133 100% 48%;  /* #00F537 [V] to-[#00F537] */
-    --brand-lime-soft: 83 99% 57%;     /* #AAFE24 [V] logo stop 2 */
-    --brand-gradient-from: 83 100% 50%;   /* #9CFD00 [V] */
-    --brand-gradient-to: 133 100% 48%;    /* #00F537 [V] */
-    --brand-subtle: 104 70% 95%;       /* #EDFBE8 [I] fondos "Saved", banners */
-    --brand-ring: 107 98% 40%;
+    color-scheme: dark;
+    /* ---------- MARCA — Winsignal × Desmodus dark (brief v2) · único bloque a tocar en un rebrand ---------- */
+    --brand: 271 91% 65%; /* #A855F7 — primary violeta */
+    --brand-foreground: 240 10% 4%; /* #09090B — tinta oscura: 5,03:1 sobre #A855F7 (blanco = 3,96:1, no AA) */
+    --brand-hover: 270 95.2% 75.3%; /* #C084FC — hover CTA (aclara en dark) · #09090B 7,53:1 */
+    --brand-lime: 292 91.4% 72.5%; /* #E879F9 — acento fucsia (nombre heredado de la lima) · upsell/"Nuevo" */
+    --brand-lime-foreground: 240 10% 4%; /* #09090B — 8,09:1 sobre #E879F9 */
+    --brand-bright: 270 95.2% 75.3%; /* #C084FC — violeta claro: texto/icono de marca sobre negro (7,53:1) */
+    --brand-neon: 328.6 85.5% 70.2%; /* #F472B6 — rosa (extremo del gradiente) */
+    --brand-soft: 267 45.5% 17.3%; /* #2A1840 — violeta tintado más fuerte que subtle (hover de chips) */
+    --brand-subtle: 268.6 39.6% 10.4%; /* #1A1025 — fondos "Saved", banners, chips activos */
+    --brand-ring: var(--brand); /* #A855F7 · 5,03:1 sobre canvas */
+    --brand-gradient-from: 258.3 89.5% 66.3%; /* #8B5CF6 — gradiente 135° (logo, tile, marketing) */
+    --brand-gradient-to: var(--brand-neon); /* #F472B6 */
+    --logo-gradient-from: var(--brand-gradient-from);
+    --logo-gradient-to: var(--brand-gradient-to);
 
-    /* ---------- Superficies (light, por defecto) [V] shadcn :root app ---------- */
-    --background: 0 0% 100%;           /* #FFFFFF [V] */
-    --foreground: 240 3% 10%;          /* #19191B [V] */
-    --canvas: 60 11% 96%;               /* #F7F7F5 [P] fondo área de contenido (layout 2026) */
-    --card: 0 0% 100%;                 /* [V] */
-    --card-foreground: 20 14.3% 4.1%;  /* #0C0A09 [V] */
-    --popover: 0 0% 100%;              /* [V] */
-    --popover-foreground: 20 14.3% 4.1%;
-    --primary: var(--brand);           /* [V] 107 98% 40% */
+    /* ---------- Superficies — dark es :root (no hay variante light en el MVP) ---------- */
+    --background: 240 10% 4%; /* #09090B — canvas */
+    --foreground: 0 0% 98%; /* #FAFAFA — 19,06:1 sobre canvas */
+    --canvas: 240 10% 4%; /* #09090B */
+    --card: 240 5.3% 7.5%; /* #121214 — surface */
+    --card-foreground: 0 0% 98%; /* #FAFAFA */
+    --popover: 240 10% 12%; /* #1C1C22 — surface elevated */
+    --popover-foreground: 0 0% 98%; /* #FAFAFA */
+    --primary: var(--brand);
     --primary-foreground: var(--brand-foreground);
-    --secondary: 60 4.8% 95.9%;        /* #F5F5F4 [V] */
-    --secondary-foreground: 24 9.8% 10%; /* #1C1917 [V] */
-    --muted: 60 4.8% 95.9%;            /* #F5F5F4 [V] */
-    --muted-foreground: 25 5.3% 44.7%; /* #78716C [V] */
-    --accent: 240 5% 96%;              /* #F4F4F5 [V] */
-    --accent-foreground: 24 9.8% 10%;  /* [V] */
-    --destructive: 0 84.2% 60.2%;      /* #EF4444 [V] */
-    --destructive-foreground: 60 9.1% 97.8%; /* [V] */
-    --border: 20 5.9% 90%;             /* #E7E5E4 [V] */
-    --input: 20 5.9% 90%;              /* [V] */
-    --ring: 20 14.3% 4.1%;             /* [V] */
-    --radius: 0.5rem;                  /* 8px [V] */
+    --secondary: 240 10% 12%; /* #1C1C22 */
+    --secondary-foreground: 0 0% 98%; /* #FAFAFA */
+    --muted: 240 10% 12%; /* #1C1C22 */
+    --muted-foreground: 240 5% 65%; /* #A1A1AA — 7,76:1 canvas · 6,62:1 sobre muted */
+    --accent: 240 10% 12%; /* #1C1C22 — hover neutro shadcn (no es el acento fucsia) */
+    --accent-foreground: 0 0% 98%; /* #FAFAFA */
+    --destructive: 0 84.2% 60.2%; /* #EF4444 */
+    --destructive-foreground: 0 0% 98%; /* #FAFAFA */
+    --border: 240 4% 16%; /* #27272A */
+    --input: 240 4% 16%; /* #27272A */
+    --ring: var(--brand-ring);
+    --inverse: 0 0% 98%; /* #FAFAFA — chip activo / "Más filtros" */
+    --inverse-foreground: 240 10% 4%; /* #09090B */
 
-    /* ---------- Inversa / primario neutro (botón negro "More Filters", chip activo) ---------- */
-    --inverse: 240 3% 10%;             /* #19191B [P] */
-    --inverse-foreground: 0 0% 100%;
+    /* ---------- Semánticos (tonos intactos; *-subtle oscurecidos para fondo negro) ---------- */
+    --success: 142.1 70.6% 45.3%; /* #22C55E */
+    --success-foreground: 240 10% 4%; /* #09090B */
+    --success-subtle: 144.4 47.4% 11.2%; /* #0F2A1A */
+    --success-strong: 142 69% 58%; /* #4ADE80 — texto de Δ positivo sobre dark */
+    --danger: 358.5 87.3% 62.9%; /* #F34E52 */
+    --danger-subtle: 353.6 43.8% 12.5%; /* #2E1215 */
+    --warning: 37.7 92.1% 50.2%; /* #F59E0B */
+    --warning-subtle: 39 69% 10%; /* #2B1F08 */
+    --info: 211.3 100% 50%; /* #007AFF */
+    --info-subtle: 218 55% 13%; /* #0F1C33 */
+    --promo: 24.6 95% 53.1%; /* #F97316 */
 
-    /* ---------- Semánticos ---------- */
-    --success: 142 71% 45%;            /* #22C55E [I] punto "activo", Δ positivo */
-    --success-foreground: 0 0% 100%;
-    --success-subtle: 141 79% 85%;     /* #BBF7D0 [V] system--green-200 → badge +% */
-    --success-strong: 142 76% 36%;     /* #16A34A [V] system--green */
-    --danger: 359 87% 63%;             /* #F34E52 [V] system--red, sparkline/Δ negativo */
-    --danger-subtle: 0 93% 94%;        /* #FEE2E2 [I] badge −% */
-    --warning: 38 92% 50%;             /* #F59E0B [I] */
-    --warning-subtle: 48 96% 89%;      /* #FEF3C7 [I] */
-    --info: 211 100% 50%;              /* #007AFF [V] system--blue */
-    --info-subtle: 214 95% 93%;        /* #DBEAFE [I] */
-    --promo: 25 95% 53%;               /* #F97316 [V] naranja "Q4 Replay"/fuego */
+    /* ---------- Plataformas (intactas) ---------- */
+    --platform-meta: 217.2 100% 51.6%; /* #0866FF */
+    --platform-facebook: 213.9 89.3% 52.2%; /* #1877F2 */
+    --platform-instagram: 348.7 75.2% 57.3%; /* #E4405F */
+    --platform-tiktok-red: 348.3 99.1% 58.4%; /* #FE2C55 */
+    --platform-tiktok-cyan: 178.3 90.4% 55.1%; /* #25F4EE */
+    --platform-google: 217.4 89% 60.8%; /* #4285F4 */
+    --platform-shopify: 81 48.4% 51.4%; /* #95BF47 */
 
-    /* ---------- Plataformas publicitarias ---------- */
-    --platform-meta: 217 100% 52%;     /* #0866FF [I] color oficial Meta */
-    --platform-tiktok-red: 348 99% 58%;  /* #FE2C55 [V] bg-[#FE2C55] */
-    --platform-tiktok-cyan: 178 90% 55%; /* #25F4EE [V] bg-[#25F4EE] */
-    --platform-google: 217 89% 61%;    /* #4285F4 [I] */
-    --platform-shopify: 81 48% 51%;    /* #95BF47 [I] color oficial Shopify */
-    --platform-pinterest: 351 100% 45%;/* #E60023 [I] */
+    /* ---------- Charts (dependen de marca) ---------- */
+    --chart-1: var(--brand); /* #A855F7 */
+    --chart-2: var(--brand-lime); /* #E879F9 */
+    --chart-3: 258.3 89.5% 66.3%; /* #8B5CF6 */
+    --chart-4: 328.6 85.5% 70.2%; /* #F472B6 */
+    --chart-5: 240 4% 46%; /* #71717A — neutro */
+    --chart-up: var(--success);
+    --chart-down: var(--danger);
 
-    /* ---------- Charts [V] valores de la app ---------- */
-    --chart-1: 107 98% 40%;  /* #2DCA02 */
-    --chart-2: 173 58% 39%;  /* #2A9D8F */
-    --chart-3: 108 98% 37%;  /* #2DBA02 */
-    --chart-4: 108 98% 24%;  /* #1D7A01 */
-    --chart-5: 108 98% 10%;  /* #0C3300 */
-    --chart-up: 142 71% 45%;   /* sparkline verde [P] */
-    --chart-down: 359 87% 63%; /* sparkline rojo [P] */
-
-    /* ---------- Sidebar (oscuro en ambos modos) [P] ---------- */
-    --sidebar-background: 0 0% 0%;        /* #000000 [P] layout clásico; #161616 en rail 2026 */
-    --sidebar-foreground: 0 0% 100%;      /* items activos */
-    --sidebar-muted-foreground: 0 0% 64%; /* #A3A3A3 [I] títulos de sección y items inactivos */
+    /* ---------- Sidebar (negro) ---------- */
+    --sidebar-background: 0 0% 0%; /* #000000 */
+    --sidebar-foreground: 0 0% 98%; /* #FAFAFA */
+    --sidebar-muted-foreground: 240 5% 65%; /* #A1A1AA */
     --sidebar-primary: var(--brand);
-    --sidebar-primary-foreground: 0 0% 0%;
-    --sidebar-accent: 0 0% 14%;           /* #232323 [P] fondo item activo/hover */
-    --sidebar-accent-foreground: 0 0% 100%;
-    --sidebar-border: 0 0% 100% / 0.06;   /* [V] alpha--white-6 */
+    --sidebar-primary-foreground: var(--brand-foreground);
+    --sidebar-accent: 240 10% 12%; /* #1C1C22 — item activo/hover */
+    --sidebar-accent-foreground: 0 0% 98%; /* #FAFAFA */
+    --sidebar-border: 0 0% 100% / 0.06; /* #FFFFFF / 0.06 */
     --sidebar-ring: var(--brand);
 
-    /* ---------- Layout ---------- */
-    --sidebar-width: 15rem;          /* 240px [P] */
-    --sidebar-width-collapsed: 4.5rem; /* 72px [P] icon rail */
-    --topbar-height: 3.5rem;         /* 56px [P] */
-    --content-inset: 0.5rem;         /* 8px: panel blanco flotante sobre sidebar negro [P] */
-    --content-radius: 1rem;          /* 16px [P] */
+    --radius: 0.5rem;
 
-    /* ---------- Sombras ---------- */
-    --shadow-xs: 0 1px 2px 0 rgb(15 15 16 / 0.05);                 /* [I] */
-    --shadow-card: 0 0 0 1px rgb(15 15 16 / 0.06), 0 1px 3px rgb(15 15 16 / 0.06); /* [I] basado en alpha--dark-6 [V] */
-    --shadow-pop: 0 8px 24px -4px rgb(15 15 16 / 0.12), 0 0 0 1px rgb(15 15 16 / 0.06); /* [I] */
-    --shadow-glow-brand: 0 0 0 4px hsl(107 98% 40% / 0.15);        /* [I] focus verde */
+    /* ---------- Layout ---------- */
+    --sidebar-width: 15rem;            /* 240px */
+    --sidebar-width-collapsed: 4.5rem; /* 72px */
+    --topbar-height: 3.5rem;           /* 56px */
+    --content-inset: 0.5rem;           /* panel flotante sobre sidebar negro */
+    --content-radius: 1rem;
+
+    /* ---------- Sombras (dark) ---------- */
+    --shadow-xs: 0 1px 2px 0 rgb(0 0 0 / 0.4);
+    --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.06), 0 1px 3px rgb(0 0 0 / 0.5);
+    --shadow-pop: 0 12px 32px -6px rgb(0 0 0 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.08);
+    --shadow-glow-brand: 0 0 0 4px hsl(271 91% 65% / 0.25);
 
     /* ---------- Tipografía ---------- */
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;        /* [V] app usa Inter */
-    --font-display: "Inter", ui-sans-serif, system-ui, sans-serif;    /* [I] web usa Instrument Sans 600 [V] */
-    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* [V] web usa Geist Mono */}
-body{font-family:var(--font-sans);font-feature-settings:"cv11","ss01";-webkit-font-smoothing:antialiased}
+    --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;        /* fuente actual de apps/web (se mantiene) */
+    --font-display: "Geist", ui-sans-serif, system-ui, sans-serif;     /* display/marketing (Desmodus usa Geist Variable) */
+    --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace; /* opcional: "Martian Mono" para métricas */}
+body{font-family:var(--font-sans);-webkit-font-smoothing:antialiased}
 .tabular{font-variant-numeric:tabular-nums}
 [data-lucide]{width:16px;height:16px;stroke-width:1.75}
 .i14 [data-lucide],svg.i14{width:14px;height:14px}.i18 svg{width:18px;height:18px}
@@ -118,14 +122,14 @@ primary:{DEFAULT:h('primary'),foreground:h('primary-foreground')},secondary:{DEF
 destructive:{DEFAULT:h('destructive'),foreground:h('destructive-foreground')},muted:{DEFAULT:h('muted'),foreground:h('muted-foreground')},
 accent:{DEFAULT:h('accent'),foreground:h('accent-foreground')},popover:{DEFAULT:h('popover'),foreground:h('popover-foreground')},card:{DEFAULT:h('card'),foreground:h('card-foreground')},
 inverse:{DEFAULT:h('inverse'),foreground:h('inverse-foreground')},
-brand:{DEFAULT:h('brand'),foreground:h('brand-foreground'),lime:h('brand-lime'),'lime-foreground':h('brand-lime-foreground'),bright:h('brand-green-bright'),neon:h('brand-green-neon'),soft:h('brand-lime-soft'),subtle:h('brand-subtle')},
+brand:{DEFAULT:h('brand'),foreground:h('brand-foreground'),lime:h('brand-lime'),'lime-foreground':h('brand-lime-foreground'),bright:h('brand-bright'),neon:h('brand-neon'),soft:h('brand-soft'),hover:h('brand-hover'),subtle:h('brand-subtle')},
 success:{DEFAULT:h('success'),subtle:h('success-subtle'),strong:h('success-strong')},danger:{DEFAULT:h('danger'),subtle:h('danger-subtle')},warning:{DEFAULT:h('warning'),subtle:h('warning-subtle')},info:{DEFAULT:h('info'),subtle:h('info-subtle')},promo:h('promo'),
 platform:{meta:h('platform-meta'),'tiktok-red':h('platform-tiktok-red'),'tiktok-cyan':h('platform-tiktok-cyan'),google:h('platform-google'),shopify:h('platform-shopify')},
 sidebar:{DEFAULT:h('sidebar-background'),foreground:h('sidebar-foreground'),muted:h('sidebar-muted-foreground'),accent:h('sidebar-accent')}},
 fontSize:{'2xs':['0.6875rem','1rem'],xs:['0.75rem','1rem'],sm:['0.8125rem','1.25rem'],base:['0.875rem','1.375rem'],md:['1rem','1.5rem'],lg:['1.125rem','1.625rem'],xl:['1.25rem','1.75rem'],'2xl':['1.5rem','2rem'],'3xl':['1.875rem','2.25rem'],'4xl':['2.375rem','1.1']},
 borderRadius:{lg:'var(--radius)',md:'calc(var(--radius) - 2px)',sm:'calc(var(--radius) - 4px)',xl:'0.75rem','2xl':'1rem'},
 boxShadow:{xs:'var(--shadow-xs)',card:'var(--shadow-card)',pop:'var(--shadow-pop)'},
-backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradient-from)),hsl(var(--brand-gradient-to)))','logo-gradient':'linear-gradient(90deg,hsl(var(--brand-green-bright)),hsl(var(--brand-lime-soft)))'}
+backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradient-from)),hsl(var(--brand-gradient-to)))','logo-gradient':'linear-gradient(135deg,hsl(var(--brand-gradient-from)),hsl(var(--brand-gradient-to)))'}
 }}};
 </script>
 </head>
@@ -133,8 +137,8 @@ backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradien
 <div class="max-w-[1440px] mx-auto p-8 space-y-10">
 
 <header class="flex items-center gap-3">
-  <div class="size-10 rounded-xl bg-logo-gradient grid place-items-center font-bold text-black text-xl">T</div>
-  <div><h1 class="text-2xl font-semibold tracking-tight">Sistema de diseño v1</h1><p class="text-muted-foreground">Réplica provisional TrendTrack · Next.js + Tailwind + shadcn/ui · tokens en <code class="font-mono text-xs">tokens.css</code></p></div>
+  <svg viewBox="0 0 64 64" class="size-11 shrink-0" aria-label="Winsignal"><defs><linearGradient id="pv-h" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#F472B6"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="12" fill="url(#pv-h)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20v24" stroke-width="5"/><path d="M30 26c6 0 10 4 10 6s-4 6-10 6" stroke-width="4"/><path d="M30 20c12 0 18 7 18 12s-6 12-18 12" stroke-width="3.5" opacity=".9"/></g></svg>
+  <div><h1 class="text-2xl font-semibold tracking-tight">Winsignal · sistema de diseño v2</h1><p class="text-muted-foreground">Winsignal × Desmodus dark · Next.js + Tailwind v4 + shadcn/ui · tokens en <code class="font-mono text-xs">tokens.v4.css</code> (oklch) / <code class="font-mono text-xs">tokens.css</code> (HSL)</p></div>
 </header>
 
 <!-- PALETA -->
@@ -146,8 +150,8 @@ backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradien
 <!-- TIPOGRAFÍA + BOTONES -->
 <section class="grid grid-cols-2 gap-6">
   <div class="rounded-xl border bg-card p-6 space-y-3">
-    <h2 class="text-xl font-semibold mb-2">Tipografía · Inter</h2>
-    <div class="text-4xl font-semibold">Encuentra lo que gana</div>
+    <h2 class="text-xl font-semibold mb-2">Tipografía · Geist</h2>
+    <div class="text-4xl font-semibold">Encuentra la señal. Ignora el ruido.</div>
     <div class="text-2xl font-semibold tracking-tight">H1 página — Anuncios</div>
     <div class="text-xl font-semibold">H2 sección / drawer</div>
     <div class="text-md font-semibold">H3 card — Tráfico en el tiempo</div>
@@ -177,7 +181,7 @@ backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradien
     </div>
     <div class="grid grid-cols-2 gap-3">
       <div class="relative"><i data-lucide="search" class="absolute left-3 top-2.5 text-muted-foreground"></i><input class="h-9 w-full rounded-lg bg-muted pl-9 pr-12 text-sm outline-none" placeholder="Buscar anuncios, marcas…"><kbd class="absolute right-2 top-2 text-2xs rounded border bg-background px-1.5 py-0.5 text-muted-foreground">⌘K</kbd></div>
-      <input class="h-9 w-full rounded-lg border border-primary ring-4 ring-primary/15 px-3 text-base outline-none" value="Focus">
+      <input class="h-9 w-full rounded-lg border border-primary bg-transparent ring-4 ring-primary/25 px-3 text-base outline-none" value="Focus">
     </div>
     <div class="flex flex-wrap gap-2 items-center">
       <span class="inline-flex items-center h-6 px-2 rounded-md border text-xs">Tiendas <b class="ml-1 tabular">1 255 771</b></span>
@@ -198,7 +202,7 @@ backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradien
   <h2 class="text-xl font-semibold">App shell · Ads explorer</h2>
   <div class="flex bg-sidebar rounded-2xl overflow-hidden h-[1080px]">
     <aside class="w-60 shrink-0 text-sidebar-foreground flex flex-col px-3 py-4">
-      <div class="h-10 flex items-center justify-between mb-2 px-1"><div class="flex items-center gap-2"><div class="size-8 rounded-lg bg-logo-gradient grid place-items-center font-bold text-black">T</div><span class="text-lg font-semibold">Trendtrack</span></div><i data-lucide="panel-left-close" class="text-sidebar-muted"></i></div>
+      <div class="h-10 flex items-center justify-between mb-2 px-1"><div class="flex items-center gap-2"><svg viewBox="0 0 64 64" class="size-8 shrink-0" aria-label="Winsignal"><defs><linearGradient id="pv-s" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#F472B6"/></linearGradient></defs><rect x="4" y="4" width="56" height="56" rx="12" fill="url(#pv-s)"/><g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round"><path d="M22 20v24" stroke-width="5"/><path d="M30 26c6 0 10 4 10 6s-4 6-10 6" stroke-width="4"/><path d="M30 20c12 0 18 7 18 12s-6 12-18 12" stroke-width="3.5" opacity=".9"/></g></svg><span class="text-lg font-semibold tracking-tight">Winsignal</span></div><i data-lucide="panel-left-close" class="text-sidebar-muted"></i></div>
       <div id="nav" class="space-y-0.5"></div>
       <div class="mt-auto space-y-2">
         <div class="rounded-xl bg-sidebar-accent p-3 space-y-2"><div class="text-sm font-semibold">Plan Starter</div><div class="h-1.5 rounded-full bg-white/10"><div class="h-full w-3/4 rounded-full bg-brand-lime"></div></div><div class="text-2xs text-sidebar-muted">23/30 búsquedas esta semana</div><button class="h-6 w-full rounded-md bg-brand-lime text-brand-lime-foreground text-xs font-medium">Mejorar plan</button></div>
@@ -262,18 +266,18 @@ backgroundImage:{'brand-gradient':'linear-gradient(90deg,hsl(var(--brand-gradien
 <!-- PRICING -->
 <section class="space-y-3">
   <h2 class="text-xl font-semibold">Pricing</h2>
-  <div class="h-10 rounded-full bg-muted p-1 inline-flex text-sm"><span class="h-8 px-4 rounded-full inline-flex items-center">Mensual</span><span class="h-8 px-4 rounded-full inline-flex items-center whitespace-nowrap">Trimestral <b class="ml-1 text-2xs bg-brand text-black rounded-full px-1.5">−15 %</b></span><span class="h-8 px-4 rounded-full bg-background shadow-xs inline-flex items-center whitespace-nowrap font-medium">Anual <b class="ml-1 text-2xs bg-brand text-black rounded-full px-1.5">−30 %</b></span></div>
+  <div class="h-10 rounded-full bg-muted p-1 inline-flex text-sm"><span class="h-8 px-4 rounded-full inline-flex items-center">Mensual</span><span class="h-8 px-4 rounded-full inline-flex items-center whitespace-nowrap">Trimestral <b class="ml-1 text-2xs bg-brand text-brand-foreground rounded-full px-1.5">−15 %</b></span><span class="h-8 px-4 rounded-full bg-background shadow-xs inline-flex items-center whitespace-nowrap font-medium">Anual <b class="ml-1 text-2xs bg-brand text-brand-foreground rounded-full px-1.5">−30 %</b></span></div>
   <div id="pricing" class="grid grid-cols-4 gap-4"></div>
 </section>
 </div>
 
 <script>
-const sw=[['brand','#2DCA02 · V'],['brand-lime','#9CFD00 · V'],['brand-green-neon','#00F537 · V'],['brand-green-bright','#72FD4E · V'],['brand-lime-soft','#AAFE24 · V'],['brand-subtle','#EDFBE8 · I'],['foreground','#19191B · V'],['muted-foreground','#78716C · V'],
-['border','#E7E5E4 · V'],['secondary','#F5F5F4 · V'],['canvas','#F7F7F5 · P'],['sidebar-background','#000000 · P'],['sidebar-accent','#232323 · P'],['success','#22C55E · I'],['success-subtle','#BBF7D0 · V'],['danger','#F34E52 · V'],
-['destructive','#EF4444 · V'],['info','#007AFF · V'],['promo','#F97316 · V'],['warning','#F59E0B · I'],['platform-meta','#0866FF · I'],['platform-tiktok-red','#FE2C55 · V'],['platform-tiktok-cyan','#25F4EE · V'],['platform-shopify','#95BF47 · I']];
-palette.innerHTML=sw.map(([t,l])=>`<div class="rounded-xl border bg-card overflow-hidden"><div class="h-14" style="background:hsl(var(--${t}))"></div><div class="p-2"><div class="text-xs font-medium truncate">${t}</div><div class="text-2xs text-muted-foreground font-mono">${l}</div></div></div>`).join('')+`<div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-brand-gradient"></div><div class="p-2"><div class="text-xs font-medium">brand-gradient</div><div class="text-2xs text-muted-foreground font-mono">#9CFD00 → #00F537 · V</div></div></div><div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-logo-gradient"></div><div class="p-2"><div class="text-xs font-medium">logo-gradient</div><div class="text-2xs text-muted-foreground font-mono">#72FD4E → #AAFE24 · V</div></div></div>`;
+const sw=[['brand','#A855F7 · primary'],['brand-lime','#E879F9 · acento fucsia'],['brand-hover','#C084FC · hover/bright'],['brand-neon','#F472B6 · grad. to'],['brand-subtle','#1A1025'],['brand-soft','#2A1840'],['background','#09090B · canvas'],['card','#121214 · surface'],
+['popover','#1C1C22 · elevated'],['border','#27272A'],['foreground','#FAFAFA'],['muted-foreground','#A1A1AA'],['sidebar-background','#000000'],['success','#22C55E'],['success-subtle','#0F2A1A'],['danger','#F34E52'],
+['destructive','#EF4444'],['info','#007AFF'],['promo','#F97316'],['warning','#F59E0B'],['platform-meta','#0866FF'],['platform-tiktok-red','#FE2C55'],['platform-tiktok-cyan','#25F4EE'],['platform-shopify','#95BF47']];
+palette.innerHTML=sw.map(([t,l])=>`<div class="rounded-xl border bg-card overflow-hidden"><div class="h-14" style="background:hsl(var(--${t}))"></div><div class="p-2"><div class="text-xs font-medium truncate">${t}</div><div class="text-2xs text-muted-foreground font-mono">${l}</div></div></div>`).join('')+`<div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-brand-gradient"></div><div class="p-2"><div class="text-xs font-medium">brand-gradient</div><div class="text-2xs text-muted-foreground font-mono">#8B5CF6 → #F472B6 · 90°</div></div></div><div class="rounded-xl border bg-card overflow-hidden col-span-2"><div class="h-14 bg-logo-gradient"></div><div class="p-2"><div class="text-xs font-medium">logo-gradient</div><div class="text-2xs text-muted-foreground font-mono">#8B5CF6 → #F472B6 · 135°</div></div></div>`;
 const nav=[['Resumen'],['house','Inicio'],['Análisis'],['store','Tiendas'],['megaphone','Anuncios',1],['package','Productos','Nuevo'],['radar','Tracker'],['sparkles','Generador de ads'],['Favoritos'],['folder','Anuncios guardados','>'],['folder','Tiendas guardadas','>'],['Cuenta'],['shopping-bag','Conectar Shopify'],['settings','Ajustes'],['gift','Consigue 1 mes gratis']];
-document.getElementById('nav').innerHTML=nav.map(n=>n.length==1?`<div class="px-2 pt-4 pb-1 text-xs font-medium text-sidebar-muted">${n[0]}</div>`:`<div class="h-9 px-2 rounded-lg flex items-center gap-2.5 text-sm font-medium i18 ${n[2]===1?'bg-sidebar-accent text-white':'text-white/80'}"><i data-lucide="${n[0]}" class="${n[0]=='gift'?'text-brand-lime':''}"></i>${n[1]}${n[2]==='Nuevo'?'<span class="ml-auto h-5 px-2 rounded-full bg-brand text-black text-2xs font-medium inline-flex items-center">Nuevo</span>':''}${n[2]==='>'?'<i data-lucide="chevron-right" class="ml-auto text-sidebar-muted"></i>':''}</div>`).join('');
+document.getElementById('nav').innerHTML=nav.map(n=>n.length==1?`<div class="px-2 pt-4 pb-1 text-xs font-medium text-sidebar-muted">${n[0]}</div>`:`<div class="h-9 px-2 rounded-lg flex items-center gap-2.5 text-sm font-medium i18 ${n[2]===1?'bg-sidebar-accent text-white':'text-white/80'}"><i data-lucide="${n[0]}" class="${n[0]=='gift'?'text-brand-lime':''}"></i>${n[1]}${n[2]==='Nuevo'?'<span class="ml-auto h-5 px-2 rounded-full bg-brand text-brand-foreground text-2xs font-medium inline-flex items-center">Nuevo</span>':''}${n[2]==='>'?'<i data-lucide="chevron-right" class="ml-auto text-sidebar-muted"></i>':''}</div>`).join('');
 presets.innerHTML=[['layers','Todos',1],['flame','Nuevos'],['trending-up','Escalando'],['radar','Solo seguidas'],['bookmark','Mis filtros']].map(([i,l,a])=>`<span class="h-8 px-3 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 i14 ${a?'bg-inverse text-inverse-foreground border-inverse':'bg-background'}"><i data-lucide="${i}"></i>${l}</span>`).join('');
 chips.innerHTML=[['dollar-sign','CPM'],['eye','Alcance: 100K–10M',1],['trending-up','Crecim. alcance'],['wallet','Gasto'],['layout-grid','Plataforma: Meta',1],['globe','País'],['film','Formato'],['languages','Idioma'],['calendar-days','Días activo'],['mouse-pointer-click','CTA'],['users','Género'],['user','Edad']].map(([i,l,a])=>`<span class="h-8 pl-2.5 pr-2 rounded-full border text-sm font-medium inline-flex items-center gap-1.5 i14 ${a?'border-primary/40 bg-brand-subtle':'bg-background'}"><i data-lucide="${i}" class="text-muted-foreground"></i>${l}<i data-lucide="${a?'x':'chevron-down'}"></i></span>`).join('')+`<span class="h-8 px-3 rounded-full bg-inverse text-inverse-foreground text-sm font-medium inline-flex items-center gap-1.5 i14">Más filtros<i data-lucide="plus"></i></span>`;
 const ads=[['Pawaviva Furry','#2/7','pawaviva.com','🐶 Convierte a tu amigo peludo en un regalo inolvidable para estas fiestas','Regalo de Navidad para amantes de mascotas','Comprar','53,4M','480,2K','4,3K',112,'1 279',true,'refs/ad-media-ejemplo.jpg','#e8d8c8'],
@@ -299,8 +303,8 @@ const shops=[['momcozy','momcozy.com','20/05/2021 (4 años y 7 meses)','🇭🇰
 ['RIDGE® Official','ridge.com','28/08/2014 (11 años y 4 meses)','🇺🇸',['Ropa','Viajes y transporte'],1082,'3,8 M',[2.5,2.8,2.7,3,3.1,3.3,3.2,3.4,3.6,3.5,3.7,3.8],true,'🇺🇸','🇮🇳 🇨🇦',731,[8,7.5,7.8,7,6.8,7.2,6.5,6.7,6.1,6.4,6,5.8],false,'#3a3a32'],
 ['Dr. Squatch','drsquatch.com','19/11/2019 (6 años y 1 mes)','🇺🇸',['Varios'],550,'3,2 M',[4,3.8,3.9,3.6,3.7,3.4,3.5,3.3,3.4,3.2,3.3,3.2],false,'🇺🇸','🇬🇧 🇨🇦',225,[3,3.5,3.2,3.8,3.4,3.9,3.6,4,3.7,3.9,4.1,4],true,'#5b3b26']];
 shoprows.innerHTML=shops.map(s=>`<tr class="h-[88px] border-b hover:bg-muted/40">
-<td class="px-3"><div class="flex items-center gap-3"><div class="relative w-24 h-14 rounded-md border overflow-hidden" style="background:linear-gradient(160deg,${s[14]},#fff)"><span class="absolute bottom-0.5 right-1 text-sm">${s[3]}</span></div><div class="min-w-0"><div class="text-sm font-semibold flex items-center gap-1">${s[0]}<i data-lucide="bookmark" class="!w-3.5 !h-3.5 text-muted-foreground"></i></div><div class="text-xs text-muted-foreground underline flex items-center gap-1"><span class="size-3 rounded-sm bg-platform-shopify inline-block"></span>${s[1]}</div><div class="text-xs text-muted-foreground">${s[2]}</div></div></div></td>
-<td class="px-3"><div class="flex gap-1.5">${[0,1,2].map(i=>`<div class="size-12 rounded-md border bg-muted" style="background:linear-gradient(${40+i*60}deg,${s[14]},#f5f5f4)"></div>`).join('')}</div><div class="text-xs font-medium mt-1 tabular">${s[5]} productos</div></td>
+<td class="px-3"><div class="flex items-center gap-3"><div class="relative w-24 h-14 rounded-md border overflow-hidden" style="background:linear-gradient(160deg,${s[14]},#121214)"><span class="absolute bottom-0.5 right-1 text-sm">${s[3]}</span></div><div class="min-w-0"><div class="text-sm font-semibold flex items-center gap-1">${s[0]}<i data-lucide="bookmark" class="!w-3.5 !h-3.5 text-muted-foreground"></i></div><div class="text-xs text-muted-foreground underline flex items-center gap-1"><span class="size-3 rounded-sm bg-platform-shopify inline-block"></span>${s[1]}</div><div class="text-xs text-muted-foreground">${s[2]}</div></div></div></td>
+<td class="px-3"><div class="flex gap-1.5">${[0,1,2].map(i=>`<div class="size-12 rounded-md border bg-muted" style="background:linear-gradient(${40+i*60}deg,${s[14]},#1C1C22)"></div>`).join('')}</div><div class="text-xs font-medium mt-1 tabular">${s[5]} productos</div></td>
 <td class="px-3"><div class="flex flex-col gap-1 items-start">${s[4].map(c=>`<span class="h-6 px-2 rounded-full border text-xs inline-flex items-center">${c}</span>`).join('')}</div></td>
 <td class="px-3"><div class="text-sm font-semibold tabular">${s[6]}</div>${spark(s[7],s[8])}</td>
 <td class="px-3"><div class="text-xl leading-none">${s[9]}</div><div class="text-xs">${s[10]}</div></td>
@@ -309,9 +313,9 @@ shoprows.innerHTML=shops.map(s=>`<tr class="h-[88px] border-b hover:bg-muted/40"
 kpis.innerHTML=[['users','Visitas mensuales','825K','↓ 16 %',0],['megaphone','Ads activos','4 229','↑ 12 %',1],['package','Productos','23','↑ 3',1],['star','Trustpilot','3,4','2K reseñas',2]].map(k=>`<div class="rounded-xl border bg-card p-4 flex flex-col gap-2 min-h-[104px]"><div class="text-xs font-medium text-muted-foreground flex items-center gap-1.5 i14"><i data-lucide="${k[0]}"></i>${k[1]}</div><div class="flex items-baseline gap-2"><span class="text-3xl font-semibold tabular tracking-tight">${k[2]}</span><span class="h-5 px-1.5 rounded-md text-2xs font-medium inline-flex items-center ${k[4]==0?'bg-danger-subtle text-danger':k[4]==1?'bg-success-subtle text-success-strong':'bg-muted text-muted-foreground'}">${k[3]}</span></div></div>`).join('');
 const v=[232,160,355,493,503,540,423,598,966,1000,980,825];const X=i=>20+i*(760/11),Y=x=>200-x/1200*180;
 const d=v.map((x,i)=>`${i?'L':'M'}${X(i)},${Y(x)}`).join(' ');line.setAttribute('d',d);area.setAttribute('d',d+` L${X(11)},200 L${X(0)},200 Z`);
-pts.innerHTML=v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4" fill="white" stroke="hsl(var(--chart-1))" stroke-width="2"/><text x="${X(i)}" y="${Y(x)-10}" text-anchor="middle" font-size="11" fill="hsl(var(--muted-foreground))">${x>=1000?(x/1000).toFixed(1)+'M':x+'K'}</text>`).join('');
+pts.innerHTML=v.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x)}" r="4" fill="hsl(var(--card))" stroke="hsl(var(--chart-1))" stroke-width="2"/><text x="${X(i)}" y="${Y(x)-10}" text-anchor="middle" font-size="11" fill="hsl(var(--muted-foreground))">${x>=1000?(x/1000).toFixed(1)+'M':x+'K'}</text>`).join('');
 const plans=[['Starter','Encuentra las tiendas top y espía su estrategia','34',['Lookups: 5/sem','Brandtracker: 2','1 asiento'],0],['Pro','Para jugadores serios que quieren ver el mercado antes que nadie','62',['Lookups: 30/sem','Brandtracker: 10','API/MCP: créditos'],1],['Business','Para escalar por encima de la competencia','111',['Lookups: ilimitados','Brandtracker: 20','3 asientos (+29 $/asiento)'],0]];
-pricing.innerHTML=plans.map(p=>`<div class="rounded-2xl ${p[4]?'border-2 border-primary shadow-pop':'border'} bg-card p-6 flex flex-col gap-5 relative">${p[4]?'<span class="absolute -top-3 left-6 h-6 px-2 rounded-full bg-brand text-black text-xs font-medium inline-flex items-center">Más popular</span>':''}<div><div class="text-lg font-semibold">${p[0]}</div><div class="text-sm text-muted-foreground min-h-10">${p[1]}</div></div><div><span class="text-4xl font-semibold tabular">${p[2]} €</span><span class="text-sm text-muted-foreground"> /mes, facturado anualmente</span></div><button class="h-10 rounded-lg ${p[4]?'bg-primary text-primary-foreground':'border'} font-medium text-base">Empezar gratis</button><ul class="space-y-2.5 text-sm">${p[3].map(f=>`<li class="flex items-center gap-2"><i data-lucide="check" class="text-primary"></i>${f}</li>`).join('')}</ul></div>`).join('')+`<div class="rounded-2xl bg-inverse text-inverse-foreground p-6 flex flex-col gap-5"><div><div class="text-lg font-semibold">Enterprise</div><div class="text-sm text-white/70">Para grandes marcas, agencias y organizaciones</div></div><div class="text-4xl font-semibold">A medida</div><button class="h-10 rounded-lg bg-brand-lime text-brand-lime-foreground font-medium text-base">Contactar ventas</button><ul class="space-y-2.5 text-sm"><li>Usuarios ilimitados</li><li>Contrato API a medida</li><li>Slack dedicado</li></ul></div>`;
+pricing.innerHTML=plans.map(p=>`<div class="rounded-2xl ${p[4]?'border-2 border-primary shadow-pop':'border'} bg-card p-6 flex flex-col gap-5 relative">${p[4]?'<span class="absolute -top-3 left-6 h-6 px-2 rounded-full bg-brand text-brand-foreground text-xs font-medium inline-flex items-center">Más popular</span>':''}<div><div class="text-lg font-semibold">${p[0]}</div><div class="text-sm text-muted-foreground min-h-10">${p[1]}</div></div><div><span class="text-4xl font-semibold tabular">${p[2]} €</span><span class="text-sm text-muted-foreground"> /mes, facturado anualmente</span></div><button class="h-10 rounded-lg ${p[4]?'bg-primary text-primary-foreground':'border'} font-medium text-base">Empezar gratis</button><ul class="space-y-2.5 text-sm">${p[3].map(f=>`<li class="flex items-center gap-2"><i data-lucide="check" class="text-primary"></i>${f}</li>`).join('')}</ul></div>`).join('')+`<div class="rounded-2xl bg-sidebar text-sidebar-foreground border border-brand/40 p-6 flex flex-col gap-5"><div><div class="text-lg font-semibold">Enterprise</div><div class="text-sm text-sidebar-muted">Para grandes marcas, agencias y organizaciones</div></div><div class="text-4xl font-semibold">A medida</div><button class="h-10 rounded-lg bg-brand-lime text-brand-lime-foreground font-medium text-base">Contactar ventas</button><ul class="space-y-2.5 text-sm"><li>Usuarios ilimitados</li><li>Contrato API a medida</li><li>Slack dedicado</li></ul></div>`;
 lucide.createIcons();
 </script>
 </body></html>
