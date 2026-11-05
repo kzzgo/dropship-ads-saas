@@ -1,32 +1,44 @@
-# Spec: entorno dev/staging para Shopify OAuth y webhooks
+# Spec: entorno staging Shopify (Vercel + Partner)
 
-Estado: aprobado por el CTO (2026-11-05). Owner: Integrations Engineer.
+Estado: aprobado CTO (2026-11-05). Owner: Integrations. **Doc operativo** (no es prompt de Claude Code).
 
 ## Decisión
-- Desde el día 2, dev/staging se despliega en **Vercel con dominio fijo**. Shopify OAuth y los webhooks apuntan a ese dominio. No se usa túnel.
-- **ngrok con dominio estático** queda solo como alternativa local opcional. Ahora no se crea ninguna cuenta.
-- Las cuentas de Vercel o ngrok las pide el CTO a K2 Jr. para k cuando hagan falta.
+- Staging en **Vercel con dominio fijo** (rama `staging`). Sin túnel para OAuth/webhooks.
+- ngrok dominio estático = solo alternativa local opcional (2ª app Shopify de dev).
+- Cuentas Vercel/Partner: las pide el CTO a k.
 
-## Configuración (Vercel)
-- `SHOPIFY_APP_URL=https://<dominio-staging>` (sin barra final)
-- App URL en el Partner Dashboard: `${SHOPIFY_APP_URL}`
-- Allowed redirection URL: `${SHOPIFY_APP_URL}/api/shopify/callback`
-- Webhook `app/uninstalled`: se registra por GraphQL en el callback hacia `${SHOPIFY_APP_URL}/api/shopify/webhooks/app-uninstalled`
-- Compliance webhooks en el Partner Dashboard:
-  - customers/data_request: `${SHOPIFY_APP_URL}/api/shopify/webhooks/customers-data-request`
-  - customers/redact: `${SHOPIFY_APP_URL}/api/shopify/webhooks/customers-redact`
-  - shop/redact: `${SHOPIFY_APP_URL}/api/shopify/webhooks/shop-redact`
-- Env vars en Vercel (Preview + Production), nunca en el repo: `SHOPIFY_API_KEY`, `SHOPIFY_API_SECRET`, `SHOPIFY_APP_URL`, `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` y las claves de cifrado de la util del Backend.
-- Las Preview URLs de Vercel cambian con cada deploy, así que Shopify se apunta solo al dominio fijo asignado a la rama de staging.
+## Env (nombres = código real)
+Usar exactamente estos nombres (no `SUPABASE_URL` / `SUPABASE_ANON_KEY` a secas):
 
-## Alternativa local opcional (ngrok)
-- `ngrok http --url=<nombre>.ngrok-free.app 3000` (1 dominio estático gratis por cuenta)
-- `NGROK_AUTHTOKEN` va solo en `.env.local` (en gitignore) y nunca se commitea.
-- Si se usa, hace falta una segunda app de Shopify ("dev") o cambiar temporalmente las URLs, porque Shopify admite una sola App URL por app.
-- No usar el quick tunnel de cloudflared: la URL es aleatoria y obliga a reconfigurar la app cada vez.
+| Variable | Uso |
+|----------|-----|
+| `SHOPIFY_API_KEY` | Client ID Partner |
+| `SHOPIFY_API_SECRET` | HMAC + token exchange |
+| `SHOPIFY_APP_URL` | Origen HTTPS fijo, sin `/` final |
+| `NEXT_PUBLIC_SUPABASE_URL` | Supabase |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Auth SSR cookies |
+| `SUPABASE_SERVICE_ROLE_KEY` | Servidor (ciphertext) |
+| `ENCRYPTION_KEY` | 32 bytes base64 |
+| `ENCRYPTION_KEY_VERSION` | default `1` |
 
-## Criterios de aceptación
-1. Instalar la app en la dev store desde `${SHOPIFY_APP_URL}/api/shopify/install?shop=<tienda>.myshopify.com` completa el OAuth y crea la fila en `shopify_stores`.
-2. Al desinstalar llega `app/uninstalled`, que marca `uninstalled_at` y borra el token.
-3. Los 3 webhooks GDPR responden 200 con HMAC válido y 401 con HMAC inválido.
-4. `/api/shopify/stats?shop=...&range=7d|30d` devuelve las métricas de la dev store.
+Nunca commitear valores. En Vercel: Production + el entorno del dominio staging fijo (no Preview URLs efímeras).
+
+## Partner Dashboard — checklist
+1. App URL = `${SHOPIFY_APP_URL}`
+2. Allowed redirection URL = `${SHOPIFY_APP_URL}/api/shopify/callback`
+3. Scopes: `read_products`, `read_orders` (sin `write_products` / `read_analytics`)
+4. Compliance webhooks:
+   - `customers/data_request` → `${SHOPIFY_APP_URL}/api/shopify/webhooks/customers-data-request`
+   - `customers/redact` → `${SHOPIFY_APP_URL}/api/shopify/webhooks/customers-redact`
+   - `shop/redact` → `${SHOPIFY_APP_URL}/api/shopify/webhooks/shop-redact`
+5. `app/uninstalled` lo registra el callback GraphQL → `/api/shopify/webhooks/app-uninstalled`
+6. Pegar API key/secret solo en Vercel env
+
+## Criterios de aceptación (ops)
+1. Install desde `${SHOPIFY_APP_URL}/api/shopify/install?shop=<tienda>.myshopify.com` crea fila en `shopify_stores`.
+2. Uninstall → `app/uninstalled` pone `uninstalled_at` y anula token.
+3. GDPR webhooks: HMAC ok → 200; HMAC malo → 401.
+4. `/api/shopify/stats?shop=…&range=7d|30d` responde métricas de la dev store.
+
+## Fase 2 (backlog)
+- Job/cron de limpieza **48h** tras `uninstalled_at` si no llega `shop/redact` (diferido; no en cola INT-A/B).

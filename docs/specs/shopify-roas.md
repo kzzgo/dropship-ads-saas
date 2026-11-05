@@ -45,4 +45,5 @@ HMAC inválido → 401; `shop` mal formado → 400; state no coincide o sesión 
 - [x] Tienda dev instalada, token cifrado en BD (bytea + iv + key_version), no visible a `authenticated`.
 - [x] Tests HMAC/shop-domain/stats/crypto en verde (18/18).
 - [ ] Dashboard ROAS con revenue, spend (Meta o CSV) y ROAS diario de 30 días.
-- [ ] Webhooks GDPR responden 200 y `shop/redact` borra la fila.
+- [ ] Webhooks GDPR responden 200 y `shop/redact` borra la fila (verificación smoke: `docs/specs/integrations/shopify-smoke.md`).
+- [ ] **Fase 2:** job limpieza 48h si no llega `shop/redact` (diferido; no en prompts INT-A/B).

@@ -1,19 +1,16 @@
 # Prompts — Integrations (Shopify fase 1)
 
-Orden sugerido para Claude Code. Un archivo = una rama `feat/...` + PR a `staging`.
-No empezar el siguiente hasta que el anterior pase `npm run typecheck && npm test` en `apps/web`.
+Cola Claude Code (Pro): **2 prompts**. Orden: **INT-A → INT-B**. Una rama/PR por prompt a `staging`.
 
-Contratos: `docs/CONTRACTS.md`. Specs: `docs/specs/shopify-roas.md`, `docs/specs/integrations/shopify-dev-environment.md`.
+| ID | Prioridad | Archivo | Resumen |
+|----|-----------|---------|---------|
+| INT-A | P1 | `INT-A.md` | OAuth→`/shopify`, middleware `(app)`, migración 0006 (`profiles` + `handle_updated_at`), unificar token helpers, sesión=state, bloquear reasignación de tienda |
+| INT-B | P1 | `INT-B.md` | API stats → contrato CONTRACTS (`currency`), UI `/shopify` sin mocks, errores/reauth |
 
-| # | Archivo | Resumen |
-|---|---------|---------|
-| 01 | `01-fix-oauth-redirect-and-middleware.md` | Redirect post-OAuth y middleware alineados con rutas `(app)` |
-| 02 | `02-align-shopify-migration-with-monorepo.md` | FK a `profiles` + `handle_updated_at` (sin `set_updated_at` duplicado) |
-| 03 | `03-dedupe-token-helpers-and-harden-oauth.md` | Unificar crypto helpers; ownership/sesión en callback |
-| 04 | `04-stats-contract-and-frontend-wiring.md` | Contrato stats canónico + cablear UI `/shopify` (sin mocks) |
-| 05 | `05-staging-partner-checklist-and-env.md` | Checklist Partner/Vercel + alinear nombres de env en la spec |
-| 06 | `06-error-handling-and-stats-rate-limit.md` | Errores HTTP contrato + rate limit básico en `/stats` |
-| 07 | `07-gdpr-shop-redact-and-48h-cleanup.md` | `shop/redact` + limpieza 48h tras uninstall |
-| 08 | `08-e2e-smoke-dev-store.md` | Smoke e2e contra dev store (script + checklist) |
+**Diferido (fase 2, no encolar ahora):** limpieza GDPR 48h tras uninstall / job si no llega `shop/redact` (antes prompt 07). Los webhooks GDPR actuales (ACK + delete en `shop/redact`) se mantienen.
 
-**Fuera de alcance global (todos los prompts):** `write_products`, importación en un clic, Meta/TikTok Ads, ROAS, nunca imprimir secrets ni tokens en logs/PRs.
+**No son prompts** (docs operativos):
+- `docs/specs/integrations/shopify-dev-environment.md` — staging Vercel + Partner + nombres de env
+- `docs/specs/integrations/shopify-smoke.md` — runbook smoke e2e
+
+**Fuera de alcance global:** `write_products`, Meta/TikTok/ROAS, imprimir secrets.
