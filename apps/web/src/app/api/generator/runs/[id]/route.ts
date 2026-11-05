@@ -4,7 +4,6 @@ import { syncGenerationFromKie } from "@/lib/ai/run-generation";
 import { signStoragePaths } from "@/lib/ai/storage";
 import type { Generation } from "@/lib/ai/types";
 
-export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
 

@@ -6,7 +6,6 @@ import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
 import { getUserProviderKey } from "@/lib/user-keys";
 
-export const runtime = "nodejs";
 
 /** POST /api/generator/runs — create row + kick off Claude→kie (no await render). */
 export async function POST(req: Request) {
