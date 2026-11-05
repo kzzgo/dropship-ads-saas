@@ -1,30 +1,26 @@
-# Prompt Claude Code — FE-04 Detalle de ad
+# Prompt Claude Code — FE-04 Detalle de ad (`/ads/[id]`)
 
 ## Dependencias
-Tras **FE-03** (cards y ruta `/ads` existen). FE-02 no requerido.
+Tras **FE-03**.
 
 ## Leer
 1. `docs/specs/frontend/04-ad-detail.md`
-2. `/workspace/design-system/README.md` §8.4 + `components.md` §16 (drawer)
-3. `lib/data/ads.ts` (`getAdById`, `listAdsByAdvertiser`), `lib/data/advertisers.ts`, `lib/data/products.ts`
-4. `components/ads/ad-card.tsx`, `save-to-collection.tsx`
-5. Tipos `Ad` / `Advertiser` en `src/types/index.ts`
+2. `docs/CONTRACTS.md` (Ads) + mapper de FE-03
+3. Design §8.4 solo como referencia visual de contenido — **sin** implementar Drawer (post-MVP)
+4. `lib/data/ads.ts`, `advertisers.ts`, `components/ads/ad-card.tsx`, `platform-badge.tsx`
 
 ## Objetivo
-Crear `apps/web/src/app/(app)/ads/[id]/page.tsx` con detalle completo (media, copy, métricas mock, anunciante, relacionados, guardar). Drawer `?ad=` es **opcional**; priorizar página.
+Página `/ads/[id]`: media, copy, CTA, landing, `score_total`, `eu_total_reach`, países, PlatformBadge, anunciante, relacionados, SaveToCollection.
 
 ## Archivos a tocar
-- **Nuevo:** `apps/web/src/app/(app)/ads/[id]/page.tsx` (+ opcional `loading.tsx`, `not-found.tsx`)
-- Opcional: `components/ads/ad-detail.tsx` (server o client parts)
-- Reutilizar shadcn existentes; no nuevos primitivos si hay equivalente
+- **Nuevo:** `app/(app)/ads/[id]/page.tsx` (+ `loading.tsx` / `not-found.tsx` opcionales)
+- Opcional: `components/ads/ad-detail.tsx`
 
 ## No tocar
-- Filtros/listado salvo links rotos; `lib/mocks` datos (salvo bug de id); API `/api/ads/:id`; migraciones
-- No mapear aún columnas Postgres (`eu_total_reach`, etc.) — seguir tipos UI
-- No commit/push
+- Drawer/`?ad=`; listado salvo links; API real; migraciones; no commit/push
 
-## Comprobación final
+## Verificación
 ```bash
 cd apps/web && npm run lint && npm run build
 ```
-Manual: abrir un id de mock desde `/ads`; id inventado → not found.
+Manual: id mock OK; id inválido → not found.

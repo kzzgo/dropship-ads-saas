@@ -1,32 +1,31 @@
-# Spec FE-01 — App shell (layout)
+# Spec FE-01 — App shell + tokens v4
 
 ## Objetivo
-Shell visual alineado al design system: sidebar 240 px oscuro, topbar 56 px, panel de contenido claro, marca AdRadar. Base para todas las rutas `(app)`.
+Shell design-system (sidebar 240, topbar 56, light, AdRadar) y **unificación de tokens** a Tailwind v4 según `docs/specs/design/tokens.v4.css`.
 
-## Rutas
-- Layout: `src/app/(app)/layout.tsx` → `AppShell`
-- Componentes: `src/components/layout/{app-shell,app-sidebar,app-topbar,logo,empty-state}.tsx`
-- Redirect raíz: `src/app/page.tsx` → `/ads` (mantener)
+## Rutas / archivos
+- `src/app/(app)/layout.tsx` → `AppShell`
+- `src/components/layout/{app-shell,app-sidebar,app-topbar,logo,empty-state}.tsx`
+- `src/app/layout.tsx`, `src/app/globals.css` (reemplazar theme por tokens.v4)
+- Redirect `/` → `/ads`
 
 ## Componentes
 | Pieza | Comportamiento |
 |---|---|
-| **AppShell** | Body con sidebar; panel contenido `flex-1`; main `p-4 md:p-6` scroll. Ideal design-system: panel flotante `rounded-2xl` sobre canvas — aplicar si no rompe rutas actuales. |
-| **AppSidebar** | `w-60`, `bg-sidebar`, logo h-14, nav: Ads, Productos, Colecciones, Shopify, Generador IA, Billing (+ Settings cuando exista). Activo: `bg-sidebar-accent`. Footer badge “MVP · datos mock” OK. |
-| **AppTopbar** | `h-14`, search (Enter → `/ads?q=`), menú usuario (Planes, Onboarding, Cerrar sesión), Sheet menú en `<md`. |
-| **Logo** | Radar + “AdRadar”; sin TrendTrack. |
-| **EmptyState** | Título + descripción + icono; opcional `action` (slot) para CTAs. |
+| **Tokens** | Copiar/adaptar `docs/specs/design/tokens.v4.css` → `globals.css`. Marca AdRadar solo en bloque MARCA. Sin hex TrendTrack en JSX. |
+| **AppShell** | Sidebar + panel contenido; main scroll `p-4 md:p-6`. |
+| **AppSidebar** | `w-60` `bg-sidebar`; nav Ads, Productos, Colecciones, Shopify, Generador, Billing, Settings (si existe del PR Backend). |
+| **AppTopbar** | `h-14`; search Enter → `/ads?q=`; menú usuario (Planes, Settings, Cerrar sesión). **Sin** enlace “Onboarding” como destino de producto (el gate Backend redirige). Sheet menú `<md`. Sin ⌘K (post-MVP). |
+| **Logo** | AdRadar. |
+| **EmptyState** | title, description, icon; `action?: ReactNode`. |
 
-## Datos / tipos
-Sin fetch propio. Nav hardcodeada. Avatar mock “AR” hasta Auth.
+## Datos
+Sin fetch. Avatar desde sesión Supabase si hay user; si no, fallback iniciales.
 
 ## Estados
-- Loading topbar: fallback `h-14` (ya en Suspense).
-- Móvil: sidebar en Sheet; desktop `hidden md:flex`.
+Suspense topbar `h-14`; móvil Sheet.
 
-## Criterios de aceptación
-- [ ] Sidebar 240 px (`w-60`), topbar 56 px (`h-14`), solo light.
-- [ ] Tipografía Inter (o sans del layout raíz); densidad texto app ~`text-sm` (13–14 px).
-- [ ] Sin hex literales de marca TrendTrack; tokens CSS / clases semánticas.
-- [ ] Rutas nav existentes resolubles (aunque páginas sean stub).
-- [ ] `npm run build` y `npm run lint` OK en `apps/web`.
+## Criterios
+- [ ] Tokens v4 del designer aplicados; scaffold oklch sustituido; solo light.
+- [ ] Sidebar 240 / topbar 56; Inter; clases semánticas.
+- [ ] `npm run lint` && `npm run build` OK en `apps/web`.
