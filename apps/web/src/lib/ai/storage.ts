@@ -43,3 +43,17 @@ function guessExt(contentType: string, url: string): string {
   const m = url.match(/\.(png|jpg|jpeg|webp|mp4|webm)(\?|$)/i);
   return m ? `.${m[1]!.toLowerCase()}` : ".bin";
 }
+
+/** Short-lived signed URLs for private bucket previews. */
+export async function signStoragePaths(
+  paths: string[],
+  expiresInSec = 3600,
+): Promise<string[]> {
+  if (paths.length === 0) return [];
+  const supabase = createServiceClient();
+  const { data, error } = await supabase.storage
+    .from(BUCKET)
+    .createSignedUrls(paths, expiresInSec);
+  if (error || !data) return [];
+  return data.flatMap((d) => (d.signedUrl ? [d.signedUrl] : []));
+}

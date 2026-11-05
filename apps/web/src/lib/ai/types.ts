@@ -42,6 +42,7 @@ export type Generation = {
   kie_task_id: string | null;
   credits_consumed: number | null;
   input: Record<string, unknown>;
+  claude_plan: Record<string, unknown> | null;
   outputs: { storage_paths?: string[]; result_urls?: string[] } | null;
   error: string | null;
   created_at: string;

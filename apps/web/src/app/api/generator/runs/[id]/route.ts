@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { syncGenerationFromKie } from "@/lib/ai/run-generation";
+import { signStoragePaths } from "@/lib/ai/storage";
+import type { Generation } from "@/lib/ai/types";
 
 export const runtime = "nodejs";
 
@@ -28,12 +30,18 @@ export async function GET(_req: Request, ctx: Ctx) {
   }
 
   if (row.status === "success" || row.status === "fail") {
-    return NextResponse.json({ generation: row });
+    return NextResponse.json({
+      generation: row,
+      signed_urls: await signedUrlsFor(row as Generation),
+    });
   }
 
   try {
     const generation = await syncGenerationFromKie(id);
-    return NextResponse.json({ generation });
+    return NextResponse.json({
+      generation,
+      signed_urls: await signedUrlsFor(generation),
+    });
   } catch (err) {
     const message = err instanceof Error ? err.message : "sync failed";
     return NextResponse.json(
@@ -41,4 +49,10 @@ export async function GET(_req: Request, ctx: Ctx) {
       { status: 200 },
     );
   }
+}
+
+async function signedUrlsFor(g: Generation): Promise<string[]> {
+  return g.status === "success"
+    ? signStoragePaths(g.outputs?.storage_paths ?? [])
+    : [];
 }
