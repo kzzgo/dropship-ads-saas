@@ -47,7 +47,6 @@ export default function OnboardingPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const hasKeys = !!saved.claude && !!saved.kie;
 
   const loadKeys = useCallback(async () => {
     try {
@@ -111,18 +110,11 @@ export default function OnboardingPage() {
     else void finish();
   }
 
-  const keysReady =
-    hasKeys || (!!(saved.claude || inputs.claude.trim()) && !!(saved.kie || inputs.kie.trim()));
-  const nextDisabled = busy || (step === KEY_STEP && !keysReady);
+  const nextDisabled = busy;
 
   async function onNext() {
     if (step === KEY_STEP && (inputs.claude.trim() || inputs.kie.trim())) {
       await saveKeys();
-      // loadKeys updated state; re-check via fresh fetch result below
-      const res = await fetch("/api/keys");
-      const data = await res.json().catch(() => ({}));
-      const p: string[] = (data.keys ?? []).map((k: { provider: string }) => k.provider);
-      if (!p.includes("claude") || !p.includes("kie")) return;
     }
     next();
   }
@@ -143,7 +135,7 @@ export default function OnboardingPage() {
           {step === KEY_STEP && (
             <div className="space-y-4">
               <p className="text-xs text-muted-foreground">
-                Obligatorias. Se cifran en el servidor; solo verás los últimos 4
+                Opcionales: solo hacen falta para el generador. Se cifran en el servidor; solo verás los últimos 4
                 caracteres.
               </p>
               {KEY_PROVIDERS.map(({ id, label }) => (
