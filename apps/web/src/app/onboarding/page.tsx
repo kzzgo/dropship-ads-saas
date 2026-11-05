@@ -14,25 +14,14 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { COUNTRY_LABELS, NICHE_LABELS } from "@/lib/labels";
-import type { CountryCode, Niche } from "@/types";
 import { Check, Eye, EyeOff } from "lucide-react";
 
-const STEPS = ["Nicho", "País", "API keys", "Shopify"] as const;
+const STEPS = ["API keys", "Shopify"] as const;
 const STEPPER_STEPS = [
-  { id: "niche", label: "Nicho" },
-  { id: "country", label: "País" },
   { id: "keys", label: "API keys" },
   { id: "shopify", label: "Shopify", optional: true },
 ];
-const KEY_STEP = 2;
+const KEY_STEP = 0;
 const KEY_PROVIDERS = [
   { id: "claude", label: "Claude (Anthropic)" },
   { id: "kie", label: "kie.ai" },
@@ -42,8 +31,6 @@ type KeyProvider = (typeof KEY_PROVIDERS)[number]["id"];
 export default function OnboardingPage() {
   const router = useRouter();
   const [step, setStep] = useState(0);
-  const [niche, setNiche] = useState<Niche | "">("");
-  const [country, setCountry] = useState<CountryCode | "">("");
   const [shop, setShop] = useState("");
   const [saved, setSaved] = useState<Record<KeyProvider, string | null>>({
     claude: null,
@@ -153,46 +140,6 @@ export default function OnboardingPage() {
           </div>
         </CardHeader>
         <CardContent className="space-y-4 px-0">
-          {step === 0 && (
-            <div className="space-y-2">
-              <div className="text-sm font-medium">¿Cuál es tu nicho principal?</div>
-              <Select
-                value={niche || undefined}
-                onValueChange={(v) => setNiche(v as Niche)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Elige un nicho" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(NICHE_LABELS) as Niche[]).map((n) => (
-                    <SelectItem key={n} value={n}>
-                      {NICHE_LABELS[n]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
-          {step === 1 && (
-            <div className="space-y-2">
-              <div className="text-sm font-medium">Mercado objetivo</div>
-              <Select
-                value={country || undefined}
-                onValueChange={(v) => setCountry(v as CountryCode)}
-              >
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Elige un país" />
-                </SelectTrigger>
-                <SelectContent>
-                  {(Object.keys(COUNTRY_LABELS) as CountryCode[]).map((c) => (
-                    <SelectItem key={c} value={c}>
-                      {COUNTRY_LABELS[c]}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-          )}
           {step === KEY_STEP && (
             <div className="space-y-4">
               <p className="text-xs text-muted-foreground">
@@ -237,7 +184,7 @@ export default function OnboardingPage() {
             </div>
           )}
           {error && <p className="text-sm text-destructive">{error}</p>}
-          {step === 3 && (
+          {step === 1 && (
             <div className="space-y-3">
               <div className="text-sm font-medium">Conectar Shopify (placeholder)</div>
               <Input
