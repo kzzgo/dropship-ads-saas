@@ -18,6 +18,14 @@ export type GraphQLResponse<T> = {
 
 const MAX_RETRIES = 4;
 
+/** Admin API respondió 401: el token ya no es válido (reauth necesaria). */
+export class ShopifyAuthError extends Error {
+  constructor() {
+    super("Shopify Admin API: token inválido o revocado");
+    this.name = "ShopifyAuthError";
+  }
+}
+
 function sleep(ms: number) {
   return new Promise((r) => setTimeout(r, ms));
 }
@@ -49,6 +57,10 @@ export async function shopifyAdminGraphql<T>(
       const retryAfter = Number(res.headers.get("Retry-After") ?? "2");
       await sleep(Math.max(1, retryAfter) * 1000 * attempt);
       continue;
+    }
+
+    if (res.status === 401) {
+      throw new ShopifyAuthError();
     }
 
     if (!res.ok) {

@@ -39,7 +39,7 @@ describe("aggregateStats", () => {
     expect(stats.totalSales).toBe(150);
     expect(stats.orderCount).toBe(2);
     expect(stats.aov).toBe(75);
-    expect(stats.currencyCode).toBe("EUR");
+    expect(stats.currency).toBe("EUR");
     expect(stats.topProducts[0]).toMatchObject({
       productId: "gid://shopify/Product/1",
       title: "Camiseta",

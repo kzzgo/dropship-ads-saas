@@ -14,7 +14,8 @@ export type StoreStats = {
   range: StatsRange;
   from: string;
   to: string;
-  currencyCode: string;
+  /** Código ISO 4217 (contrato CONTRACTS: `currency`). */
+  currency: string;
   totalSales: number;
   orderCount: number;
   aov: number;
@@ -144,7 +145,7 @@ export function aggregateStats(
     range,
     from: from.toISOString(),
     to: to.toISOString(),
-    currencyCode,
+    currency: currencyCode,
     totalSales: round2(totalSales),
     orderCount,
     aov: round2(aov),
