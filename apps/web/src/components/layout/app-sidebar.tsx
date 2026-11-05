@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   Bookmark,
   CreditCard,
+  KeyRound,
   LayoutGrid,
   Package,
   ShoppingBag,
@@ -22,6 +23,7 @@ const NAV = [
   { href: "/shopify", label: "Shopify", icon: ShoppingBag },
   { href: "/generator", label: "Generador IA", icon: Sparkles },
   { href: "/billing", label: "Billing", icon: CreditCard },
+  { href: "/settings/keys", label: "API keys", icon: KeyRound },
 ] as const;
 
 export function AppSidebar({ className }: { className?: string }) {
