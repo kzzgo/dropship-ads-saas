@@ -88,15 +88,20 @@ export async function GET(req: NextRequest) {
     );
   }
 
-  const tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({
-      client_id: apiKey,
-      client_secret: apiSecret,
-      code,
-    }),
-  });
+  let tokenRes: Response;
+  try {
+    tokenRes = await fetch(`https://${shop}/admin/oauth/access_token`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        client_id: apiKey,
+        client_secret: apiSecret,
+        code,
+      }),
+    });
+  } catch (err) {
+    return apiError("provider_error", log, { cause: err });
+  }
 
   if (!tokenRes.ok) {
     // El body de Shopify solo va al log (saneado), nunca al cliente.
@@ -110,15 +115,21 @@ export async function GET(req: NextRequest) {
     });
   }
 
-  const tokenJson = (await tokenRes.json()) as TokenResponse;
-  if (!tokenJson.access_token) {
-    return apiError("internal_error", log, {
+  let tokenJson: Partial<TokenResponse> | null = null;
+  try {
+    tokenJson = (await tokenRes.json()) as Partial<TokenResponse> | null;
+  } catch (err) {
+    return apiError("provider_error", log, { cause: err });
+  }
+  const accessToken = tokenJson?.access_token;
+  if (typeof accessToken !== "string" || !accessToken) {
+    return apiError("provider_error", log, {
       cause: new Error("token exchange sin access_token"),
     });
   }
 
-  const encrypted = encryptTokenColumns(tokenJson.access_token);
-  const scopes = tokenJson.scope || SCOPES_STRING;
+  const encrypted = encryptTokenColumns(accessToken);
+  const scopes = tokenJson?.scope || SCOPES_STRING;
 
   // Atómico: la función solo actualiza si la tienda es del mismo usuario o está
   // desinstalada; si no, devuelve null → 409 (evita carreras entre instalaciones).
@@ -146,7 +157,7 @@ export async function GET(req: NextRequest) {
   }
 
   try {
-    await registerMandatoryWebhooks(shop, tokenJson.access_token, appUrl);
+    await registerMandatoryWebhooks(shop, accessToken, appUrl);
   } catch (err) {
     log.error("webhooks_register_failed", err);
   }
