@@ -1,6 +1,9 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 import { parsePresetMarkdown } from "@/lib/ai/parse-preset";
+import { apiError, zodFields } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
+import { presetJsonSchema, presetUploadNameSchema } from "@/lib/server/schemas";
 
 
 async function requireUser() {
@@ -14,18 +17,18 @@ async function requireUser() {
 }
 
 /** GET — list own presets */
-export async function GET() {
+export async function GET(req: Request) {
+  const log = createRequestLogger(req, "api/generator/presets:GET");
   const { supabase, user } = await requireUser();
-  if (!user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  if (!user) return apiError("unauthorized", log);
+  log.setUser(user.id);
   const { data, error } = await supabase
     .from("presets")
     .select("id, name, frontmatter, source_filename, created_at, updated_at")
     .eq("user_id", user.id)
     .order("created_at", { ascending: false });
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError("internal_error", log, { cause: error.message });
   }
   return NextResponse.json({ presets: data });
 }
@@ -35,40 +38,48 @@ export async function GET() {
  * Canonical format: YAML frontmatter (type, style, name, params) + body.
  */
 export async function POST(req: Request) {
+  const log = createRequestLogger(req, "api/generator/presets:POST");
   const { supabase, user } = await requireUser();
-  if (!user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  }
+  if (!user) return apiError("unauthorized", log);
+  log.setUser(user.id);
 
   const contentType = req.headers.get("content-type") ?? "";
   let filename = "preset.md";
   let raw = "";
 
   if (contentType.includes("multipart/form-data")) {
-    const form = await req.formData();
+    let form: FormData;
+    try {
+      form = await req.formData();
+    } catch {
+      return apiError("invalid_json", log);
+    }
     const file = form.get("file");
     if (!(file instanceof File)) {
-      return NextResponse.json(
-        { error: "expected multipart field 'file' (.md)" },
-        { status: 400 },
-      );
+      return apiError("validation_failed", log, {
+        fields: { file: "expected multipart field 'file' (.md)" },
+      });
     }
-    filename = file.name || filename;
-    if (!filename.toLowerCase().endsWith(".md")) {
-      return NextResponse.json(
-        { error: "only .md presets are supported in fase 1" },
-        { status: 400 },
-      );
+    const name = presetUploadNameSchema.safeParse(file.name || filename);
+    if (!name.success) {
+      return apiError("validation_failed", log, { fields: zodFields(name.error) });
     }
+    filename = name.data;
     raw = await file.text();
   } else {
-    const body = (await req.json()) as { filename?: string; content?: string };
-    if (!body.content || typeof body.content !== "string") {
-      return NextResponse.json(
-        { error: "expected { filename?, content }" },
-        { status: 400 },
-      );
+    let json: unknown;
+    try {
+      json = await req.json();
+    } catch {
+      return apiError("invalid_json", log);
     }
+    const parsedBody = presetJsonSchema.safeParse(json);
+    if (!parsedBody.success) {
+      return apiError("validation_failed", log, {
+        fields: zodFields(parsedBody.error),
+      });
+    }
+    const body = parsedBody.data;
     filename = body.filename?.endsWith(".md")
       ? body.filename
       : body.filename
@@ -93,10 +104,7 @@ export async function POST(req: Request) {
     .single();
 
   if (error || !preset) {
-    return NextResponse.json(
-      { error: error?.message ?? "insert failed" },
-      { status: 500 },
-    );
+    return apiError("internal_error", log, { cause: error?.message ?? "insert failed" });
   }
 
   await supabase.from("preset_files").insert({

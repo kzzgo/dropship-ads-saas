@@ -6,24 +6,32 @@ import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
 import { fieldErrors, parseGeneratorFields } from "@/lib/ai/schemas";
 import { getUserProviderKey } from "@/lib/user-keys";
+import { apiError } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
 
 
 /** POST /api/generator/runs — create row + kick off Claude→kie (no await render). */
 export async function POST(req: Request) {
+  const log = createRequestLogger(req, "api/generator/runs:POST");
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return apiError("unauthorized", log);
   }
+  log.setUser(user.id);
 
-  const body = (await req.json()) as CreateRunBody;
+  let body: CreateRunBody;
+  try {
+    body = (await req.json()) as CreateRunBody;
+  } catch {
+    return apiError("invalid_json", log);
+  }
   if (!body?.presetId || (body.kind !== "static" && body.kind !== "video")) {
-    return NextResponse.json(
-      { error: "presetId and kind ('static'|'video') required" },
-      { status: 400 },
-    );
+    return apiError("validation_failed", log, {
+      fields: { presetId: "presetId and kind ('static'|'video') required" },
+    });
   }
 
   const parsed = parseGeneratorFields({
@@ -31,10 +39,7 @@ export async function POST(req: Request) {
     format: body.input?.format,
   });
   if (!parsed.success) {
-    return NextResponse.json(
-      { error: "invalid_input", fields: fieldErrors(parsed.error) },
-      { status: 400 },
-    );
+    return apiError("validation_failed", log, { fields: fieldErrors(parsed.error) });
   }
   const { product_url, format } = parsed.data;
   const input = {
@@ -48,13 +53,7 @@ export async function POST(req: Request) {
   const claudeKey = await getUserProviderKey(user.id, "claude");
   const kieKey = await getUserProviderKey(user.id, "kie");
   if (!claudeKey || !kieKey) {
-    return NextResponse.json(
-      {
-        error: "missing_keys",
-        message: "Configure Claude and kie.ai API keys in settings first.",
-      },
-      { status: 400 },
-    );
+    return apiError("missing_keys", log);
   }
 
   const { data: preset, error: pErr } = await supabase
@@ -64,7 +63,7 @@ export async function POST(req: Request) {
     .eq("user_id", user.id)
     .single();
   if (pErr || !preset) {
-    return NextResponse.json({ error: "preset not found" }, { status: 404 });
+    return apiError("not_found", log);
   }
 
   const model = kieModelFor(body.kind);
@@ -83,10 +82,7 @@ export async function POST(req: Request) {
     .single();
 
   if (gErr || !generation) {
-    return NextResponse.json(
-      { error: gErr?.message ?? "failed to create generation" },
-      { status: 500 },
-    );
+    return apiError("internal_error", log, { cause: gErr?.message ?? "failed to create generation" });
   }
 
   // Fire-and-forget after response: avoid Vercel route timeout on kie render.
@@ -97,10 +93,10 @@ export async function POST(req: Request) {
         preset: preset as Preset,
       });
     } catch (err) {
-      const message = err instanceof Error ? err.message : "launch failed";
+      log.error("launch_failed", err, { generationId: generation.id });
       await supabase
         .from("generations")
-        .update({ status: "fail", error: message, finished_at: new Date().toISOString() })
+        .update({ status: "fail", error: "launch_failed", finished_at: new Date().toISOString() })
         .eq("id", generation.id);
     }
   });
@@ -109,14 +105,16 @@ export async function POST(req: Request) {
 }
 
 /** GET — list own generations (historial) */
-export async function GET() {
+export async function GET(req: Request) {
+  const log = createRequestLogger(req, "api/generator/runs:GET");
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return apiError("unauthorized", log);
   }
+  log.setUser(user.id);
   const { data, error } = await supabase
     .from("generations")
     .select(
@@ -126,7 +124,7 @@ export async function GET() {
     .order("created_at", { ascending: false })
     .limit(50);
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    return apiError("internal_error", log, { cause: error.message });
   }
   return NextResponse.json({ generations: data });
 }

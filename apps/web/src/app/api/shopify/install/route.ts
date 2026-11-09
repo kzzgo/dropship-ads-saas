@@ -8,6 +8,9 @@ import {
   SCOPES_STRING,
 } from "@/lib/shopify/constants";
 import { getUserIdFromRequest } from "@/lib/auth";
+import { apiError, zodFields } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
+import { shopifyInstallQuerySchema } from "@/lib/server/schemas";
 import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopify-step";
 
 /**
@@ -15,23 +18,25 @@ import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopi
  * Inicia OAuth: valida shop, exige usuario logueado, guarda state en cookie httpOnly.
  */
 export async function GET(req: NextRequest) {
+  const log = createRequestLogger(req, "api/shopify/install:GET");
   try {
     const { apiKey, appUrl } = requireShopifyEnv();
-    const shop = normalizeShopDomain(req.nextUrl.searchParams.get("shop"));
-    if (!shop) {
-      return NextResponse.json(
-        { error: "Parámetro shop inválido (esperado *.myshopify.com)" },
-        { status: 400 },
-      );
+    const parsed = shopifyInstallQuerySchema.safeParse({
+      shop: req.nextUrl.searchParams.get("shop") ?? undefined,
+      next: req.nextUrl.searchParams.get("next") ?? undefined,
+    });
+    const shop = parsed.success ? normalizeShopDomain(parsed.data.shop) : null;
+    if (!parsed.success || !shop) {
+      return apiError("invalid_shop", log, {
+        fields: parsed.success ? undefined : zodFields(parsed.error),
+      });
     }
 
     const userId = await getUserIdFromRequest(req);
     if (!userId) {
-      return NextResponse.json(
-        { error: "Debes iniciar sesión antes de instalar la app" },
-        { status: 401 },
-      );
+      return apiError("unauthorized", log);
     }
+    log.setUser(userId);
 
     const nonce = randomBytes(16).toString("hex");
     // state = nonce.userId (firmado implícitamente vía cookie httpOnly + HMAC del callback)
@@ -64,7 +69,6 @@ export async function GET(req: NextRequest) {
     }
     return res;
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Error interno";
-    return NextResponse.json({ error: message }, { status: 500 });
+    return apiError("internal_error", log, { cause: err });
   }
 }
