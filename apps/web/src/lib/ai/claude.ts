@@ -1,3 +1,4 @@
+import { ProviderError } from "./error-codes";
 import { CLAUDE_API_URL, CLAUDE_MODEL } from "./models";
 
 export type ClaudeMessage = {
@@ -52,7 +53,7 @@ export async function createClaudeMessage(opts: {
 
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`Claude API ${res.status}: ${text.slice(0, 500)}`);
+    throw new ProviderError("claude", res.status, `Claude API ${res.status}: ${text.slice(0, 500)}`);
   }
 
   const data = (await res.json()) as {

@@ -12,9 +12,12 @@ export const API_ERRORS = {
   invalid_shop: { status: 400, message: "shop inválido" },
   missing_keys: { status: 400, message: "Faltan las API keys" },
   not_found: { status: 404, message: "No encontrado" },
+  store_unavailable: { status: 409, message: "App desinstalada o sin token" },
+  shopify_reauth_required: { status: 409, message: "Hay que volver a autorizar la tienda" },
   username_taken: { status: 409, message: "Nombre de usuario no disponible" },
   rate_limited: { status: 429, message: "Demasiadas peticiones" },
   internal_error: { status: 500, message: "Error interno" },
+  provider_error: { status: 502, message: "El proveedor externo no responde" },
 } as const;
 
 export type ApiErrorCode = keyof typeof API_ERRORS;

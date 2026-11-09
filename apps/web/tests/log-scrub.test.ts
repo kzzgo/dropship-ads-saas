@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { register } from "@/instrumentation";
 import { createRequestLogger, hashUserId, isSensitiveKey, scrubText } from "@/lib/server/log";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -8,9 +9,10 @@ describe("isSensitiveKey (límites de palabra)", () => {
     "key", "apiKey", "api_key", "x-api-key", "token", "accessToken", "secret",
     "password", "authorization", "cookie", "email", "phone", "ciphertext", "iv",
     "userId", "user_id", "user-id", "shop", "shopDomain",
+    "cookies", "Cookie", "pwd", "pass", "jwt", "session", "signature", "hmac", "ip", "ownerId",
   ])("redacta %s", (k) => expect(isSensitiveKey(k)).toBe(true));
 
-  it.each(["active", "monkeyCount", "count", "status", "generationId", "keyboard", "private", "identity"])(
+  it.each(["active", "monkeyCount", "count", "status", "generationId", "keyboard", "private", "identity", "primaryKey", "keyId", "key_version", "tokenCount"])(
     "no redacta %s",
     (k) => expect(isSensitiveKey(k)).toBe(false),
   );
@@ -84,12 +86,86 @@ describe("scrubText", () => {
   });
 });
 
+describe("scrubText: JSON, clave: valor, cabeceras, ids", () => {
+  it("redacta JSON stringificado", () => {
+    const out = scrubText(JSON.stringify({ token: "abc123def", password: "hunter2", status: 502 }));
+    expect(out).not.toMatch(/abc123def|hunter2/);
+    expect(out).toContain('"status":502');
+  });
+
+  it.each(["token: abc123def", "pass=hunter2x", "pwd=hunter2x", "access_token: abc123def"])("redacta %s", (kv) => {
+    const out = scrubText(`fallo ${kv} fin`);
+    expect(out).not.toMatch(/abc123def|hunter2x/);
+    expect(out).toContain("[redacted]");
+    expect(out).toContain("fin");
+  });
+
+  it("no redacta claves no sensibles ni palabras que contienen key", () => {
+    expect(scrubText("monkey=banana status: 502 keyId=k_1")).toBe("monkey=banana status: 502 keyId=k_1");
+  });
+
+  it.each([
+    "Authorization: Bearer abcdefgh12345678",
+    "authorization: Token abcdefgh12345678",
+    "x-api-key: abcdefgh12345678",
+    "X-Shopify-Access-Token: abcdefgh12345678",
+  ])("redacta cabecera %s", (h) => {
+    const out = scrubText(`req ${h} fin`);
+    expect(out).not.toContain("abcdefgh12345678");
+    expect(out).toContain("[redacted]");
+  });
+
+  it("Key (..)=(..) no greedy conserva el resto", () => {
+    const out = scrubText("Key (a)=(b) dup. luego Key (c)=(d) fin");
+    expect(out).toBe("Key ([redacted])=([redacted]) dup. luego Key ([redacted])=([redacted]) fin");
+  });
+
+  it("conserva UUID, ids y números largos sin separadores", () => {
+    const u = "123e4567-e89b-12d3-a456-426614174000";
+    expect(scrubText(`gen ${u} ok`)).toBe(`gen ${u} ok`);
+    expect(scrubText("ts 1731110400000 ok")).toBe("ts 1731110400000 ok");
+    expect(scrubText("gid://shopify/Order/1234567890123 ok")).toBe("gid://shopify/Order/1234567890123 ok");
+  });
+
+  it("extras: claves *Id y UUID no se escanean; userId sigue redactado", () => {
+    const u = "123e4567-e89b-12d3-a456-426614174000";
+    const lines: string[] = [];
+    const log = createRequestLogger(undefined, "r", null, (l) => lines.push(l));
+    log.info("e", { generationId: u, orderId: "abc123def456ghi789jkl", note: u, userId: u, detail: "token=zzz99999" });
+    const e = JSON.parse(lines[0]);
+    expect(e.generationId).toBe(u);
+    expect(e.orderId).toBe("abc123def456ghi789jkl");
+    expect(e.note).toBe(u);
+    expect(e.userId).toBe("[redacted]");
+    expect(e.detail).not.toContain("zzz99999");
+  });
+});
+
 describe("LOG_HASH_SALT", () => {
-  it("obligatoria en producción", () => {
+  it("sin salt en producción el logger no lanza: user null + warn", () => {
     vi.stubEnv("NODE_ENV", "production");
     vi.stubEnv("LOG_HASH_SALT", "");
-    expect(() => hashUserId("u1")).toThrow(/LOG_HASH_SALT/);
+    const warn = vi.spyOn(console, "log").mockImplementation(() => {});
+    expect(() => hashUserId("u1")).not.toThrow();
+    expect(hashUserId("u1")).toBeNull();
     expect(hashUserId(null)).toBeNull();
+    const lines: string[] = [];
+    const log = createRequestLogger(undefined, "r", "u1", (l) => lines.push(l));
+    log.info("e");
+    expect(JSON.parse(lines[0]).user).toBeNull();
+    expect(warn.mock.calls.flat().join("\n")).toContain("log_hash_salt_missing");
+    warn.mockRestore();
+  });
+
+  it("instrumentation: error al arrancar sin salt solo en producción", () => {
+    vi.stubEnv("LOG_HASH_SALT", "");
+    vi.stubEnv("NODE_ENV", "production");
+    expect(() => register()).toThrow(/LOG_HASH_SALT/);
+    vi.stubEnv("NODE_ENV", "development");
+    expect(() => register()).not.toThrow();
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("LOG_HASH_SALT", "pepper");
+    expect(() => register()).not.toThrow();
   });
 
   it("con salt en producción hashea; sin salt fuera de producción también", () => {

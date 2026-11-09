@@ -105,7 +105,7 @@ export async function GET(req: NextRequest) {
       status: tokenRes.status,
       detail: text.slice(0, 200),
     });
-    return apiError("internal_error", log, {
+    return apiError("provider_error", log, {
       cause: new Error(`token exchange status ${tokenRes.status}`),
     });
   }

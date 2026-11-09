@@ -25,7 +25,19 @@ const SENSITIVE_TOKENS = new Set([
   "ciphertext",
   "iv",
   "shop",
+  "cookies",
+  "pwd",
+  "pass",
+  "jwt",
+  "session",
+  "signature",
+  "hmac",
+  "ip",
 ]);
+/** `key`/`token` seguidos de estas palabras son metadatos, no secretos (keyId, key_version, tokenCount). */
+const BENIGN_AFTER = new Set(["id", "version", "count", "type"]);
+const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
+const UUID_ONLY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const MAX_MESSAGE = 300;
 
 /**
@@ -39,17 +51,30 @@ export function isSensitiveKey(name: string): boolean {
     .split(/[^A-Za-z0-9]+/)
     .filter(Boolean)
     .map((w) => w.toLowerCase());
-  if (words.some((w) => SENSITIVE_TOKENS.has(w))) return true;
-  if (words.some((w) => w === "userid")) return true;
-  return words.some((w, i) => w === "user" && words[i + 1] === "id");
+  const hit = words.some((w, i) => {
+    if (!SENSITIVE_TOKENS.has(w)) return false;
+    if ((w === "key" || w === "token") && BENIGN_AFTER.has(words[i + 1] ?? "")) return false;
+    if (w === "key" && (words[i - 1] === "primary" || words[i - 1] === "foreign")) return false;
+    return true;
+  });
+  if (hit) return true;
+  if (words.some((w) => w === "userid" || w === "ownerid")) return true;
+  return words.some((w, i) => (w === "user" || w === "owner") && words[i + 1] === "id");
 }
+
+let saltWarned = false;
 
 /** Hash estable y no reversible del user id (sha256 truncado a 16 hex). */
 export function hashUserId(userId: string | null | undefined): string | null {
   if (!userId) return null;
   const salt = process.env.LOG_HASH_SALT ?? "";
   if (!salt && process.env.NODE_ENV === "production") {
-    throw new Error("LOG_HASH_SALT es obligatoria en producción");
+    // Nunca lanzar desde el logger: sin salt no se identifica al usuario (el arranque ya valida la variable).
+    if (!saltWarned) {
+      saltWarned = true;
+      writeLog("warn", { event: "log_hash_salt_missing" });
+    }
+    return null;
   }
   return createHash("sha256").update(`${salt}${userId}`).digest("hex").slice(0, 16);
 }
@@ -57,19 +82,36 @@ export function hashUserId(userId: string | null | undefined): string | null {
 function scrubPhone(match: string): string {
   const digits = match.replace(/\D/g, "").length;
   if (digits < 9 || digits > 15) return match;
+  // Tira larga sin separadores (epoch ms, gid de Shopify): no es un teléfono.
+  if (/^\+?\d+$/.test(match) && digits > 12) return match;
   if (/^\d{4}-\d{2}-\d{2}$/.test(match)) return match;
   return "[phone]";
 }
 
-/** Elimina patrones típicos de PII/secretos de un texto libre. */
+/** Pares `clave: valor`, `clave=valor` y `"clave":"valor"` (JSON stringificado); la clave se decide con isSensitiveKey. */
+const KV_RE = /(["']?)([A-Za-z][\w-]*)(["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^",&\s]+)/g;
+
+function scrubKeyValues(input: string): string {
+  return input.replace(KV_RE, (m, q1: string, key: string, mid: string, value: string) => {
+    if (!isSensitiveKey(key)) return m;
+    const quote = value[0] === '"' || value[0] === "'" ? value[0] : "";
+    return `${q1}${key}${mid}${quote}[redacted]${quote}`;
+  });
+}
+
+/** Elimina patrones típicos de PII/secretos de un texto libre. Los UUID se conservan. */
 export function scrubText(input: string): string {
-  return input
+  const uuids: string[] = [];
+  const protectedText = input.replace(UUID_RE, (u) => `\u0000${uuids.push(u) - 1}\u0000`);
+  const out = protectedText
     .replace(/\b(set-)?cookie\s*:[^\n]*/gi, "Cookie: [redacted]")
     .replace(
-      /\b([\w-]*(?:token|password|passwd|secret|key|cookie))=\S+/gi,
-      "$1=[redacted]",
+      /\b(authorization|x-api-key|x-shopify-access-token)(["']?\s*[:=]\s*)(?:(?:Bearer|Token|Basic)\s+)?[^\s",&]+/gi,
+      "$1$2[redacted]",
     )
-    .replace(/\bKey \([^)]*\)=\([^)]*\)/g, "Key ([redacted])=([redacted])")
+    .replace(/\b(Bearer|Token)\s+[A-Za-z0-9._~+/=-]{8,}/g, "$1 [redacted]")
+    .replace(/\bKey \(.*?\)=\(.*?\)/g, "Key ([redacted])=([redacted])");
+  return scrubKeyValues(out)
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
     .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, "[jwt]")
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [redacted]")
@@ -78,12 +120,13 @@ export function scrubText(input: string): string {
     .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}(?![\w:])/gi, "[ip]")
     .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?(?![\w:])/gi, "[ip]")
     .replace(/(?<![\w:])::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})(?![\w:])/gi, "[ip]")
-    .replace(/(?<![\w.])\+?\d[\d\s().-]{7,}\d(?![\w])/g, scrubPhone)
+    .replace(/(?<![\w./])\+?\d[\d\s().-]{7,}\d(?![\w])/g, scrubPhone)
     .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[redacted]")
     .replace(
       /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{16,}\b/g,
       "[redacted]",
     )
+    .replace(/\u0000(\d+)\u0000/g, (_, i: string) => uuids[Number(i)] ?? "")
     .slice(0, MAX_MESSAGE);
 }
 
@@ -103,7 +146,10 @@ function sanitizeExtra(extra: Record<string, unknown> | undefined) {
     if (isSensitiveKey(k)) {
       out[k] = "[redacted]";
     } else if (typeof v === "string") {
-      out[k] = scrubText(v);
+      // Ids (clave acabada en Id/_id) y UUID se conservan tal cual para poder correlacionar logs.
+      const isIdKey = /(?:[a-z0-9]Id|_id)$/.test(k);
+      out[k] =
+        (isIdKey && /^[\w:./-]{1,128}$/.test(v)) || UUID_ONLY.test(v) ? v : scrubText(v);
     } else if (typeof v === "number" || typeof v === "boolean" || v === null) {
       out[k] = v;
     }

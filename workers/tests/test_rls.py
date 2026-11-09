@@ -1,7 +1,7 @@
-"""Tests RLS con dos usuarios (A y B) contra un Postgres con migraciones 0001–0015 aplicadas.
+"""Tests RLS con dos usuarios (A y B) contra un Postgres con TODAS las migraciones aplicadas (incl. 0016).
 
 Se saltan si falta RLS_TEST_DATABASE_URL (variable propia a propósito: nunca DATABASE_URL, para no
-ejecutar escrituras de test contra una base real). Preparar la DB (vacía, desechable):
+ejecutar escrituras de test contra una base real), SALVO con RLS_REQUIRED=1 (CI): entonces FALLAN. Preparar la DB (vacía, desechable):
     workers/tests/rls/apply_migrations.sh "$RLS_TEST_DATABASE_URL"
 Postgres plano no es Supabase: rls/supabase_stub.sql crea roles anon/authenticated/service_role,
 auth.users y auth.uid(). No cubre GoTrue, storage ni roles supabase_*; por eso el job de CI es opcional
@@ -19,7 +19,15 @@ import uuid
 import pytest
 
 URL = os.getenv("RLS_TEST_DATABASE_URL")
-pytestmark = pytest.mark.skipif(not URL, reason="requiere RLS_TEST_DATABASE_URL (Postgres con 0001–0015)")
+REQUIRED = os.getenv("RLS_REQUIRED") == "1"
+pytestmark = pytest.mark.skipif(
+    not URL and not REQUIRED, reason="requiere RLS_TEST_DATABASE_URL (Postgres con todas las migraciones)"
+)
+
+
+def test_database_url_present_when_required():
+    assert URL or not REQUIRED, "RLS_REQUIRED=1 pero falta RLS_TEST_DATABASE_URL"
+
 
 if URL:
     import psycopg
@@ -28,6 +36,8 @@ if URL:
 
 @pytest.fixture()
 def env():
+    if not URL:
+        pytest.fail("RLS_REQUIRED=1 pero falta RLS_TEST_DATABASE_URL")
     conn = psycopg.connect(URL, autocommit=True)
     a, b = str(uuid.uuid4()), str(uuid.uuid4())
     tag = uuid.uuid4().hex[:8]
@@ -136,3 +146,91 @@ def test_collections_anon_sees_nothing(env):
             assert cur.fetchone()[0] == 0
         except errors.InsufficientPrivilege:
             pass  # también válido: sin privilegio
+
+
+def test_authenticated_without_sub_sees_nothing(env):
+    """Rol authenticated sin claim sub: auth.uid() es NULL → ninguna fila propia, ningún insert."""
+    conn, d = env
+    with As(conn, "authenticated") as cur:
+        cur.execute("select count(*) from public.collections")
+        assert cur.fetchone()[0] == 0
+        cur.execute("select count(*) from public.saved_ads")
+        assert cur.fetchone()[0] == 0
+    with As(conn, "authenticated") as cur:
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute("insert into public.collections (user_id, name) values (%s, 'x')", (d["a"],))
+
+
+@pytest.fixture()
+def saved(env):
+    """Un anuncio y un saved_ad de A dentro de la colección de A."""
+    conn, d = env
+    with conn.cursor() as c:
+        c.execute(
+            "insert into public.ads (platform, ad_archive_id, page_id) values ('meta', %s, 'rls') returning id",
+            (f"rls-{d['tag']}",),
+        )
+        ad = c.fetchone()[0]
+        c.execute(
+            "insert into public.saved_ads (user_id, ad_id, collection_id) values (%s, %s, %s) returning id",
+            (d["a"], ad, d["col_a"]),
+        )
+        sid = c.fetchone()[0]
+    try:
+        yield conn, {**d, "ad": ad, "saved": sid}
+    finally:
+        with conn.cursor() as c:
+            c.execute("delete from public.ads where id = %s", (ad,))
+
+
+def test_saved_ads_user_sees_only_own(saved):
+    conn, d = saved
+    with As(conn, "authenticated", d["a"]) as cur:
+        cur.execute("select id from public.saved_ads where id = %s", (d["saved"],))
+        assert len(cur.fetchall()) == 1
+    with As(conn, "authenticated", d["b"]) as cur:
+        cur.execute("select id from public.saved_ads where id = %s", (d["saved"],))
+        assert cur.fetchall() == []
+        cur.execute("update public.saved_ads set note = 'x' where id = %s", (d["saved"],))
+        assert cur.rowcount == 0
+        cur.execute("delete from public.saved_ads where id = %s", (d["saved"],))
+        assert cur.rowcount == 0
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute("insert into public.saved_ads (user_id, ad_id) values (%s, %s)", (d["a"], d["ad"]))
+
+
+def test_saved_ads_collection_membership_is_per_user(saved):
+    """Equivalente a collection_items (no existe tabla aparte): saved_ads.collection_id enlaza anuncio↔colección."""
+    conn, d = saved
+    with As(conn, "authenticated", d["a"]) as cur:
+        cur.execute("select count(*) from public.saved_ads where collection_id = %s", (d["col_a"],))
+        assert cur.fetchone()[0] == 1
+    with As(conn, "authenticated", d["b"]) as cur:
+        cur.execute("select count(*) from public.saved_ads where collection_id = %s", (d["col_a"],))
+        assert cur.fetchone()[0] == 0
+    with As(conn, "anon") as cur:
+        try:
+            cur.execute("select count(*) from public.saved_ads")
+            assert cur.fetchone()[0] == 0
+        except errors.InsufficientPrivilege:
+            pass
+
+
+@pytest.mark.parametrize("table", ["collections", "saved_ads", "advertisers", "profiles"])
+@pytest.mark.parametrize("role", ["authenticated", "anon"])
+def test_truncate_denied(env, table, role):
+    conn, d = env
+    with As(conn, role, d["a"] if role == "authenticated" else None) as cur:
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute(f"truncate public.{table}")
+
+
+def test_no_public_table_grants_truncate_to_api_roles(env):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute(
+            """select table_name, grantee from information_schema.role_table_grants
+               where table_schema = 'public' and privilege_type = 'TRUNCATE'
+                 and grantee in ('anon', 'authenticated')"""
+        )
+        assert c.fetchall() == []
