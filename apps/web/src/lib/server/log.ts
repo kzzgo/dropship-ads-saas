@@ -39,6 +39,9 @@ const BENIGN_AFTER = new Set(["id", "version", "count", "type"]);
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const UUID_ONLY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHOPIFY_GID = /^gid:\/\/shopify\/[A-Za-z]+\/[\w-]+(?:\?[\w=&.-]*)?$/;
+const NUMERIC_ID = /^\d{1,20}$/;
+/** Claves de identificador: `id`, `fooId`, `foo_id`, `foo-id`. */
+const ID_KEY = /(?:^id$|[a-z0-9]Id$|[_-][iI][dD]$)/;
 const MAX_MESSAGE = 300;
 
 /**
@@ -147,8 +150,11 @@ function sanitizeExtra(extra: Record<string, unknown> | undefined) {
     if (isSensitiveKey(k)) {
       out[k] = "[redacted]";
     } else if (typeof v === "string") {
-      // Valores de claves *Id/_id: solo UUID y gid de Shopify se conservan; el resto pasa por scrubText.
-      out[k] = UUID_ONLY.test(v) || SHOPIFY_GID.test(v) ? v : scrubText(v);
+      // Solo en claves *Id/_id se conservan tal cual UUID, gid de Shopify y numéricos (^\d{1,20}$);
+      // cualquier otro valor (y cualquier otra clave) pasa por scrubText.
+      const keepAsIs =
+        ID_KEY.test(k) && (UUID_ONLY.test(v) || SHOPIFY_GID.test(v) || NUMERIC_ID.test(v));
+      out[k] = keepAsIs ? v : scrubText(v);
     } else if (typeof v === "number" || typeof v === "boolean" || v === null) {
       out[k] = v;
     }

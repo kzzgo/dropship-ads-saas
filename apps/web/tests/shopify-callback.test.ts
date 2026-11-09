@@ -54,4 +54,26 @@ describe("shopify/callback: intercambio de token con respuestas anómalas", () =
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
     await expectProviderError(await GET(makeReq()));
   });
+
+  it("tokenRes !ok → provider_error 502", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("upstream error", { status: 500 })));
+    await expectProviderError(await GET(makeReq()));
+  });
+
+  it("timeout de fetch → provider_error 502", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => { throw new DOMException("timed out", "TimeoutError"); }));
+    await expectProviderError(await GET(makeReq()));
+  });
+
+  it("navegación del navegador + provider_error → redirect a /shopify?shopify_error=provider", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("x", { status: 500 })));
+    const state = "nonce.user-1";
+    const req = new NextRequest(
+      `https://app.example.test/api/shopify/callback?shop=demo.myshopify.com&code=c&state=${state}`,
+      { headers: { cookie: `${OAUTH_STATE_COOKIE}=${state}`, "sec-fetch-mode": "navigate" } },
+    );
+    const res = await GET(req);
+    expect(res.status).toBe(307);
+    expect(res.headers.get("location")).toBe("https://app.example.test/shopify?shopify_error=provider");
+  });
 });

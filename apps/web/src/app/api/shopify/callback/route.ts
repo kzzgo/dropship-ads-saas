@@ -13,7 +13,9 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopify-step";
 import { registerMandatoryWebhooks } from "@/lib/shopify/webhooks-register";
 import { apiError } from "@/lib/server/api-error";
-import { createRequestLogger } from "@/lib/server/log";
+import { createRequestLogger, scrubText } from "@/lib/server/log";
+
+const TOKEN_EXCHANGE_TIMEOUT_MS = 10_000;
 
 type TokenResponse = {
   access_token: string;
@@ -35,6 +37,16 @@ export async function GET(req: NextRequest) {
     );
     res.cookies.set(SHOPIFY_RETURN_COOKIE, "", { httpOnly: true, path: "/", maxAge: 0 });
     return res;
+  };
+  // Navegación del navegador (el callback OAuth lo es): redirigir en vez de mostrar JSON crudo.
+  const isNavigation =
+    req.headers.get("sec-fetch-mode") === "navigate" ||
+    (req.headers.get("accept") ?? "").includes("text/html");
+  const providerError = (cause: unknown) => {
+    const json = apiError("provider_error", log, { cause }); // registra y construye el 502
+    if (fromOnboarding) return onboardingError("provider");
+    if (isNavigation) return NextResponse.redirect(`${appUrl}/shopify?shopify_error=provider`);
+    return json;
   };
   const params = Object.fromEntries(req.nextUrl.searchParams.entries());
 
@@ -98,9 +110,10 @@ export async function GET(req: NextRequest) {
         client_secret: apiSecret,
         code,
       }),
+      signal: AbortSignal.timeout(TOKEN_EXCHANGE_TIMEOUT_MS),
     });
   } catch (err) {
-    return apiError("provider_error", log, { cause: err });
+    return providerError(err);
   }
 
   if (!tokenRes.ok) {
@@ -108,24 +121,20 @@ export async function GET(req: NextRequest) {
     const text = await tokenRes.text().catch(() => "");
     log.error("token_exchange_failed", undefined, {
       status: tokenRes.status,
-      detail: text.slice(0, 200),
+      detail: scrubText(text).slice(0, 200),
     });
-    return apiError("provider_error", log, {
-      cause: new Error(`token exchange status ${tokenRes.status}`),
-    });
+    return providerError(new Error(`token exchange status ${tokenRes.status}`));
   }
 
   let tokenJson: Partial<TokenResponse> | null = null;
   try {
     tokenJson = (await tokenRes.json()) as Partial<TokenResponse> | null;
   } catch (err) {
-    return apiError("provider_error", log, { cause: err });
+    return providerError(err);
   }
   const accessToken = tokenJson?.access_token;
   if (typeof accessToken !== "string" || !accessToken) {
-    return apiError("provider_error", log, {
-      cause: new Error("token exchange sin access_token"),
-    });
+    return providerError(new Error("token exchange sin access_token"));
   }
 
   const encrypted = encryptTokenColumns(accessToken);

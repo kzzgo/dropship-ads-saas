@@ -159,6 +159,16 @@ describe("edge cases: claves *Id y JSON con comillas escapadas", () => {
     expect(e.orderId).toBe("gid://shopify/Order/1234567890");
   });
 
+  it("claves *Id: numérico ^\\d{1,20}$ se conserva (aunque tenga 9-12 dígitos); opaco job_… se redacta", () => {
+    const lines: string[] = [];
+    const log = createRequestLogger(undefined, "r", null, (l) => lines.push(l));
+    log.info("e", { shopifyOrderId: "450789469", jobId: "job_a1b2c3d4e5f6g7h8i9", note: "450789469" });
+    const e = JSON.parse(lines[0]);
+    expect(e.shopifyOrderId).toBe("450789469");
+    expect(e.jobId).toBe("[redacted]");
+    expect(e.note).toBe("[phone]"); // fuera de claves *Id sigue el scrub normal
+  });
+
   it("scrubText redacta el valor JSON completo con comillas escapadas", () => {
     const out = scrubText('{"password":"a\\"b c","ok":1}');
     expect(out).not.toContain("a\\");
