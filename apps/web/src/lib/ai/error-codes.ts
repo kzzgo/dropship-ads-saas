@@ -9,6 +9,7 @@ export const GENERATION_ERROR_MESSAGES: Record<string, string> = {
   invalid_kie_key: "Tu API key de kie.ai no es válida. Revísala en Ajustes → API keys.",
   missing_keys: "Faltan tus API keys. Añádelas en Ajustes → API keys.",
   validation_failed: "Los datos de la generación no son válidos.",
+  provider_failed: "El proveedor de IA no pudo completar la generación.",
   sync_failed: "No se pudo actualizar el estado de la generación.",
   not_found: "No se encontró el recurso.",
   unauthorized: "Tu sesión ha caducado. Vuelve a iniciar sesión.",
@@ -27,13 +28,25 @@ export function generationErrorMessage(code: string | null | undefined): string 
     : FALLBACK;
 }
 
+/** Error de un proveedor externo con status tipado (HTTP o code del envelope de kie). */
+export class ProviderError extends Error {
+  constructor(
+    readonly provider: "claude" | "kie",
+    readonly status: number,
+    message: string,
+  ) {
+    super(message);
+    this.name = "ProviderError";
+  }
+}
+
 /**
  * Código específico a guardar cuando falla el lanzamiento. Solo con señal clara
- * (HTTP 401/403 de Claude, code 401/403 de kie); el resto → launch_failed.
+ * (ProviderError con status 401/403); el resto → launch_failed.
  */
 export function launchFailureCode(err: unknown): string {
-  const msg = err instanceof Error ? err.message : "";
-  if (/^Claude API (401|403)\b/.test(msg)) return "invalid_claude_key";
-  if (/^kie\.ai error code=(401|403)\b/.test(msg)) return "invalid_kie_key";
+  if (err instanceof ProviderError && (err.status === 401 || err.status === 403)) {
+    return err.provider === "claude" ? "invalid_claude_key" : "invalid_kie_key";
+  }
   return "launch_failed";
 }

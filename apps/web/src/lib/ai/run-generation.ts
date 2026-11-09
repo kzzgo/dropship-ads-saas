@@ -2,6 +2,7 @@ import { createClaudeMessage, extractToolUses, type ClaudeMessage } from "./clau
 import { createKieTask, getKieTaskDetails } from "./kie";
 import { kieModelFor, PROVIDERS } from "./models";
 import { copyResultsToStorage } from "./storage";
+import { scrubText, writeLog } from "../server/log";
 import { toolsForKind } from "./tools";
 import type { Generation, GenerationStatus, Preset } from "./types";
 import { getUserProviderKey } from "../user-keys";
@@ -164,7 +165,13 @@ export async function syncGenerationFromKie(generationId: string): Promise<Gener
   };
 
   if (details.state === "fail") {
-    patch.error = details.failMsg ?? "kie generation failed";
+    // Solo un código estable en BD; el texto crudo del proveedor va al log (saneado).
+    patch.error = "provider_failed";
+    writeLog("warn", {
+      event: "kie_generation_failed",
+      generationId: generation.id,
+      detail: scrubText(details.failMsg ?? ""),
+    });
     patch.finished_at = new Date().toISOString();
   }
 

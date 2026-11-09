@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { generationErrorMessage, launchFailureCode } from "@/lib/ai/error-codes";
+import { generationErrorMessage, launchFailureCode, ProviderError } from "@/lib/ai/error-codes";
 import { readApiError } from "@/lib/api-client";
 
 describe("generationErrorMessage", () => {
@@ -18,12 +18,14 @@ describe("generationErrorMessage", () => {
 
 describe("launchFailureCode", () => {
   it("señales claras → código específico", () => {
-    expect(launchFailureCode(new Error("Claude API 401: {...}"))).toBe("invalid_claude_key");
-    expect(launchFailureCode(new Error("kie.ai error code=401 msg=x"))).toBe("invalid_kie_key");
+    expect(launchFailureCode(new ProviderError("claude", 401, "x"))).toBe("invalid_claude_key");
+    expect(launchFailureCode(new ProviderError("kie", 403, "x"))).toBe("invalid_kie_key");
   });
   it("resto → launch_failed", () => {
-    expect(launchFailureCode(new Error("Claude API 500: x"))).toBe("launch_failed");
+    expect(launchFailureCode(new ProviderError("claude", 500, "x"))).toBe("launch_failed");
     expect(launchFailureCode("x")).toBe("launch_failed");
+    expect(launchFailureCode(new Error("Claude API 401: texto"))).toBe("launch_failed");
+    expect(generationErrorMessage("provider_failed")).not.toBe("La generación ha fallado");
   });
 });
 

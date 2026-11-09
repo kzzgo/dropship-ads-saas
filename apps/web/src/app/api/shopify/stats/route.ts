@@ -5,6 +5,7 @@ import { createServiceClient } from "@/lib/supabase/server";
 import { decryptTokenColumns } from "@/lib/shopify/token-store";
 import { fetchStoreStats, type StatsRange } from "@/lib/shopify/stats";
 import { ShopifyAuthError } from "@/lib/shopify/graphql";
+import { apiError } from "@/lib/server/api-error";
 import { createRequestLogger } from "@/lib/server/log";
 
 // Rate limit in-memory (por instancia): máx. 20 peticiones/min por usuario.
@@ -28,25 +29,22 @@ export async function GET(req: NextRequest) {
   try {
     const userId = await getUserIdFromRequest(req);
     if (!userId) {
-      return NextResponse.json({ error: "No autenticado" }, { status: 401 });
+      return apiError("unauthorized", log);
     }
 
     log.setUser(userId);
 
     if (rateLimited(userId)) {
-      return NextResponse.json({ error: "Demasiadas peticiones" }, { status: 429 });
+      return apiError("rate_limited", log);
     }
 
     const shop = normalizeShopDomain(req.nextUrl.searchParams.get("shop"));
     const rangeParam = req.nextUrl.searchParams.get("range") ?? "7d";
     if (!shop) {
-      return NextResponse.json({ error: "shop inválido" }, { status: 400 });
+      return apiError("invalid_shop", log);
     }
     if (rangeParam !== "7d" && rangeParam !== "30d") {
-      return NextResponse.json(
-        { error: "range debe ser 7d o 30d" },
-        { status: 400 },
-      );
+      return apiError("validation_failed", log, { fields: { range: "debe ser 7d o 30d" } });
     }
     const range = rangeParam as StatsRange;
 
@@ -60,21 +58,17 @@ export async function GET(req: NextRequest) {
       .maybeSingle();
 
     if (error) {
-      log.error("lookup_failed", error);
-      return NextResponse.json({ error: "Error interno" }, { status: 500 });
+      return apiError("internal_error", log, { cause: error });
     }
     if (!data || data.user_id !== userId) {
-      return NextResponse.json({ error: "Tienda no encontrada" }, { status: 404 });
+      return apiError("not_found", log);
     }
     if (
       data.uninstalled_at ||
       !data.access_token_ciphertext ||
       !data.access_token_iv
     ) {
-      return NextResponse.json(
-        { error: "App desinstalada o sin token" },
-        { status: 409 },
-      );
+      return apiError("store_unavailable", log);
     }
 
     const accessToken = decryptTokenColumns({
@@ -96,16 +90,11 @@ export async function GET(req: NextRequest) {
           })
           .eq("shop_domain", shop)
           .eq("user_id", userId);
-        return NextResponse.json(
-          { error: "Hay que volver a autorizar la tienda", code: "shopify_reauth_required" },
-          { status: 409 },
-        );
+        return apiError("shopify_reauth_required", log);
       }
-      log.error("provider_error", err);
-      return NextResponse.json({ error: "Shopify no responde" }, { status: 502 });
+      return apiError("provider_error", log, { cause: err });
     }
   } catch (err) {
-    log.error("unexpected", err);
-    return NextResponse.json({ error: "Error interno" }, { status: 500 });
+    return apiError("internal_error", log, { cause: err });
   }
 }

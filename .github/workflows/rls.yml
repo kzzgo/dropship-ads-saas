@@ -1,6 +1,6 @@
 name: RLS (opcional)
 
-# Postgres plano + stub mínimo de Supabase (workers/tests/rls/supabase_stub.sql) + migraciones 0001–0015.
+# Postgres plano + stub mínimo de Supabase (workers/tests/rls/supabase_stub.sql) + todas las migraciones.
 # Solo ejecuta workers/tests/test_rls.py. No sustituye pruebas contra Supabase real.
 on:
   pull_request:
@@ -8,11 +8,16 @@ on:
       - "supabase/migrations/**"
       - "workers/tests/test_rls.py"
       - "workers/tests/rls/**"
+      - "workers/requirements.txt"
       - ".github/workflows/rls.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: rls-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   rls:
@@ -31,6 +36,7 @@ jobs:
           --health-retries 10
     env:
       RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+      RLS_REQUIRED: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
