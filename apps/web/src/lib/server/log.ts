@@ -9,25 +9,81 @@ import { createHash, randomUUID } from "node:crypto";
 
 export type LogLevel = "info" | "warn" | "error";
 
-const SENSITIVE_KEY =
-  /(key|token|secret|password|passwd|authorization|cookie|email|phone|ciphertext|iv|apikey|api_key)/i;
+const SENSITIVE_TOKENS = new Set([
+  "key",
+  "keys",
+  "apikey",
+  "token",
+  "tokens",
+  "secret",
+  "password",
+  "passwd",
+  "authorization",
+  "cookie",
+  "email",
+  "phone",
+  "ciphertext",
+  "iv",
+  "shop",
+]);
 const MAX_MESSAGE = 300;
+
+/**
+ * Una clave es sensible si alguna de sus palabras (camelCase / snake / kebab) lo es,
+ * o si contiene `user` + `id` consecutivos. Palabra completa: `active` o `monkeyCount`
+ * no se redactan por contener "iv" o "key" dentro de otra palabra.
+ */
+export function isSensitiveKey(name: string): boolean {
+  const words = name
+    .replace(/([a-z0-9])([A-Z])/g, "$1 $2")
+    .split(/[^A-Za-z0-9]+/)
+    .filter(Boolean)
+    .map((w) => w.toLowerCase());
+  if (words.some((w) => SENSITIVE_TOKENS.has(w))) return true;
+  if (words.some((w) => w === "userid")) return true;
+  return words.some((w, i) => w === "user" && words[i + 1] === "id");
+}
 
 /** Hash estable y no reversible del user id (sha256 truncado a 16 hex). */
 export function hashUserId(userId: string | null | undefined): string | null {
   if (!userId) return null;
   const salt = process.env.LOG_HASH_SALT ?? "";
+  if (!salt && process.env.NODE_ENV === "production") {
+    throw new Error("LOG_HASH_SALT es obligatoria en producción");
+  }
   return createHash("sha256").update(`${salt}${userId}`).digest("hex").slice(0, 16);
+}
+
+function scrubPhone(match: string): string {
+  const digits = match.replace(/\D/g, "").length;
+  if (digits < 9 || digits > 15) return match;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(match)) return match;
+  return "[phone]";
 }
 
 /** Elimina patrones típicos de PII/secretos de un texto libre. */
 export function scrubText(input: string): string {
   return input
+    .replace(/\b(set-)?cookie\s*:[^\n]*/gi, "Cookie: [redacted]")
+    .replace(
+      /\b([\w-]*(?:token|password|passwd|secret|key|cookie))=\S+/gi,
+      "$1=[redacted]",
+    )
+    .replace(/\bKey \([^)]*\)=\([^)]*\)/g, "Key ([redacted])=([redacted])")
     .replace(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, "[email]")
     .replace(/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/g, "[jwt]")
     .replace(/\b(Bearer|Basic)\s+[A-Za-z0-9._~+/=-]+/gi, "$1 [redacted]")
-    .replace(/\b(sk|shpat|shpss|shpca|key)[-_][A-Za-z0-9_-]{8,}/gi, "[secret]")
+    .replace(/\b(sk|shpat|shpss|shpca|key|kie)[-_][A-Za-z0-9_-]{8,}/gi, "[secret]")
+    .replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g, "[ip]")
+    .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){3,7}[0-9a-f]{1,4}(?![\w:])/gi, "[ip]")
+    .replace(/(?<![\w:])(?:[0-9a-f]{1,4}:){1,6}:(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})?(?![\w:])/gi, "[ip]")
+    .replace(/(?<![\w:])::(?:[0-9a-f]{1,4}(?::[0-9a-f]{1,4}){0,5})(?![\w:])/gi, "[ip]")
+    .replace(/(?<![\w.])\+?\d[\d\s().-]{7,}\d(?![\w])/g, scrubPhone)
     .replace(/\b[A-Za-z0-9_-]{32,}\b/g, "[redacted]")
+    .replace(
+      /\b(?=[A-Za-z0-9_-]*\d)(?=[A-Za-z0-9_-]*[A-Za-z])[A-Za-z0-9_-]{16,}\b/g,
+      "[redacted]",
+    )
     .slice(0, MAX_MESSAGE);
 }
 
@@ -44,7 +100,7 @@ function sanitizeExtra(extra: Record<string, unknown> | undefined) {
   const out: Record<string, string | number | boolean | null> = {};
   if (!extra) return out;
   for (const [k, v] of Object.entries(extra)) {
-    if (SENSITIVE_KEY.test(k)) {
+    if (isSensitiveKey(k)) {
       out[k] = "[redacted]";
     } else if (typeof v === "string") {
       out[k] = scrubText(v);

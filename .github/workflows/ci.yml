@@ -1,34 +1,51 @@
 name: CI
 
 on:
-  pull_request:
+  pull_request: {}
   push:
     branches: [main]
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  web:
+  frontend:
+    name: frontend
     runs-on: ubuntu-latest
     defaults:
       run:
         working-directory: apps/web
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: https://placeholder.supabase.co
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: dummy-anon-key
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      NEXT_PUBLIC_USE_MOCKS: "true"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: "22"
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npx vitest run
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Test
+        run: npx vitest run
+      - name: Build
+        run: npm run build
       # Baseline con errores/warnings conocidos: no bloquea el job.
-      - run: npm run lint
+      - name: Lint
+        run: npm run lint
         continue-on-error: true
 
   workers:
+    name: workers
     runs-on: ubuntu-latest
     defaults:
       run:
