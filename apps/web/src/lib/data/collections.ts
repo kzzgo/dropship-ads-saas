@@ -7,7 +7,7 @@ import { mapCollectionRows, type CollectionRow, type SavedAdRow } from "@/lib/da
 
 export { COLLECTION_NAME_MAX };
 
-/** INTEGRATION(plan_limits.saved_ads_max): el límite real viene del plan del usuario. */
+/** Límite fijo por colección (mock y DB). Pendiente: derivarlo de plan_limits.saved_ads_max del plan del usuario. */
 export const SAVED_ADS_MAX_PER_COLLECTION = 200;
 
 export type CollectionErrorCode = "name_taken" | "quota_exceeded" | "invalid";
@@ -15,7 +15,8 @@ export type CollectionResult<T = object> =
   | ({ ok: true } & T)
   | { ok: false; code: CollectionErrorCode };
 
-// INTEGRATION(/api/collections | /api/saved-ads): estado en memoria del módulo (mock).
+// Fallback mock (solo cuando shouldUseMocks()): estado en memoria del módulo, sembrado desde mocks.
+// Con DB real (shouldUseMocks() === false) cada función delega en las funciones db* (Supabase, RLS).
 const store: Collection[] = mockCollections.map((c) => ({ ...c, adIds: [...c.adIds] }));
 
 const today = () => new Date().toISOString().slice(0, 10);
@@ -35,7 +36,7 @@ function validateName(name: string, ignoreId?: string): CollectionResult<{ name:
 
 export async function listCollections(): Promise<Collection[]> {
   if (!shouldUseMocks()) return dbList();
-  // INTEGRATION(/api/collections): GET
+  // Rama mock: lista desde el store en memoria.
   return store.map(clone);
 }
 
@@ -47,7 +48,7 @@ export async function getCollectionById(id: string): Promise<Collection | null> 
 
 export async function listCollectionsForAd(adId: string): Promise<Collection[]> {
   if (!shouldUseMocks()) return (await dbList()).filter((c) => c.adIds.includes(adId));
-  // INTEGRATION(/api/saved-ads): GET ?ad_id=
+  // Rama mock: filtra el store en memoria.
   return store.filter((c) => c.adIds.includes(adId)).map(clone);
 }
 
@@ -55,7 +56,7 @@ export async function createCollection(
   name: string,
 ): Promise<CollectionResult<{ id: string }>> {
   if (!shouldUseMocks()) return dbCreate(name);
-  // INTEGRATION(/api/collections): POST
+  // Rama mock: crea en el store en memoria.
   const v = validateName(name);
   if (!v.ok) return v;
   const now = today();
@@ -66,7 +67,7 @@ export async function createCollection(
 
 export async function renameCollection(id: string, name: string): Promise<CollectionResult> {
   if (!shouldUseMocks()) return dbRename(id, name);
-  // INTEGRATION(/api/collections): PATCH /:id
+  // Rama mock: renombra en el store en memoria.
   const col = store.find((c) => c.id === id);
   if (!col) return { ok: false, code: "invalid" };
   const v = validateName(name, id);
@@ -78,7 +79,7 @@ export async function renameCollection(id: string, name: string): Promise<Collec
 
 export async function deleteCollection(id: string): Promise<CollectionResult> {
   if (!shouldUseMocks()) return dbDelete(id);
-  // INTEGRATION(/api/collections): DELETE /:id
+  // Rama mock: elimina del store en memoria.
   const i = store.findIndex((c) => c.id === id);
   if (i === -1) return { ok: false, code: "invalid" };
   store.splice(i, 1);
@@ -90,10 +91,10 @@ export async function addAdToCollections(
   collectionIds: string[],
 ): Promise<CollectionResult> {
   if (!shouldUseMocks()) return dbAdd(adId, collectionIds);
-  // INTEGRATION(/api/saved-ads): POST
+  // Rama mock: añade al store en memoria.
   const targets = store.filter((c) => collectionIds.includes(c.id));
   if (targets.length !== new Set(collectionIds).size) return { ok: false, code: "invalid" };
-  // INTEGRATION(plan_limits.saved_ads_max): el backend responde 402 al superar el límite
+  // Rama mock: aplica SAVED_ADS_MAX_PER_COLLECTION (límite fijo local).
   if (targets.some((c) => !c.adIds.includes(adId) && c.adIds.length >= SAVED_ADS_MAX_PER_COLLECTION)) {
     return { ok: false, code: "quota_exceeded" };
   }
@@ -112,7 +113,7 @@ export async function removeAdFromCollection(
   adId: string,
 ): Promise<CollectionResult> {
   if (!shouldUseMocks()) return dbRemove(collectionId, adId);
-  // INTEGRATION(/api/saved-ads): DELETE
+  // Rama mock: quita del store en memoria.
   const col = store.find((c) => c.id === collectionId);
   if (!col) return { ok: false, code: "invalid" };
   col.adIds = col.adIds.filter((x) => x !== adId);
@@ -202,7 +203,7 @@ async function dbAdd(adId: string, collectionIds: string[]): Promise<CollectionR
   const ids = [...new Set(collectionIds)];
   const targets = all.filter((c) => ids.includes(c.id));
   if (targets.length !== ids.length) return { ok: false, code: "invalid" };
-  // INTEGRATION(plan_limits.saved_ads_max): límite real por plan.
+  // Aplica SAVED_ADS_MAX_PER_COLLECTION (límite fijo; aún no se lee de plan_limits).
   if (targets.some((c) => !c.adIds.includes(adId) && c.adIds.length >= SAVED_ADS_MAX_PER_COLLECTION)) {
     return { ok: false, code: "quota_exceeded" };
   }
