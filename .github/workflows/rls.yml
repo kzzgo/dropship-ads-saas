@@ -1,0 +1,44 @@
+name: RLS (opcional)
+
+# Postgres plano + stub mínimo de Supabase (workers/tests/rls/supabase_stub.sql) + migraciones 0001–0015.
+# Solo ejecuta workers/tests/test_rls.py. No sustituye pruebas contra Supabase real.
+on:
+  pull_request:
+    paths:
+      - "supabase/migrations/**"
+      - "workers/tests/test_rls.py"
+      - "workers/tests/rls/**"
+      - ".github/workflows/rls.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  rls:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: workers/requirements*.txt
+      - run: pip install -r workers/requirements.txt
+      - run: workers/tests/rls/apply_migrations.sh "$RLS_TEST_DATABASE_URL"
+      - run: python -m pytest -q tests/test_rls.py
+        working-directory: workers
