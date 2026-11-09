@@ -174,14 +174,15 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
       });
       const j = (await res.json()) as {
         error?: string;
+        code?: string;
         fields?: GeneratorErrors;
         generation?: RunView;
       };
-      if (res.status === 400 && j.error === "invalid_input") {
+      if (res.status === 400 && j.code === "validation_failed") {
         setFieldErrs(j.fields ?? {});
         return;
       }
-      if (res.status === 400 && j.error === "missing_keys") {
+      if (res.status === 400 && j.code === "missing_keys") {
         setMissingKeys(true);
         return;
       }

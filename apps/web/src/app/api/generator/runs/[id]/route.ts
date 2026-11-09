@@ -3,20 +3,24 @@ import { createClient } from "@/lib/supabase/server";
 import { syncGenerationFromKie } from "@/lib/ai/run-generation";
 import { signStoragePaths } from "@/lib/ai/storage";
 import type { Generation } from "@/lib/ai/types";
+import { apiError } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
 
 
 type Ctx = { params: Promise<{ id: string }> };
 
 /** GET /api/generator/runs/[id] — poll: refresh from kie if not terminal. */
-export async function GET(_req: Request, ctx: Ctx) {
+export async function GET(req: Request, ctx: Ctx) {
+  const log = createRequestLogger(req, "api/generator/runs/[id]:GET");
   const { id } = await ctx.params;
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) {
-    return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+    return apiError("unauthorized", log);
   }
+  log.setUser(user.id);
 
   const { data: row, error } = await supabase
     .from("generations")
@@ -25,7 +29,7 @@ export async function GET(_req: Request, ctx: Ctx) {
     .eq("user_id", user.id)
     .single();
   if (error || !row) {
-    return NextResponse.json({ error: "not found" }, { status: 404 });
+    return apiError("not_found", log);
   }
 
   if (row.status === "success" || row.status === "fail") {
@@ -42,9 +46,9 @@ export async function GET(_req: Request, ctx: Ctx) {
       signed_urls: await signedUrlsFor(generation),
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "sync failed";
+    log.error("sync_failed", err, { generationId: id });
     return NextResponse.json(
-      { generation: row, sync_error: message },
+      { generation: row, sync_error: "sync_failed", requestId: log.requestId },
       { status: 200 },
     );
   }
