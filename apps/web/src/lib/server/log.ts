@@ -38,6 +38,10 @@ const SENSITIVE_TOKENS = new Set([
 const BENIGN_AFTER = new Set(["id", "version", "count", "type"]);
 const UUID_RE = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 const UUID_ONLY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const SHOPIFY_GID = /^gid:\/\/shopify\/[A-Za-z]+\/[\w-]+(?:\?[\w=&.-]*)?$/;
+const NUMERIC_ID = /^\d{1,20}$/;
+/** Claves de identificador: `id`, `fooId`, `foo_id`, `foo-id`. */
+const ID_KEY = /(?:^id$|[a-z0-9]Id$|[_-][iI][dD]$)/;
 const MAX_MESSAGE = 300;
 
 /**
@@ -89,7 +93,7 @@ function scrubPhone(match: string): string {
 }
 
 /** Pares `clave: valor`, `clave=valor` y `"clave":"valor"` (JSON stringificado); la clave se decide con isSensitiveKey. */
-const KV_RE = /(["']?)([A-Za-z][\w-]*)(["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^",&\s]+)/g;
+const KV_RE = /(["']?)([A-Za-z][\w-]*)(["']?\s*[:=]\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^",&\s]+)/g;
 
 function scrubKeyValues(input: string): string {
   return input.replace(KV_RE, (m, q1: string, key: string, mid: string, value: string) => {
@@ -146,10 +150,11 @@ function sanitizeExtra(extra: Record<string, unknown> | undefined) {
     if (isSensitiveKey(k)) {
       out[k] = "[redacted]";
     } else if (typeof v === "string") {
-      // Ids (clave acabada en Id/_id) y UUID se conservan tal cual para poder correlacionar logs.
-      const isIdKey = /(?:[a-z0-9]Id|_id)$/.test(k);
-      out[k] =
-        (isIdKey && /^[\w:./-]{1,128}$/.test(v)) || UUID_ONLY.test(v) ? v : scrubText(v);
+      // Solo en claves *Id/_id se conservan tal cual UUID, gid de Shopify y numéricos (^\d{1,20}$);
+      // cualquier otro valor (y cualquier otra clave) pasa por scrubText.
+      const keepAsIs =
+        ID_KEY.test(k) && (UUID_ONLY.test(v) || SHOPIFY_GID.test(v) || NUMERIC_ID.test(v));
+      out[k] = keepAsIs ? v : scrubText(v);
     } else if (typeof v === "number" || typeof v === "boolean" || v === null) {
       out[k] = v;
     }

@@ -131,13 +131,50 @@ describe("scrubText: JSON, clave: valor, cabeceras, ids", () => {
     const u = "123e4567-e89b-12d3-a456-426614174000";
     const lines: string[] = [];
     const log = createRequestLogger(undefined, "r", null, (l) => lines.push(l));
-    log.info("e", { generationId: u, orderId: "abc123def456ghi789jkl", note: u, userId: u, detail: "token=zzz99999" });
+    log.info("e", { generationId: u, orderId: "gid://shopify/Order/1234567890", note: u, userId: u, detail: "token=zzz99999" });
     const e = JSON.parse(lines[0]);
     expect(e.generationId).toBe(u);
-    expect(e.orderId).toBe("abc123def456ghi789jkl");
+    expect(e.orderId).toBe("gid://shopify/Order/1234567890");
     expect(e.note).toBe(u);
     expect(e.userId).toBe("[redacted]");
     expect(e.detail).not.toContain("zzz99999");
+  });
+});
+
+describe("edge cases: claves *Id y JSON con comillas escapadas", () => {
+  it("claves *Id: solo UUID y gid de Shopify se conservan; el resto se scrubea", () => {
+    const u = "123e4567-e89b-12d3-a456-426614174000";
+    const lines: string[] = [];
+    const log = createRequestLogger(undefined, "r", null, (l) => lines.push(l));
+    log.info("e", {
+      paymentId: "sk_live_abcdef1234567890XYZ",
+      chargeId: "abc123def456ghi789jkl",
+      generationId: u,
+      orderId: "gid://shopify/Order/1234567890",
+    });
+    const e = JSON.parse(lines[0]);
+    expect(e.paymentId).not.toContain("sk_live");
+    expect(e.chargeId).toBe("[redacted]");
+    expect(e.generationId).toBe(u);
+    expect(e.orderId).toBe("gid://shopify/Order/1234567890");
+  });
+
+  it("claves *Id: numérico ^\\d{1,20}$ se conserva (aunque tenga 9-12 dígitos); opaco job_… se redacta", () => {
+    const lines: string[] = [];
+    const log = createRequestLogger(undefined, "r", null, (l) => lines.push(l));
+    log.info("e", { shopifyOrderId: "450789469", jobId: "job_a1b2c3d4e5f6g7h8i9", note: "450789469" });
+    const e = JSON.parse(lines[0]);
+    expect(e.shopifyOrderId).toBe("450789469");
+    expect(e.jobId).toBe("[redacted]");
+    expect(e.note).toBe("[phone]"); // fuera de claves *Id sigue el scrub normal
+  });
+
+  it("scrubText redacta el valor JSON completo con comillas escapadas", () => {
+    const out = scrubText('{"password":"a\\"b c","ok":1}');
+    expect(out).not.toContain("a\\");
+    expect(out).not.toContain("b c");
+    expect(out).toContain('"password":"[redacted]"');
+    expect(out).toContain('"ok":1');
   });
 });
 
