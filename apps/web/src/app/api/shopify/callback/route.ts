@@ -12,6 +12,8 @@ import { getUserIdFromRequest } from "@/lib/auth";
 import { createServiceClient } from "@/lib/supabase/server";
 import { ONBOARDING_RETURN, SHOPIFY_RETURN_COOKIE } from "@/lib/onboarding/shopify-step";
 import { registerMandatoryWebhooks } from "@/lib/shopify/webhooks-register";
+import { apiError } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
 
 type TokenResponse = {
   access_token: string;
@@ -23,6 +25,7 @@ type TokenResponse = {
  */
 export async function GET(req: NextRequest) {
   await connection();
+  const log = createRequestLogger(req, "api/shopify/callback:GET");
   const { apiKey, apiSecret, appUrl } = requireShopifyEnv();
   const fromOnboarding = req.cookies.get(SHOPIFY_RETURN_COOKIE)?.value === ONBOARDING_RETURN;
   // Si el flujo vino del onboarding, los 403/409 vuelven allí con ?shopify_error=.
@@ -75,10 +78,7 @@ export async function GET(req: NextRequest) {
     .eq("shop_domain", shop)
     .maybeSingle();
   if (existingError) {
-    return NextResponse.json(
-      { error: `DB lookup: ${existingError.message}` },
-      { status: 500 },
-    );
+    return apiError("internal_error", log, { cause: existingError });
   }
   if (existing && existing.user_id !== userId && !existing.uninstalled_at) {
     if (fromOnboarding) return onboardingError("taken");
@@ -99,16 +99,22 @@ export async function GET(req: NextRequest) {
   });
 
   if (!tokenRes.ok) {
-    const text = await tokenRes.text();
-    return NextResponse.json(
-      { error: `Token exchange falló: ${text.slice(0, 200)}` },
-      { status: 502 },
-    );
+    // El body de Shopify solo va al log (saneado), nunca al cliente.
+    const text = await tokenRes.text().catch(() => "");
+    log.error("token_exchange_failed", undefined, {
+      status: tokenRes.status,
+      detail: text.slice(0, 200),
+    });
+    return apiError("internal_error", log, {
+      cause: new Error(`token exchange status ${tokenRes.status}`),
+    });
   }
 
   const tokenJson = (await tokenRes.json()) as TokenResponse;
   if (!tokenJson.access_token) {
-    return NextResponse.json({ error: "Sin access_token" }, { status: 502 });
+    return apiError("internal_error", log, {
+      cause: new Error("token exchange sin access_token"),
+    });
   }
 
   const encrypted = encryptTokenColumns(tokenJson.access_token);
@@ -129,10 +135,7 @@ export async function GET(req: NextRequest) {
   );
 
   if (upsertError) {
-    return NextResponse.json(
-      { error: "No se pudo guardar la tienda" },
-      { status: 500 },
-    );
+    return apiError("internal_error", log, { cause: upsertError });
   }
   if (!storeId) {
     if (fromOnboarding) return onboardingError("taken");
@@ -145,7 +148,7 @@ export async function GET(req: NextRequest) {
   try {
     await registerMandatoryWebhooks(shop, tokenJson.access_token, appUrl);
   } catch (err) {
-    console.error("Registro de webhooks falló:", err);
+    log.error("webhooks_register_failed", err);
   }
 
   const res = NextResponse.redirect(
