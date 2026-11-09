@@ -52,7 +52,9 @@ export async function POST(req: Request) {
     try {
       form = await req.formData();
     } catch {
-      return apiError("invalid_json", log);
+      return apiError("validation_failed", log, {
+        fields: { file: "multipart inválido" },
+      });
     }
     const file = form.get("file");
     if (!(file instanceof File)) {

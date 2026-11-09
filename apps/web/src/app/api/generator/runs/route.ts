@@ -5,6 +5,7 @@ import { kieModelFor, PROVIDERS } from "@/lib/ai/models";
 import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
 import { fieldErrors, parseGeneratorFields } from "@/lib/ai/schemas";
+import { launchFailureCode } from "@/lib/ai/error-codes";
 import { getUserProviderKey } from "@/lib/user-keys";
 import { apiError } from "@/lib/server/api-error";
 import { createRequestLogger } from "@/lib/server/log";
@@ -28,10 +29,13 @@ export async function POST(req: Request) {
   } catch {
     return apiError("invalid_json", log);
   }
-  if (!body?.presetId || (body.kind !== "static" && body.kind !== "video")) {
-    return apiError("validation_failed", log, {
-      fields: { presetId: "presetId and kind ('static'|'video') required" },
-    });
+  const fieldsErr: Record<string, string> = {};
+  if (!body?.presetId) fieldsErr.presetId = "presetId requerido";
+  if (body?.kind !== "static" && body?.kind !== "video") {
+    fieldsErr.kind = "kind debe ser 'static' o 'video'";
+  }
+  if (Object.keys(fieldsErr).length > 0) {
+    return apiError("validation_failed", log, { fields: fieldsErr });
   }
 
   const parsed = parseGeneratorFields({
@@ -96,7 +100,7 @@ export async function POST(req: Request) {
       log.error("launch_failed", err, { generationId: generation.id });
       await supabase
         .from("generations")
-        .update({ status: "fail", error: "launch_failed", finished_at: new Date().toISOString() })
+        .update({ status: "fail", error: launchFailureCode(err), finished_at: new Date().toISOString() })
         .eq("id", generation.id);
     }
   });

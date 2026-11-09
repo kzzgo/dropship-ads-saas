@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element */
 import { Download, ImageOff, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { generationErrorMessage } from "@/lib/ai/error-codes";
 import type { Generation } from "@/lib/ai/types";
 import { RunStatusBadge } from "@/components/generator/run-status-badge";
 
@@ -52,7 +53,7 @@ export function RunCard({
         </p>
         <p className="text-2xs text-muted-foreground">{relativeDate(g.created_at)}</p>
         {g.status === "fail" && g.error ? (
-          <p className="line-clamp-2 text-xs text-destructive">{g.error}</p>
+          <p className="line-clamp-2 text-xs text-destructive">{generationErrorMessage(g.error)}</p>
         ) : null}
         {g.status === "success" ? (
           <div className="flex gap-1 pt-1">

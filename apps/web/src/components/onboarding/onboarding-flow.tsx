@@ -1,5 +1,6 @@
 "use client";
 
+import { readApiError } from "@/lib/api-client";
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
@@ -59,8 +60,8 @@ export function OnboardingFlow({
   const loadKeys = useCallback(async () => {
     try {
       const res = await fetch("/api/keys");
+      if (!res.ok) throw new Error((await readApiError(res, "Error al cargar keys")).message);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al cargar keys");
       const next: Record<KeyProvider, string | null> = { claude: null, kie: null };
       for (const k of data.keys ?? []) {
         if (k.provider in next) next[k.provider as KeyProvider] = k.last4;
@@ -86,8 +87,7 @@ export function OnboardingFlow({
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ provider: id, apiKey: inputs[id] }),
         });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || `Error al guardar ${id}`);
+        if (!res.ok) throw new Error((await readApiError(res, `Error al guardar ${id}`)).message);
       }
       setInputs({ claude: "", kie: "" });
       await loadKeys();
