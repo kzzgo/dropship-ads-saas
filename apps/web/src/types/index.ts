@@ -49,18 +49,6 @@ export interface Advertiser {
   followers?: number;
 }
 
-export interface Product {
-  id: string;
-  title: string;
-  imageUrl: string;
-  price: number;
-  currency: string;
-  niche: Niche;
-  advertiserId: string;
-  landingUrl: string;
-  category: string;
-}
-
 /** Ad con la forma del contrato (`ads` + `ad_scores`, docs/CONTRACTS.md). */
 export interface Ad {
   id: string;
