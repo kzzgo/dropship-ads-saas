@@ -23,21 +23,21 @@ Lanza las sesiones solo el CTO (ver `docs/prompts/EXECUTION_ORDER.md`). Ningún 
 
 | # | Prompt | Depende de | Se combina con | Rama sugerida |
 |---|---|---|---|---|
-| 01 | [01-tokens-y-tema.md](01-tokens-y-tema.md) | — | **antes** de FE-01 | `feat/design-tokens` |
-| 02 | [02-primitivas-shadcn.md](02-primitivas-shadcn.md) | 01 | antes de FE-01 | `feat/design-primitives` |
-| 03 | [03-app-shell.md](03-app-shell.md) | 01, 02 | **misma sesión que** `frontend/01-layout.md` | `feat/frontend-layout` |
-| 04 | [04-login-onboarding.md](04-login-onboarding.md) | 03 + `backend/2026-11-05-keys-ui-onboarding.md` | misma sesión que `frontend/02-login.md` (la parte de onboarding, solo tras el PR de Backend) | `feat/frontend-login` |
-| 05 | [05-ads-explorer-y-ad-card.md](05-ads-explorer-y-ad-card.md) | 02, 03 | misma sesión que `frontend/03-ads-search.md` | `feat/frontend-ads-search` |
-| 06 | [06-ad-detail.md](06-ad-detail.md) | 05 | misma sesión que `frontend/04-ad-detail.md` | `feat/frontend-ad-detail` |
-| 07 | [07-colecciones.md](07-colecciones.md) | 05, 06 | — | `feat/design-collections` |
-| 08 | [08-dashboard-shopify.md](08-dashboard-shopify.md) | 02, 03 + `integrations/INT-B.md` (solo visual) | — | `feat/design-shopify-dashboard` |
-| 09 | [09-generador-ia.md](09-generador-ia.md) | 02, 03 + `ai/2026-11-05-static-e2e.md` (solo visual) | — | `feat/design-generator` |
-| 10 | [10-rebrand-catchr.md](10-rebrand-catchr.md) | `main` ≥ 2584f18 (#5–#18) | — (solo piel: tokens B/N dark, Geist, logo mono, brand, favicon/OG, Button `action`, grep) | `feat/design-rebrand-catchr` |
+| 01 | [../_archive/designer/01-tokens-y-tema.md](../_archive/designer/01-tokens-y-tema.md) | — | **antes** de FE-01 | `feat/design-tokens` |
+| 02 | [../_archive/designer/02-primitivas-shadcn.md](../_archive/designer/02-primitivas-shadcn.md) | 01 | antes de FE-01 | `feat/design-primitives` |
+| 03 | [../_archive/designer/03-app-shell.md](../_archive/designer/03-app-shell.md) | 01, 02 | **misma sesión que** `../_archive/frontend/01-layout.md` | `feat/frontend-layout` |
+| 04 | [../_archive/designer/04-login-onboarding.md](../_archive/designer/04-login-onboarding.md) | 03 + `../_archive/backend/2026-11-05-keys-ui-onboarding.md` | misma sesión que `../_archive/frontend/02-login.md` (la parte de onboarding, solo tras el PR de Backend) | `feat/frontend-login` |
+| 05 | [../_archive/designer/05-ads-explorer-y-ad-card.md](../_archive/designer/05-ads-explorer-y-ad-card.md) | 02, 03 | misma sesión que `../_archive/frontend/03-ads-search.md` | `feat/frontend-ads-search` |
+| 06 | [../_archive/designer/06-ad-detail.md](../_archive/designer/06-ad-detail.md) | 05 | misma sesión que `../_archive/frontend/04-ad-detail.md` | `feat/frontend-ad-detail` |
+| 07 | [../_archive/designer/07-colecciones.md](../_archive/designer/07-colecciones.md) | 05, 06 | — | `feat/design-collections` |
+| 08 | [../_archive/designer/08-dashboard-shopify.md](../_archive/designer/08-dashboard-shopify.md) | 02, 03 + `../_archive/integrations/INT-B.md` (solo visual) | — | `feat/design-shopify-dashboard` |
+| 09 | [../_archive/designer/09-generador-ia.md](../_archive/designer/09-generador-ia.md) | 02, 03 + `../_archive/ai/2026-11-05-static-e2e.md` (solo visual) | — | `feat/design-generator` |
+| 10 | [../_archive/designer/10-rebrand-catchr.md](../_archive/designer/10-rebrand-catchr.md) | `main` ≥ 2584f18 (#5–#18) | — (solo piel: tokens B/N dark, Geist, logo mono, brand, favicon/OG, Button `action`, grep) | `feat/design-rebrand-catchr` |
 | 90 | [90-post-mvp.md](90-post-mvp.md) | 05, 06 | **no encolar en el MVP** | — |
 
 Grafo: `01 → 02 → 03 → {04, 05} ; 05 → 06 → 07 ; 03 → 08 (tras integrations/INT-B) ; 03 → 09 (tras ai/static-e2e) ; {01…09} → 10`.
 
-**01 y 02 van antes de FE-01**: el paso de tokens de `frontend/01-layout.md` queda en verificar que `globals.css` ya es `tokens.v4.css`.
+**01 y 02 van antes de FE-01**: el paso de tokens de `../_archive/frontend/01-layout.md` queda en verificar que `globals.css` ya es `tokens.v4.css`.
 
 **"Se combina con"** significa: el prompt `frontend/0X` define la funcionalidad y el designer define el aspecto. Pásale los dos a la misma sesión (primero el de frontend y después el de designer) para no reescribir el mismo archivo dos veces.
 

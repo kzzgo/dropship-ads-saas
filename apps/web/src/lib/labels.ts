@@ -2,25 +2,11 @@ import type {
   AdCta,
   AdFormat,
   AdSort,
-  CountryCode,
   DatePreset,
   Niche,
   Platform,
   PublisherPlatform,
 } from "@/types";
-
-export const COUNTRY_LABELS: Record<CountryCode, string> = {
-  ES: "España",
-  US: "Estados Unidos",
-  FR: "Francia",
-  DE: "Alemania",
-  IT: "Italia",
-  GB: "Reino Unido",
-  MX: "México",
-  BR: "Brasil",
-  CA: "Canadá",
-  AU: "Australia",
-};
 
 export const NICHE_LABELS: Record<Niche, string> = {
   beauty: "Beauty",

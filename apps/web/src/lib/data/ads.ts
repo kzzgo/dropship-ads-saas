@@ -22,8 +22,6 @@ export type AdSearchResult = PaginatedResult<Ad> & {
   catalogEmpty?: boolean;
 };
 
-export { shouldUseMocks as shouldUseMockAds } from "@/lib/data/source";
-
 const SORT_COLUMN: Record<AdSort, string> = {
   score_total: "score_total",
   days_active: "days_active",

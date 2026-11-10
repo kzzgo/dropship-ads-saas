@@ -8,7 +8,7 @@
 | Doc | Contenido |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Componentes, flujos, ADRs, seguridad, riesgos |
-| [../supabase/migrations/](../supabase/migrations) | Migraciones 0001–0005 (fuente de verdad); `schema.sql` = concatenación generada |
+| [../supabase/migrations/](../supabase/migrations) | Migraciones 0001–0016 (única fuente de verdad del schema) |
 | [CONTRACTS.md](CONTRACTS.md) | Contratos entre módulos (cifrado, sesión, colas, APIs) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ramas, PRs, specs y prompts (Claude Code) |
 | [specs/integrations/shopify-dev-environment.md](specs/integrations/shopify-dev-environment.md) | Entorno dev Shopify |
@@ -28,7 +28,7 @@ Next.js (App Router) en Vercel · Supabase (Postgres, Auth, RLS, Storage) · Wor
 ```bash
 # 1. Supabase local
 npm i -g supabase && supabase init && supabase start
-supabase db reset   # aplica supabase/migrations/0001..0005
+supabase db reset   # aplica supabase/migrations/0001..0016
 # 2. Web
 cd apps/web && cp ../../.env.example .env.local   # SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY,
                                        # STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET, META_APP_ID/SECRET,
@@ -40,5 +40,3 @@ cd workers && pip install -r requirements.txt && cp .env.example .env.local && D
 ```
 ## Estructura
 `apps/web` (Next.js: UI de Frontend + API/lib de Backend, AI e Integrations) · `workers/` (Data, Python) · `supabase/migrations` · `docs/`.
-
-> Repo git local en `main`, sin remoto ni push.
