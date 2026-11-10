@@ -7,10 +7,10 @@ Diseño: `docs/specs/design/` (+ `docs/specs/design/` si está montado): `README
 
 | # | Spec | Prompt | Prioridad |
 |---|---|---|---|
-| 01 | [01-layout.md](01-layout.md) | [../../prompts/frontend/01-layout.md](../../prompts/frontend/01-layout.md) | 1 — shell + tokens v4 |
-| 02 | [02-login.md](02-login.md) | [../../prompts/frontend/02-login.md](../../prompts/frontend/02-login.md) | 2 — tras layout **y** PR Backend (keys/onboarding/gate) |
-| 03 | [03-ads-search.md](03-ads-search.md) | [../../prompts/frontend/03-ads-search.md](../../prompts/frontend/03-ads-search.md) | 3 — tras layout |
-| 04 | [04-ad-detail.md](04-ad-detail.md) | [../../prompts/frontend/04-ad-detail.md](../../prompts/frontend/04-ad-detail.md) | 4 — tras 03 |
+| 01 | [01-layout.md](01-layout.md) | [../../prompts/_archive/frontend/01-layout.md](../../prompts/_archive/frontend/01-layout.md) | 1 — shell + tokens v4 |
+| 02 | [02-login.md](02-login.md) | [../../prompts/_archive/frontend/02-login.md](../../prompts/_archive/frontend/02-login.md) | 2 — tras layout **y** PR Backend (keys/onboarding/gate) |
+| 03 | [03-ads-search.md](03-ads-search.md) | [../../prompts/_archive/frontend/03-ads-search.md](../../prompts/_archive/frontend/03-ads-search.md) | 3 — tras layout |
+| 04 | [04-ad-detail.md](04-ad-detail.md) | [../../prompts/_archive/frontend/04-ad-detail.md](../../prompts/_archive/frontend/04-ad-detail.md) | 4 — tras 03 |
 
 Onboarding (keys Claude+kie, `profiles.onboarded_at`, gate `(app)`) = **Backend**, no FE-02.  
 Post-MVP UI: colecciones ricas, Shopify ROAS, generador, billing, FilterBar presets, Calendar, Drawer 560px, ⌘K.
