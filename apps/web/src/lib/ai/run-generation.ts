@@ -1,4 +1,5 @@
 import { createClaudeMessage, extractToolUses, type ClaudeMessage } from "./claude";
+import { signKieWebhookToken } from "@/lib/ai/kie-webhook-token";
 import { createKieTask, getKieTaskDetails } from "./kie";
 import { kieModelFor, PROVIDERS } from "./models";
 import { copyResultsToStorage } from "./storage";
@@ -68,9 +69,15 @@ export async function launchGeneration(opts: {
   const kind = generation.kind;
   const defaultModel = kieModelFor(kind);
   const callbackBase = publicAppUrl();
-  const callBackUrl = callbackBase
-    ? `${callbackBase}/api/generator/webhooks/kie`
-    : undefined;
+  const webhookSecret = process.env.KIE_WEBHOOK_SECRET;
+  // Sin secreto o sin URL pública no hay callback; el poll sigue funcionando.
+  const callBackUrl =
+    callbackBase && webhookSecret
+      ? `${callbackBase}/api/generator/webhooks/kie?${new URLSearchParams({
+          generationId: generation.id,
+          token: signKieWebhookToken(generation.id, webhookSecret),
+        }).toString()}`
+      : undefined;
 
   const { system, userMsg } = buildGenerationPrompt({ kind, preset, input: generation.input });
 
