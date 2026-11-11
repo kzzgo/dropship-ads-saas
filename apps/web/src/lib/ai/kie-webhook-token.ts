@@ -1,8 +1,11 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-/** Token por generación: HMAC-SHA256(KIE_WEBHOOK_SECRET, generationId) en hex. Sin estado en BD. */
+/** Prefijo de separación de dominio: el mismo secreto no firma otra cosa con el mismo formato. */
+const DOMAIN = "kie-webhook:";
+
+/** Token por generación: HMAC-SHA256(KIE_WEBHOOK_SECRET, "kie-webhook:" + generationId) en hex. Sin estado en BD. */
 export function signKieWebhookToken(generationId: string, secret: string): string {
-  return createHmac("sha256", secret).update(generationId).digest("hex");
+  return createHmac("sha256", secret).update(DOMAIN + generationId).digest("hex");
 }
 
 /** Comparación en tiempo constante; devuelve false (sin lanzar) si el formato o la longitud no coinciden. */

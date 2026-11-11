@@ -7,18 +7,30 @@ import { createRequestLogger } from "@/lib/server/log";
 import { clientIp, createRateLimiter } from "@/lib/server/rate-limit";
 import { kieWebhookBodySchema, kieWebhookQuerySchema } from "@/lib/server/schemas";
 
-// Máx. 60 peticiones/min por IP (in-memory, por instancia; ver rate-limit.ts).
-const isRateLimited = createRateLimiter(60, 60_000);
+const MAX_BODY_BYTES = 65_536; // 64 KiB
 
 /**
- * kie callBackUrl target, autenticado con ?generationId=<uuid>&token=<HMAC-SHA256(secret, generationId)>.
+ * Límites in-memory (por instancia serverless: no son globales y se reinician en cold start;
+ * freno básico, no garantía). Buckets separados para que un atacante no pueda agotar el
+ * de las peticiones válidas:
+ *  - fallos de auth por IP (`fail:<ip>`, o `fail:unknown` sin cabeceras de IP): 30/min.
+ *    Solo cuenta peticiones NO autenticadas; las válidas nunca se cuentan aquí.
+ *  - peticiones válidas por generación (`ok:<generationId>`): 20/min, frena replays.
+ */
+const isFailLimited = createRateLimiter(30, 60_000);
+const isOkLimited = createRateLimiter(20, 60_000);
+
+/**
+ * kie callBackUrl target, autenticado con
+ * ?generationId=<uuid>&token=<HMAC-SHA256(secret, "kie-webhook:" + generationId)>.
  * La respuesta de éxito es uniforme: no revela si la generación/taskId existe.
  */
 export async function POST(req: Request) {
   const log = createRequestLogger(req, "api/generator/webhooks/kie:POST");
 
-  if (isRateLimited(clientIp(req))) {
-    return apiError("rate_limited", log);
+  const declared = req.headers.get("content-length");
+  if (declared !== null && Number(declared) > MAX_BODY_BYTES) {
+    return apiError("payload_too_large", log);
   }
 
   const secret = process.env.KIE_WEBHOOK_SECRET;
@@ -32,9 +44,18 @@ export async function POST(req: Request) {
     !query.success ||
     !verifyKieWebhookToken(query.data.generationId, query.data.token, secret)
   ) {
+    // Solo los fallos de auth consumen el bucket por IP (o `unknown`).
+    if (isFailLimited(`fail:${clientIp(req)}`)) {
+      return apiError("rate_limited", log);
+    }
     return apiError("unauthorized", log);
   }
   const { generationId } = query.data;
+
+  // HMAC válido: nunca depende del bucket por IP/unknown, solo del límite por generación.
+  if (isOkLimited(`ok:${generationId}`)) {
+    return apiError("rate_limited", log);
+  }
 
   let json: unknown;
   try {

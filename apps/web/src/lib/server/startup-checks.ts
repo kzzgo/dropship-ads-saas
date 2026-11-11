@@ -17,6 +17,12 @@ export function assertProductionEnv(env: NodeJS.ProcessEnv = process.env): void 
       "NEXT_PUBLIC_SUPABASE_URL y NEXT_PUBLIC_SUPABASE_ANON_KEY son obligatorias en producción (si no, se servirían datos mock)",
     );
   }
+  if (!env.SUPABASE_SERVICE_ROLE_KEY) {
+    throw new Error("SUPABASE_SERVICE_ROLE_KEY es obligatoria en producción");
+  }
+  if (!env.ENCRYPTION_KEY) {
+    throw new Error("ENCRYPTION_KEY es obligatoria en producción");
+  }
   if (env.NEXT_PUBLIC_USE_MOCKS === "true") {
     throw new Error("NEXT_PUBLIC_USE_MOCKS=true no está permitido en producción");
   }

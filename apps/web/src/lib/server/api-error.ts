@@ -15,6 +15,7 @@ export const API_ERRORS = {
   store_unavailable: { status: 409, message: "App desinstalada o sin token" },
   shopify_reauth_required: { status: 409, message: "Hay que volver a autorizar la tienda" },
   username_taken: { status: 409, message: "Nombre de usuario no disponible" },
+  payload_too_large: { status: 413, message: "Cuerpo demasiado grande" },
   rate_limited: { status: 429, message: "Demasiadas peticiones" },
   internal_error: { status: 500, message: "Error interno" },
   provider_error: { status: 502, message: "El proveedor externo no responde" },

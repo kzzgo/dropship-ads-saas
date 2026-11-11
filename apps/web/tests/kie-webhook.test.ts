@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const sync = vi.fn<(id: string) => Promise<object>>(async () => ({}));
@@ -132,10 +133,67 @@ describe("webhook kie", () => {
     expect(JSON.stringify(body)).not.toMatch(/secret db detail/);
   });
 
-  it("rate limit por IP → 429", async () => {
-    let last = 200;
-    for (let i = 0; i < 70; i++) last = (await POST(req({ ip: "10.9.9.9" }))).status;
+  it("token de 64 caracteres no hex → 401 sin tocar BD", async () => {
+    const res = await POST(req({ token: "z".repeat(64) }));
+    expect(res.status).toBe(401);
+    expect(createServiceClient).not.toHaveBeenCalled();
+    expect(sync).not.toHaveBeenCalled();
+  });
+
+  it("fallos de auth por IP → 429 al superar el límite", async () => {
+    let last = 0;
+    for (let i = 0; i < 40; i++) last = (await POST(req({ token: null, ip: "10.9.9.9" }))).status;
     expect(last).toBe(429);
+  });
+
+  it("IP agotada o fail:unknown agotado no bloquea HMAC válido", async () => {
+    for (let i = 0; i < 40; i++) await POST(req({ token: null, ip: "10.8.8.8" }));
+    expect((await POST(req({ ip: "10.8.8.8" }))).status).toBe(200);
+
+    const noIp = (token: string | null) => {
+      const q = new URLSearchParams({ generationId: GEN });
+      if (token) q.set("token", token);
+      return new Request(`https://app.example.test/api/generator/webhooks/kie?${q}`, {
+        method: "POST",
+        body: JSON.stringify({ taskId: "task-1" }),
+      });
+    };
+    let last = 0;
+    for (let i = 0; i < 40; i++) last = (await POST(noIp(null))).status;
+    expect(last).toBe(429);
+    const gen2 = "11111111-1111-4111-8111-111111111111";
+    const q = new URLSearchParams({ generationId: gen2, token: signKieWebhookToken(gen2, SECRET) });
+    const ok = await POST(
+      new Request(`https://app.example.test/api/generator/webhooks/kie?${q}`, {
+        method: "POST",
+        body: JSON.stringify({ taskId: "task-1" }),
+      }),
+    );
+    expect(ok.status).toBe(200);
+  });
+
+  it("peticiones válidas repetidas de una generación → 429 (ok:<generationId>)", async () => {
+    const gen = "22222222-2222-4222-8222-222222222222";
+    let last = 0;
+    for (let i = 0; i < 25; i++) last = (await POST(req({ gen, token: signKieWebhookToken(gen, SECRET) }))).status;
+    expect(last).toBe(429);
+  });
+
+  it("Content-Length > 64KiB → 413 sin leer body ni tocar BD", async () => {
+    const r = req();
+    const json = vi.spyOn(r, "json");
+    const big = new Request(r.url, {
+      method: "POST",
+      headers: { "content-length": "65537", "x-forwarded-for": "10.0.0.2" },
+      body: "{}",
+    });
+    const bigJson = vi.spyOn(big, "json");
+    const res = await POST(big);
+    expect(res.status).toBe(413);
+    expect((await res.json()).code).toBe("payload_too_large");
+    expect(bigJson).not.toHaveBeenCalled();
+    expect(json).not.toHaveBeenCalled();
+    expect(createServiceClient).not.toHaveBeenCalled();
   });
 });
 
@@ -144,5 +202,11 @@ describe("verifyKieWebhookToken", () => {
     expect(verifyKieWebhookToken(GEN, good(), SECRET)).toBe(true);
     expect(verifyKieWebhookToken(GEN, good().slice(2), SECRET)).toBe(false);
     expect(verifyKieWebhookToken(GEN, good(), "otro")).toBe(false);
+  });
+  it("usa el prefijo de dominio kie-webhook:", () => {
+    const legacy = createHmac("sha256", SECRET).update(GEN).digest("hex");
+    const prefixed = createHmac("sha256", SECRET).update(`kie-webhook:${GEN}`).digest("hex");
+    expect(good()).toBe(prefixed);
+    expect(verifyKieWebhookToken(GEN, legacy, SECRET)).toBe(false);
   });
 });

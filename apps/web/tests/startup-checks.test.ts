@@ -7,13 +7,15 @@ const ok = {
   KIE_WEBHOOK_SECRET: "k",
   NEXT_PUBLIC_SUPABASE_URL: "https://x.supabase.co",
   NEXT_PUBLIC_SUPABASE_ANON_KEY: "anon",
+  SUPABASE_SERVICE_ROLE_KEY: "srv",
+  ENCRYPTION_KEY: "enc",
   NEXT_PUBLIC_USE_MOCKS: "false",
 } as unknown as NodeJS.ProcessEnv;
 const without = (k: string) => ({ ...ok, [k]: undefined }) as unknown as NodeJS.ProcessEnv;
 
 describe("assertProductionEnv", () => {
   it("producción completa no lanza", () => expect(() => assertProductionEnv(ok)).not.toThrow());
-  it.each(["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "LOG_HASH_SALT", "KIE_WEBHOOK_SECRET"])(
+  it.each(["NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "LOG_HASH_SALT", "KIE_WEBHOOK_SECRET", "SUPABASE_SERVICE_ROLE_KEY", "ENCRYPTION_KEY"])(
     "producción sin %s lanza",
     (k) => expect(() => assertProductionEnv(without(k))).toThrow(),
   );
