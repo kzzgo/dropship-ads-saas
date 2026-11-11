@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-const createKieTask = vi.fn(async (..._a: unknown[]) => ({ taskId: "t1" })) // eslint-disable-line @typescript-eslint/no-unused-vars;
-vi.mock("@/lib/ai/kie", () => ({ createKieTask: (...a: unknown[]) => createKieTask(...a), getKieTaskDetails: vi.fn() }));
+const createKieTask = vi.fn<(model: string, opts: unknown) => Promise<{ taskId: string }>>(async () => ({ taskId: "t1" }));
+vi.mock("@/lib/ai/kie", () => ({ createKieTask: (k: string, o: unknown) => createKieTask(k, o), getKieTaskDetails: vi.fn() }));
 vi.mock("@/lib/ai/claude", () => ({
   createClaudeMessage: async () => ({ content: [] }),
   extractToolUses: () => [{ name: "kie_create_image", input: { prompt: "x" } }],
