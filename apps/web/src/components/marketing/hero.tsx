@@ -6,6 +6,7 @@ import { Fx } from "./fx/fx";
 import { Reveal, Words } from "./fx/reveal";
 import { HeroScrub } from "./fx/scroll-fx";
 import { HeroWaves } from "./fx/hero-waves";
+import { ParticleNetwork } from "./fx/particle-network";
 
 export function Hero() {
   return (
@@ -14,6 +15,7 @@ export function Hero() {
       id="hero"
       className="ws-hero relative flex min-h-svh items-start overflow-hidden px-6 pt-[clamp(8rem,22vh,12rem)] pb-16 md:items-center md:pt-17"
     >
+      <ParticleNetwork className="z-0" />
       <HeroWaves className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
       <HeroScrub className="relative z-1 mx-auto w-full max-w-5xl">
         <Reveal className="flex max-w-[34rem] flex-col items-start text-left">

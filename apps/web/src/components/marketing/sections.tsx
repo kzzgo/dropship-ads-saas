@@ -86,7 +86,6 @@ export function CtaFooter() {
   return (
     <>
       <section id="cta" className={`${section} relative overflow-hidden text-center`}>
-        <div className="ws-orb" aria-hidden="true" />
         <Reveal className={`${frame} relative flex flex-col items-center`}>
           <h2 className="max-w-[12ch] text-[clamp(2.5rem,7vw,5.5rem)] leading-[1.02] font-medium tracking-[-0.04em]">
             <Words text="Listo cuando tú lo estés." />

@@ -1,118 +1,95 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { useRef } from "react";
 import { FlujoMetricas } from "./flujo-metricas";
-
-const STEPS = [
-  ["Detecta", "Señales de Meta, TikTok y Google antes de que se saturen."],
-  ["Decide", "Score, duración y variantes en una sola vista."],
-  ["Actúa", "Guarda el ad, conecta Shopify y genera creatives."],
-] as const;
-
-const clamp = (v: number) => Math.min(1, Math.max(0, v));
+import { Reveal } from "./fx/reveal";
 
 /**
- * Sección sticky guiada por scroll: 3 pasos con transición continua.
- * SSR / reduced-motion / ?reveal=1 → pasos apilados, todo visible (sin pin).
- * Con JS: la sección se alarga y el escenario queda fijo; el scroll fija
- * variables CSS (--v/--o/--g) que solo mueven transform y opacity.
+ * Copy verificado contra el código (ver flujo-metricas.tsx para las fuentes):
+ * - Detecta: solo Meta (UE/UK) hoy; TikTok/Google aparecen como «próximamente».
+ * - Decide: score (score-badge), días activos y variantes (ad-kpis.tsx).
+ * - Actúa: colecciones, Shopify y generador con API keys propias (Claude + kie.ai).
  */
-export function Producto() {
-  const sec = useRef<HTMLDivElement>(null);
-  const stage = useRef<HTMLDivElement>(null);
+const CARDS = [
+  {
+    n: "01",
+    title: "Detecta",
+    body: "Anuncios de Meta en la UE y UK, filtrables por país, formato, nicho y CTA.",
+    more: "TikTok y Google llegarán después; hoy el catálogo es solo Meta.",
+  },
+  {
+    n: "02",
+    title: "Decide",
+    body: "Score, días activos y variantes de cada anuncio en una sola vista.",
+    more: "Ordena y filtra por score mínimo o por duración para quedarte con lo que aguanta.",
+  },
+  {
+    n: "03",
+    title: "Actúa",
+    body: "Guarda el ad en una colección, conecta Shopify y genera creatives.",
+    more: "El generador usa tus propias API keys (Claude y kie.ai).",
+  },
+] as const;
 
-  useLayoutEffect(() => {
-    const el = sec.current;
-    const st = stage.current;
-    if (!el || !st) return;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const forced = new URLSearchParams(window.location.search).get("reveal") === "1";
-    if (reduced || forced) return;
+function Card({ n, title, body, more }: (typeof CARDS)[number]) {
+  const ref = useRef<HTMLLIElement>(null);
 
-    el.dataset.mode = "pinned";
-    let raf = 0;
-    const apply = () => {
-      raf = 0;
-      const r = el.getBoundingClientRect();
-      const total = Math.max(1, r.height - window.innerHeight);
-      const p = clamp(-r.top / total);
-      for (let i = 0; i < 3; i++) {
-        const c = (i + 0.5) / 3;
-        let d = (p - c) * 3; // −1..1 respecto al centro del paso
-        if ((i === 0 && d < 0) || (i === 2 && d > 0)) d = 0;
-        const v = clamp(1 - (Math.abs(d) - 0.28) / 0.34);
-        const g = clamp((p - i / 3) * 3);
-        st.style.setProperty(`--v${i}`, v.toFixed(3));
-        st.style.setProperty(`--o${i}`, d.toFixed(3));
-        st.style.setProperty(`--g${i}`, g.toFixed(3));
-      }
-    };
-    const onScroll = () => {
-      if (!raf) raf = requestAnimationFrame(apply);
-    };
-    apply();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
-      cancelAnimationFrame(raf);
-      delete el.dataset.mode;
-    };
-  }, []);
+  const onMove = (e: React.PointerEvent<HTMLLIElement>) => {
+    const el = ref.current;
+    if (!el || e.pointerType === "touch") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width;
+    const py = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--mx", `${(px * 100).toFixed(1)}%`);
+    el.style.setProperty("--my", `${(py * 100).toFixed(1)}%`);
+    // Tilt mínimo (≤ 3°).
+    el.style.setProperty("--ry", `${((px - 0.5) * 5).toFixed(2)}deg`);
+    el.style.setProperty("--rx", `${((0.5 - py) * 5).toFixed(2)}deg`);
+  };
+  const onLeave = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--rx", "0deg");
+    el.style.setProperty("--ry", "0deg");
+  };
 
   return (
-    <section id="producto" className="scroll-mt-0">
-    <div ref={sec} className="ws-pin">
-      <div ref={stage} className="ws-stage">
-        <div className="ws-pin-grid mx-auto w-full max-w-6xl px-6 py-[clamp(6rem,14vh,10rem)]">
-          <p className="font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
-            Qué hace
-          </p>
-          <div className="mt-8 grid items-end gap-10 md:grid-cols-[1fr_auto] md:gap-16">
-            <ol className="ws-steps">
-              {STEPS.map(([title, body], i) => (
-                <li
-                  key={title}
-                  className="ws-step"
-                  style={
-                    {
-                      "--v": `var(--v${i})`,
-                      "--o": `var(--o${i})`,
-                      "--g": `var(--g${i})`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">
-                    0{i + 1} / 03
-                  </span>
-                  <h2 className="ws-mask ws-giant mt-3 font-medium">
-                    <span className="ws-mask-i">{title}</span>
-                  </h2>
-                  <p className="mt-5 max-w-md text-[clamp(1.125rem,2vw,1.5rem)] leading-snug text-ink-secondary">
-                    {body}
-                  </p>
-                </li>
-              ))}
-            </ol>
-            <ul className="ws-index hidden md:block" aria-hidden="true">
-              {STEPS.map(([title], i) => (
-                <li
-                  key={title}
-                  style={{ "--v": `var(--v${i})`, "--g": `var(--g${i})` } as React.CSSProperties}
-                >
-                  <span className="ws-index-line">
-                    <span />
-                  </span>
-                  <span className="ws-index-t">{title}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+    <li
+      ref={ref}
+      tabIndex={0}
+      onPointerMove={onMove}
+      onPointerLeave={onLeave}
+      className="ws-card flex flex-col p-6 outline-none focus-visible:ring-1 focus-visible:ring-white/40 md:p-7"
+    >
+      <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">{n} / 03</span>
+      <h3 className="mt-10 text-2xl font-medium tracking-[-0.02em]">{title}</h3>
+      <p className="mt-3 text-[0.9375rem] leading-snug text-ink-secondary">{body}</p>
+      <div className="ws-card-more">
+        <div>
+          <p className="mt-4 border-t border-white/10 pt-4 text-sm leading-snug text-muted-foreground">{more}</p>
         </div>
       </div>
-    </div>
-    <FlujoMetricas />
+    </li>
+  );
+}
+
+export function Producto() {
+  return (
+    <section id="producto" className="scroll-mt-0">
+      <div className="mx-auto w-full max-w-6xl px-6 py-[clamp(5rem,12vh,9rem)]">
+        <Reveal>
+          <p className="ws-item font-mono text-xs font-medium tracking-[0.14em] text-muted-foreground uppercase">
+            Qué hace
+          </p>
+          <ul className="mt-8 grid gap-4 md:grid-cols-3">
+            {CARDS.map((c) => (
+              <Card key={c.title} {...c} />
+            ))}
+          </ul>
+        </Reveal>
+      </div>
+      <FlujoMetricas />
     </section>
   );
 }
