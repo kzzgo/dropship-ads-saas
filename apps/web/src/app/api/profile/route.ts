@@ -1,31 +1,29 @@
 import { NextResponse } from "next/server";
 import { updateMyProfile } from "@/lib/data/profile";
 import { profileUpdateSchema } from "@/lib/profile/schema";
+import { apiError, zodFields } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
 
 export async function PATCH(request: Request) {
+  const log = createRequestLogger(request, "api/profile:PATCH");
   let body: unknown;
   try {
     body = await request.json();
   } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    return apiError("invalid_json", log);
   }
   const parsed = profileUpdateSchema.safeParse(body);
   if (!parsed.success) {
-    const fields: Record<string, string> = {};
-    for (const issue of parsed.error.issues) {
-      const key = issue.path.join(".") || "_";
-      fields[key] ??= issue.message;
-    }
-    return NextResponse.json({ error: "Validation failed", fields }, { status: 400 });
+    return apiError("validation_failed", log, { fields: zodFields(parsed.error) });
   }
 
   const result = await updateMyProfile(parsed.data);
   if (result.ok) return NextResponse.json({ profile: result.profile });
   if (result.code === "unauthorized") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    return apiError("unauthorized", log);
   }
   if (result.code === "username_taken") {
-    return NextResponse.json({ code: "username_taken" }, { status: 409 });
+    return apiError("username_taken", log);
   }
-  return NextResponse.json({ error: result.message ?? "Error" }, { status: 500 });
+  return apiError("internal_error", log, { cause: result.message });
 }

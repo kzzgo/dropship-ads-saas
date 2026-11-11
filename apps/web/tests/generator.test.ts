@@ -49,6 +49,6 @@ describe("POST /api/generator/runs sin keys", () => {
       }),
     );
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toBe("missing_keys");
+    expect((await res.json()).code).toBe("missing_keys");
   });
 });

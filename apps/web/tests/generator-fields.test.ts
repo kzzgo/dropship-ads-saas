@@ -79,7 +79,7 @@ describe("POST /api/generator/runs campos", () => {
     });
     expect(res.status).toBe(400);
     const j = await res.json();
-    expect(j.error).toBe("invalid_input");
+    expect(j.code).toBe("validation_failed");
     expect(Object.keys(j.fields).sort()).toEqual(["format", "product_url"]);
     expect(insert).not.toHaveBeenCalled();
   });

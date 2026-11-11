@@ -1,3 +1,4 @@
+import { ProviderError } from "./error-codes";
 import { KIE_API_BASE } from "./models";
 import type { GenerationStatus } from "./types";
 
@@ -43,7 +44,9 @@ async function kieFetch<T>(
   const body = (await res.json()) as KieEnvelope<T>;
   // Docs: HTTP 200 can still carry error code in body
   if (body.code !== 200) {
-    throw new Error(
+    throw new ProviderError(
+      "kie",
+      Number(body.code),
       `kie.ai error code=${body.code} msg=${body.msg ?? "unknown"}`,
     );
   }

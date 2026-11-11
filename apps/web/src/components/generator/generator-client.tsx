@@ -3,6 +3,8 @@
 import { Sparkles } from "lucide-react";
 import { FormEvent, useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
+import { generationErrorMessage } from "@/lib/ai/error-codes";
+import { readApiError } from "@/lib/api-client";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -108,7 +110,7 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
       seenStatus.current.set(r.id, r.status);
       if (!prev || prev === r.status) continue;
       if (r.status === "success") toast.success("Imagen lista");
-      if (r.status === "fail") toast.error(r.error ?? "La generación ha fallado");
+      if (r.status === "fail") toast.error(generationErrorMessage(r.error));
     }
   }, [runs]);
 
@@ -137,8 +139,8 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
     const res = await fetch("/api/generator/presets", { method: "POST", body: form });
     input.value = "";
     if (!res.ok) {
-      const j = (await res.json().catch(() => ({}))) as { error?: string };
-      setError(j.error ?? "No se pudo importar el preset");
+      const info = await readApiError(res, "No se pudo importar el preset");
+      setError(info.message);
       return;
     }
     const { preset } = (await res.json()) as { preset: PresetRow };
@@ -174,14 +176,15 @@ export function GeneratorClient({ sourceAd = null }: { sourceAd?: Ad | null }) {
       });
       const j = (await res.json()) as {
         error?: string;
+        code?: string;
         fields?: GeneratorErrors;
         generation?: RunView;
       };
-      if (res.status === 400 && j.error === "invalid_input") {
+      if (res.status === 400 && j.code === "validation_failed") {
         setFieldErrs(j.fields ?? {});
         return;
       }
-      if (res.status === 400 && j.error === "missing_keys") {
+      if (res.status === 400 && j.code === "missing_keys") {
         setMissingKeys(true);
         return;
       }

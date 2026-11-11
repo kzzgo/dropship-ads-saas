@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
 import { syncGenerationFromKie } from "@/lib/ai/run-generation";
+import { apiError } from "@/lib/server/api-error";
+import { createRequestLogger } from "@/lib/server/log";
 
 
 /**
@@ -8,6 +10,7 @@ import { syncGenerationFromKie } from "@/lib/ai/run-generation";
  * Payload shape varies; we key off data.taskId and re-sync via recordInfo.
  */
 export async function POST(req: Request) {
+  const log = createRequestLogger(req, "api/generator/webhooks/kie:POST");
   const body = (await req.json().catch(() => null)) as {
     data?: { taskId?: string };
     taskId?: string;
@@ -32,8 +35,7 @@ export async function POST(req: Request) {
   try {
     await syncGenerationFromKie(row.id);
   } catch (err) {
-    const message = err instanceof Error ? err.message : "sync failed";
-    return NextResponse.json({ ok: false, error: message }, { status: 500 });
+    return apiError("internal_error", log, { cause: err });
   }
 
   return NextResponse.json({ ok: true, matched: true });

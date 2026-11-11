@@ -1,5 +1,6 @@
 "use client";
 
+import { readApiError } from "@/lib/api-client";
 import Link from "next/link";
 import { FormEvent, useCallback, useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -40,8 +41,8 @@ export default function KeysSettingsPage() {
     setError(null);
     try {
       const res = await fetch("/api/keys");
+      if (!res.ok) throw new Error((await readApiError(res, "Error al cargar")).message);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al cargar");
       setKeys(data.keys ?? []);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error al cargar");
@@ -65,8 +66,8 @@ export default function KeysSettingsPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ provider, apiKey: values[provider] }),
       });
+      if (!res.ok) throw new Error((await readApiError(res, "Error al guardar")).message);
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al guardar");
       setValues((v) => ({ ...v, [provider]: "" }));
       setOk(`Guardada ${provider} (…${data.last4})`);
       await load();
@@ -85,8 +86,7 @@ export default function KeysSettingsPage() {
       const res = await fetch(`/api/keys?provider=${provider}`, {
         method: "DELETE",
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Error al borrar");
+      if (!res.ok) throw new Error((await readApiError(res, "Error al borrar")).message);
       setOk(`Eliminada ${provider}`);
       await load();
     } catch (err) {
