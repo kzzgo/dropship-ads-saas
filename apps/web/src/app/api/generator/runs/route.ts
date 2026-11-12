@@ -51,6 +51,15 @@ export async function POST(req: Request) {
   if (!extras.success) {
     return apiError("validation_failed", log, { fields: fieldErrors(extras.error) });
   }
+  // body.source_ad_id va fuera de `input`, así que no pasa por runInputExtrasSchema: mismo tope (100).
+  if (
+    body.source_ad_id !== undefined &&
+    (typeof body.source_ad_id !== "string" || body.source_ad_id.length > 100)
+  ) {
+    return apiError("validation_failed", log, {
+      fields: { source_ad_id: "source_ad_id inválido (máx. 100 caracteres)" },
+    });
+  }
   const { product_url, format } = parsed.data;
   // Lista blanca: nada de spread del input crudo (cualquier clave extra acabaría en generations.input).
   const input = {

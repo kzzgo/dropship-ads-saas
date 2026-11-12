@@ -20,7 +20,7 @@ export type GeneratorValues = {
   aspectRatio: string;
 };
 
-export type GeneratorErrors = Partial<Record<"product_url" | "format", string>>;
+export type GeneratorErrors = Partial<Record<"product_name" | "product_url" | "format", string>>;
 
 export function GeneratorForm({
   values,
@@ -41,7 +41,15 @@ export function GeneratorForm({
           value={values.productName}
           onChange={(e) => onChange({ productName: e.target.value })}
           required
+          maxLength={200}
+          aria-invalid={!!errors.product_name}
+          aria-describedby={errors.product_name ? "gen-product-msg" : undefined}
         />
+        {errors.product_name ? (
+          <p id="gen-product-msg" role="alert" className="text-xs text-destructive">
+            {errors.product_name}
+          </p>
+        ) : null}
       </div>
       <div className="space-y-1.5">
         <label htmlFor="gen-url" className="text-sm font-medium">URL del producto</label>

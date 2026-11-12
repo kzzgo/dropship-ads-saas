@@ -137,4 +137,18 @@ describe("POST /api/generator/runs campos", () => {
     expect((await res.json()).code).toBe("validation_failed");
     expect(insert).not.toHaveBeenCalled();
   });
+
+  it("400 si body.source_ad_id supera 100 caracteres y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      source_ad_id: "a".repeat(101),
+      input: { format: "1:1" },
+    });
+    expect(res.status).toBe(400);
+    const j = await res.json();
+    expect(j.code).toBe("validation_failed");
+    expect(j.fields.source_ad_id).toBeTruthy();
+    expect(insert).not.toHaveBeenCalled();
+  });
 });

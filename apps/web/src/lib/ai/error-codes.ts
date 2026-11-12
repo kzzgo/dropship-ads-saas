@@ -10,6 +10,7 @@ export const GENERATION_ERROR_MESSAGES: Record<string, string> = {
   missing_keys: "Faltan tus API keys. Añádelas en Ajustes → API keys.",
   validation_failed: "Los datos de la generación no son válidos.",
   provider_failed: "El proveedor de IA no pudo completar la generación.",
+  unsupported_media_type: "El archivo generado no tiene un tipo de medio compatible.",
   sync_failed: "No se pudo actualizar el estado de la generación.",
   not_found: "No se encontró el recurso.",
   unauthorized: "Tu sesión ha caducado. Vuelve a iniciar sesión.",
