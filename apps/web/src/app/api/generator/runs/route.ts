@@ -4,7 +4,7 @@ import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { kieModelFor, PROVIDERS } from "@/lib/ai/models";
 import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
-import { fieldErrors, parseGeneratorFields } from "@/lib/ai/schemas";
+import { fieldErrors, parseGeneratorFields, runInputExtrasSchema, RUN_INPUT_MAX_BYTES } from "@/lib/ai/schemas";
 import { launchFailureCode } from "@/lib/ai/error-codes";
 import { getUserProviderKey } from "@/lib/user-keys";
 import { apiError } from "@/lib/server/api-error";
@@ -38,21 +38,31 @@ export async function POST(req: Request) {
     return apiError("validation_failed", log, { fields: fieldsErr });
   }
 
+  const rawInput =
+    body.input && typeof body.input === "object" && !Array.isArray(body.input) ? body.input : {};
   const parsed = parseGeneratorFields({
-    product_url: body.input?.product_url,
-    format: body.input?.format,
+    product_url: rawInput.product_url,
+    format: rawInput.format,
   });
   if (!parsed.success) {
     return apiError("validation_failed", log, { fields: fieldErrors(parsed.error) });
   }
+  const extras = runInputExtrasSchema.safeParse(rawInput);
+  if (!extras.success) {
+    return apiError("validation_failed", log, { fields: fieldErrors(extras.error) });
+  }
   const { product_url, format } = parsed.data;
+  // Lista blanca: nada de spread del input crudo (cualquier clave extra acabaría en generations.input).
   const input = {
-    ...(body.input ?? {}),
-    product_url,
+    ...extras.data,
+    ...(product_url ? { product_url } : {}),
     format,
     aspect_ratio: format,
     ...(typeof body.source_ad_id === "string" ? { source_ad_id: body.source_ad_id } : {}),
   };
+  if (Buffer.byteLength(JSON.stringify(input)) > RUN_INPUT_MAX_BYTES) {
+    return apiError("validation_failed", log, { fields: { input: "input demasiado grande (máx. 16 KB)" } });
+  }
 
   const claudeKey = await getUserProviderKey(user.id, "claude");
   const kieKey = await getUserProviderKey(user.id, "kie");

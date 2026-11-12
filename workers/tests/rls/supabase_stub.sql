@@ -36,7 +36,16 @@ create table if not exists storage.objects (
   id uuid primary key default gen_random_uuid(), bucket_id text, name text
 );
 alter table storage.objects enable row level security;
-create or replace function storage.foldername(name text) returns text[] language sql immutable as $$
-  select string_to_array(name, '/')
+-- Igual que supabase/storage (migrations/tenant/0002-storage-schema.sql): segmentos SIN el último (fichero).
+create or replace function storage.foldername(name text) returns text[] language plpgsql as $$
+declare
+  _parts text[];
+begin
+  select string_to_array(name, '/') into _parts;
+  return _parts[1:array_length(_parts, 1) - 1];
+end
 $$;
 grant usage on schema storage to anon, authenticated, service_role;
+-- Mínimo para que RLS evalúe sin InsufficientPrivilege de tabla; sin escritura de objetos.
+grant select on storage.objects to authenticated;
+grant select on storage.buckets to authenticated;

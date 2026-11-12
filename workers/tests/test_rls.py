@@ -486,21 +486,42 @@ def test_profiles_cannot_reassign_id(sens):
     _denied(conn, "authenticated", d["a"], "update public.profiles set id = %s where id = %s", (str(uuid.uuid4()), d["a"]))
 
 
-# ---- storage (solo catálogo; el stub no concede GRANTs sobre storage.objects) ----
-def test_generations_bucket_private_with_owner_prefix_policies(env):
+# ---- storage ----
+def test_generations_bucket_private_with_select_only_policy(env):
     conn, _ = env
     with conn.cursor() as c:
-        c.execute("select public from storage.buckets where id = 'generations'")
-        assert c.fetchone() == (False,)
+        c.execute("select public, file_size_limit, allowed_mime_types from storage.buckets where id = 'generations'")
+        public, size, mimes = c.fetchone()
+        assert public is False
+        assert size == 52428800
+        assert sorted(mimes) == ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/webm"]
         c.execute(
             """select cmd, roles::text, coalesce(qual, '') || coalesce(with_check, '')
                from pg_policies where schemaname = 'storage' and tablename = 'objects'
                  and policyname like 'generations_objects_%'"""
         )
         rows = c.fetchall()
-        assert sorted(r[0] for r in rows) == ["DELETE", "INSERT", "SELECT", "UPDATE"]
+        assert [r[0] for r in rows] == ["SELECT"]
         for _cmd, roles, expr in rows:
             assert roles == "{authenticated}"
             assert "generations" in expr and "foldername" in expr and "auth.uid()" in expr
         c.execute("select 1 from pg_policies where schemaname='storage' and policyname = 'avatars_select_public'")
         assert c.fetchone() is not None  # no se rompen las policies de avatars (0011)
+
+
+def test_generations_objects_select_expression(env):
+    conn, d = env
+    names = [d["a"], f"{d['a']}/gen/1.png", f"{d['b']}/gen/1.png"]
+    try:
+        with conn.cursor() as c:
+            c.execute("select storage.foldername('u/gen/1.png'), storage.foldername('u')")
+            assert c.fetchone() == (["u", "gen"], [])
+            for n in names:
+                c.execute("insert into storage.objects (bucket_id, name) values ('generations', %s)", (n,))
+        with As(conn, "authenticated", d["a"]) as cur:
+            cur.execute("select name from storage.objects where bucket_id = 'generations'")
+            seen = {r[0] for r in cur.fetchall()}
+        assert seen == {f"{d['a']}/gen/1.png"}
+    finally:
+        with conn.cursor() as c:
+            c.execute("delete from storage.objects where bucket_id = 'generations' and name = any(%s)", (names,))

@@ -13,7 +13,9 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Leaked-password protection activada en Auth.
 - [ ] SMTP propio configurado para los emails de Auth.
 - [ ] Migraciones aplicadas hasta la última de `main`.
-- [ ] **Tras el merge de este PR:** K2 Jr. debe aplicar la migración **`0017_rls_sensitive_hardening.sql`** en el proyecto de staging ECOM y después en prod (no se aplica sola). Desplegar antes/junto con ella el código que escribe `generations` con service client (si no, el INSERT desde el cliente de usuario falla). Revoca writes de `authenticated` en `generations`, `shopify_stores`, `user_api_keys` y `subscriptions`, y crea el bucket privado `generations` con policies por prefijo `<uid>/`.
+- [ ] **Tras el merge de este PR:** orden obligatorio: **1) desplegar PRIMERO el código de la app** (escribe `generations` con service client) y **2) DESPUÉS aplicar a mano la migración `0017_rls_sensitive_hardening.sql`** (K2 Jr.) en el proyecto de staging ECOM y luego en prod (no se aplica sola). Si la 0017 se aplica antes que el código, `POST /api/generator/runs` responde **500**. Revoca writes de `authenticated` en `generations`, `shopify_stores`, `user_api_keys` y `subscriptions`, y crea/ajusta el bucket privado `generations` (50 MB; png/jpeg/webp/mp4/webm) con una única policy SELECT own por prefijo `<uid>/` (sin INSERT/UPDATE/DELETE para `authenticated`; la app sube y firma con service_role).
+- [ ] **Follow-up (migración 0018):** grants de UPDATE por columna en `profiles` (solo `username`, `display_name`, `bio`, `website`, `store_url`, `socials`, `avatar_path`, `onboarded_at`) antes de cualquier gating por `plan` o de Stripe.
+- [ ] **Follow-up (migración 0018):** revocar INSERT/UPDATE/DELETE por defecto de `anon`/`authenticated` en tablas de catálogo/sistema (`ads`, `ad_snapshots`, `ad_scores`, `jobs`, `proxies`, `scrape_jobs`, `stripe_events`, `plan_limits`, `usage_counters`, etc.).
 
 ## Plataforma
 - [ ] Rate limiting en las rutas API (persistente, no en memoria; empezar por `profile/username` y el webhook de kie).
@@ -21,7 +23,7 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Fail-fast de mocks: código en #44 (pendiente de merge). `instrumentation.ts` aborta si `NODE_ENV=production` y faltan las env de Supabase, `LOG_HASH_SALT`, `KIE_WEBHOOK_SECRET`, o si `NEXT_PUBLIC_USE_MOCKS=true`.
 - [ ] Store compartido de rate limit (Upstash o Postgres) antes del lanzamiento público: el límite in-memory de #44 vale solo por instancia y se reinicia en cada cold start.
 - [ ] Cron en el servidor para sincronizar `generations` que se queden en `waiting` / `queuing` / `generating` (el poll o un job periódico; cubre también los callbacks antiguos que reciban 401 tras rotar el HMAC).
-- [x] Tests RLS de 2 usuarios para `generations`, `shopify_stores`, `user_api_keys`, `subscriptions` y `profiles` (cubierto en el PR de la migración 0017) y `rls.yml` corriendo en push a `main` y en PRs que toquen `supabase/**`, `apps/web/src/lib/data/**` o `workers/tests/**`.
+- [x] Tests RLS de 2 usuarios para `generations`, `shopify_stores`, `user_api_keys`, `subscriptions` y `profiles` (cubierto en el PR de la migración 0017) y `rls.yml` corriendo en push a `main` y en PRs que toquen `supabase/**`, `apps/web/src/lib/data/**` `apps/web/src/app/api/**`, `apps/web/src/lib/ai/**` o `workers/tests/**`.
 - [ ] **Pendiente:** endurecer y testear RLS de `presets` y `jobs` (este PR no los toca).
 - [ ] Proyecto de Vercel y worker (Railway/Fly) creados.
 - [ ] CI verde en `main` antes de desplegar.

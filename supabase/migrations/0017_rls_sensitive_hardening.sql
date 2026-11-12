@@ -7,8 +7,11 @@
 --   shopify_stores   : authenticated solo SELECT por columnas (sin token). Writes → service_role.
 --   user_api_keys    : ningún privilegio para anon/authenticated (todo por service_role).
 --   subscriptions    : sin writes para anon/authenticated (ya los bloqueaba RLS; ahora también el GRANT).
---   storage          : bucket `generations` privado + policies por prefijo <uid>/ (si existe storage).
--- Tras aplicarla, el código de la app debe estar desplegado (INSERT/UPDATE de generations por service client).
+--   storage          : bucket `generations` privado (50 MB, solo png/jpeg/webp/mp4/webm) con UNA policy:
+--                      SELECT own por prefijo <uid>/ (si existe storage). La app sube/firma con service_role,
+--                      así que NO hay policies INSERT/UPDATE/DELETE para authenticated (se eliminan si existían).
+-- ORDEN: desplegar PRIMERO el código de la app y DESPUÉS aplicar esta migración
+-- (INSERT/UPDATE de generations por service client; si va antes, POST /api/generator/runs da 500).
 
 -- ---------------------------------------------------------------------------
 -- generations
@@ -58,7 +61,7 @@ revoke insert, update, delete on table public.subscriptions from anon, authentic
 grant select, insert, update, delete on table public.subscriptions to service_role;
 
 -- ---------------------------------------------------------------------------
--- Storage: bucket privado `generations` + policies limitadas a <uid>/...
+-- Storage: bucket privado `generations` + policy SELECT limitada a <uid>/...
 -- Protegido: no hace nada si no existe el schema/tablas/función de storage (Postgres plano).
 -- service_role bypassa RLS (la app sube y firma con el service client).
 -- ---------------------------------------------------------------------------
@@ -77,24 +80,28 @@ begin
   -- Si el bucket ya existía (p.ej. creado a mano en el dashboard) fuerza privado.
   update storage.buckets set public = false where id = 'generations' and public is distinct from false;
 
+  -- Límites (como 0011 con avatars): 50 MB para cubrir vídeo; solo los tipos que guarda storage.ts.
+  -- Se aplican tanto si el bucket es nuevo como si ya existía.
+  if exists (
+    select 1 from information_schema.columns
+    where table_schema = 'storage' and table_name = 'buckets' and column_name = 'file_size_limit'
+  ) and exists (
+    select 1 from information_schema.columns
+    where table_schema = 'storage' and table_name = 'buckets' and column_name = 'allowed_mime_types'
+  ) then
+    update storage.buckets
+      set file_size_limit = 52428800,
+          allowed_mime_types = array['image/png', 'image/jpeg', 'image/webp', 'video/mp4', 'video/webm']
+      where id = 'generations';
+  end if;
+
+  -- Solo SELECT own. Escritura: service_role (bypassa RLS).
   drop policy if exists "generations_objects_select_own" on storage.objects;
   create policy "generations_objects_select_own" on storage.objects
     for select to authenticated
     using (bucket_id = 'generations' and (storage.foldername(name))[1] = (select auth.uid())::text);
 
   drop policy if exists "generations_objects_insert_own" on storage.objects;
-  create policy "generations_objects_insert_own" on storage.objects
-    for insert to authenticated
-    with check (bucket_id = 'generations' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
   drop policy if exists "generations_objects_update_own" on storage.objects;
-  create policy "generations_objects_update_own" on storage.objects
-    for update to authenticated
-    using (bucket_id = 'generations' and (storage.foldername(name))[1] = (select auth.uid())::text)
-    with check (bucket_id = 'generations' and (storage.foldername(name))[1] = (select auth.uid())::text);
-
   drop policy if exists "generations_objects_delete_own" on storage.objects;
-  create policy "generations_objects_delete_own" on storage.objects
-    for delete to authenticated
-    using (bucket_id = 'generations' and (storage.foldername(name))[1] = (select auth.uid())::text);
 end $$;

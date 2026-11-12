@@ -9,6 +9,8 @@ on:
     paths:
       - "supabase/**"
       - "apps/web/src/lib/data/**"
+      - "apps/web/src/app/api/**"
+      - "apps/web/src/lib/ai/**"
       - "workers/tests/**"
       - "workers/requirements.txt"
       - ".github/workflows/rls.yml"

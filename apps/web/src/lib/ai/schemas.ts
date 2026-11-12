@@ -54,3 +54,19 @@ export function parseGeneratorFields(raw: { product_url?: unknown; format?: unkn
       : raw.product_url;
   return generatorFieldsSchema.safeParse({ product_url: url, format: raw.format });
 }
+
+export const RUN_INPUT_MAX_BYTES = 16 * 1024;
+
+/**
+ * `input` de POST /api/generator/runs: solo claves en lista blanca (el resto se descarta con
+ * `.strip()`), con longitudes acotadas. product_url/format se validan aparte (generatorFieldsSchema).
+ */
+export const runInputExtrasSchema = z
+  .object({
+    product_name: z.string().max(200).optional(),
+    brief: z.string().max(4000).optional(),
+    resolution: z.string().max(20).optional(),
+    duration: z.enum(["5", "10"]).optional(),
+    source_ad_id: z.string().max(100).optional(),
+  })
+  .strip();

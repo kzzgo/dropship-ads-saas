@@ -101,4 +101,40 @@ describe("POST /api/generator/runs campos", () => {
       source_ad_id: "ad1",
     });
   });
+
+  it("descarta claves extra de input", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      input: { product_name: "X", format: "1:1", evil: "x", nested: { a: 1 } },
+    });
+    expect(res.status).toBe(202);
+    const saved = insert.mock.calls[0]![0].input;
+    expect(saved).not.toHaveProperty("evil");
+    expect(saved).not.toHaveProperty("nested");
+    expect(saved.product_name).toBe("X");
+  });
+
+  it("400 si un campo excede su límite (brief enorme) y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      input: { format: "1:1", brief: "x".repeat(20_000) },
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("validation_failed");
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("400 si el input serializado supera 16 KB (source_ad_id enorme) y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      source_ad_id: "a".repeat(17_000),
+      input: { format: "1:1" },
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("validation_failed");
+    expect(insert).not.toHaveBeenCalled();
+  });
 });
