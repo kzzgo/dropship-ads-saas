@@ -44,16 +44,35 @@ function guessExt(contentType: string, url: string): string {
   return m ? `.${m[1]!.toLowerCase()}` : ".bin";
 }
 
-/** Short-lived signed URLs for private bucket previews. */
+/**
+ * Filtra `paths` a los que pertenecen a `userId`: deben empezar exactamente por `<userId>/`,
+ * no contener `..` y ser strings no vacíos. `outputs` es jsonb escribible en el pasado, así que
+ * nunca se firma nada sin pasar por aquí.
+ */
+export function ownedStoragePaths(paths: unknown[], userId: string): string[] {
+  if (!userId || !Array.isArray(paths)) return [];
+  const prefix = `${userId}/`;
+  return paths.filter(
+    (p): p is string =>
+      typeof p === "string" &&
+      p.length > prefix.length &&
+      p.startsWith(prefix) &&
+      !p.includes(".."),
+  );
+}
+
+/** Short-lived signed URLs for private bucket previews (solo paths bajo `<userId>/`). */
 export async function signStoragePaths(
   paths: string[],
+  userId: string,
   expiresInSec = 3600,
 ): Promise<string[]> {
-  if (paths.length === 0) return [];
+  const owned = ownedStoragePaths(paths, userId);
+  if (owned.length === 0) return [];
   const supabase = createServiceClient();
   const { data, error } = await supabase.storage
     .from(BUCKET)
-    .createSignedUrls(paths, expiresInSec);
+    .createSignedUrls(owned, expiresInSec);
   if (error || !data) return [];
   return data.flatMap((d) => (d.signedUrl ? [d.signedUrl] : []));
 }

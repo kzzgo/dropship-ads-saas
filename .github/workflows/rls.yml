@@ -1,13 +1,15 @@
-name: RLS (opcional)
+name: RLS
 
 # Postgres plano + stub mínimo de Supabase (workers/tests/rls/supabase_stub.sql) + todas las migraciones.
 # Solo ejecuta workers/tests/test_rls.py. No sustituye pruebas contra Supabase real.
 on:
+  push:
+    branches: [main]
   pull_request:
     paths:
-      - "supabase/migrations/**"
-      - "workers/tests/test_rls.py"
-      - "workers/tests/rls/**"
+      - "supabase/**"
+      - "apps/web/src/lib/data/**"
+      - "workers/tests/**"
       - "workers/requirements.txt"
       - ".github/workflows/rls.yml"
   workflow_dispatch:

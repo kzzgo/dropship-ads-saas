@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { after } from "next/server";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { kieModelFor, PROVIDERS } from "@/lib/ai/models";
 import { launchGeneration } from "@/lib/ai/run-generation";
 import type { CreateRunBody, Preset, Generation } from "@/lib/ai/types";
@@ -71,7 +71,10 @@ export async function POST(req: Request) {
   }
 
   const model = kieModelFor(body.kind);
-  const { data: generation, error: gErr } = await supabase
+  // 0017: authenticated ya no tiene INSERT/UPDATE en generations; se escribe con service client
+  // (tras getUser + comprobación de propiedad del preset arriba).
+  const admin = createServiceClient();
+  const { data: generation, error: gErr } = await admin
     .from("generations")
     .insert({
       user_id: user.id,
@@ -98,7 +101,7 @@ export async function POST(req: Request) {
       });
     } catch (err) {
       log.error("launch_failed", err, { generationId: generation.id });
-      await supabase
+      await admin
         .from("generations")
         .update({ status: "fail", error: launchFailureCode(err), finished_at: new Date().toISOString() })
         .eq("id", generation.id);

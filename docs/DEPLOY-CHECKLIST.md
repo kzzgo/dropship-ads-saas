@@ -13,6 +13,7 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Leaked-password protection activada en Auth.
 - [ ] SMTP propio configurado para los emails de Auth.
 - [ ] Migraciones aplicadas hasta la última de `main`.
+- [ ] **Tras el merge de este PR:** K2 Jr. debe aplicar la migración **`0017_rls_sensitive_hardening.sql`** en el proyecto de staging ECOM y después en prod (no se aplica sola). Desplegar antes/junto con ella el código que escribe `generations` con service client (si no, el INSERT desde el cliente de usuario falla). Revoca writes de `authenticated` en `generations`, `shopify_stores`, `user_api_keys` y `subscriptions`, y crea el bucket privado `generations` con policies por prefijo `<uid>/`.
 
 ## Plataforma
 - [ ] Rate limiting en las rutas API (persistente, no en memoria; empezar por `profile/username` y el webhook de kie).
@@ -20,6 +21,7 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Fail-fast de mocks: código en #44 (pendiente de merge). `instrumentation.ts` aborta si `NODE_ENV=production` y faltan las env de Supabase, `LOG_HASH_SALT`, `KIE_WEBHOOK_SECRET`, o si `NEXT_PUBLIC_USE_MOCKS=true`.
 - [ ] Store compartido de rate limit (Upstash o Postgres) antes del lanzamiento público: el límite in-memory de #44 vale solo por instancia y se reinicia en cada cold start.
 - [ ] Cron en el servidor para sincronizar `generations` que se queden en `waiting` / `queuing` / `generating` (el poll o un job periódico; cubre también los callbacks antiguos que reciban 401 tras rotar el HMAC).
-- [ ] Tests RLS en las tablas sensibles (`user_api_keys`, `shopify_stores`, `generations`, `subscriptions`, `presets`, `jobs`, `profiles`) y `rls.yml` corriendo en push a `main`.
+- [x] Tests RLS de 2 usuarios para `generations`, `shopify_stores`, `user_api_keys`, `subscriptions` y `profiles` (cubierto en el PR de la migración 0017) y `rls.yml` corriendo en push a `main` y en PRs que toquen `supabase/**`, `apps/web/src/lib/data/**` o `workers/tests/**`.
+- [ ] **Pendiente:** endurecer y testear RLS de `presets` y `jobs` (este PR no los toca).
 - [ ] Proyecto de Vercel y worker (Railway/Fly) creados.
 - [ ] CI verde en `main` antes de desplegar.

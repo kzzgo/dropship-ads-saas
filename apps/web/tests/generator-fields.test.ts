@@ -37,26 +37,28 @@ vi.mock("@/lib/ai/run-generation", () => ({
   launchGeneration: (...a: unknown[]) => launchGeneration(...a),
 }));
 vi.mock("@/lib/supabase/server", () => ({
+  // Cliente de usuario: solo auth + SELECT del preset (0017 le revoca los writes de generations).
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
-    from: (t: string) =>
-      t === "presets"
-        ? {
-            select: () => ({
-              eq: () => ({
-                eq: () => ({
-                  single: async () => ({ data: { id: "p1", name: "n", frontmatter: {}, content: "" } }),
-                }),
-              }),
-            }),
-          }
-        : {
-            insert: (row: unknown) => {
-              insert(row);
-              return { select: () => ({ single: async () => ({ data: { id: "g1", ...(row as object) } }) }) };
-            },
-            update: () => ({ eq: async () => ({}) }),
-          },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            single: async () => ({ data: { id: "p1", name: "n", frontmatter: {}, content: "" } }),
+          }),
+        }),
+      }),
+    }),
+  }),
+  // Service client: INSERT/UPDATE de generations.
+  createServiceClient: () => ({
+    from: () => ({
+      insert: (row: unknown) => {
+        insert(row);
+        return { select: () => ({ single: async () => ({ data: { id: "g1", ...(row as object) } }) }) };
+      },
+      update: () => ({ eq: async () => ({}) }),
+    }),
   }),
 }));
 
