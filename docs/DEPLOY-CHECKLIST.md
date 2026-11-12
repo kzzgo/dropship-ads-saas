@@ -13,6 +13,10 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Leaked-password protection activada en Auth.
 - [ ] SMTP propio configurado para los emails de Auth.
 - [ ] Migraciones aplicadas hasta la última de `main`.
+- [ ] **Orden de la 0017 (cuando se mergee #45):** desplegar PRIMERO el código de la app y DESPUÉS aplicar a mano `0017_rls_sensitive_hardening.sql` en staging ECOM y luego en prod (no se aplica sola). Si la 0017 se aplica antes del deploy, `POST /api/generator/runs` responde 500 (el INSERT ya no está permitido al cliente de usuario).
+- [ ] **Follow-up 0018:** grants de UPDATE por columna en `profiles` (solo `username`, `display_name`, `bio`, `website`, `store_url`, `socials`, `avatar_path`, `onboarded_at`) antes de cualquier gating por `plan` o de Stripe. Hoy el dueño puede hacer UPDATE de `profiles.plan`.
+- [ ] **Follow-up:** revocar los GRANT por defecto de INSERT/UPDATE/DELETE de `anon`/`authenticated` en tablas de catálogo/sistema (`ads`, `ad_snapshots`, `ad_scores`, `jobs`, `proxies`, `scrape_jobs`, `stripe_events`, `plan_limits`, `usage_counters`, etc.).
+- [ ] **Follow-up:** endurecer y testear RLS de `presets` y `jobs`.
 
 ## Plataforma
 - [ ] Rate limiting en las rutas API (persistente, no en memoria; empezar por `profile/username` y el webhook de kie).
