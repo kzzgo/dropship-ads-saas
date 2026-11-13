@@ -15,9 +15,12 @@
 --     el cliente no inserta, así que no se concede INSERT.
 --   * service_role: GRANT explícito en profiles y en las tablas de sistema.
 -- Qué revoca:
---   * profiles: INSERT/UPDATE/DELETE a anon, authenticated (antes del grant por columna).
+--   * profiles: INSERT/UPDATE/DELETE a anon, authenticated (antes del grant por columna) y SELECT a anon.
 --   * Catálogo (ads, ad_snapshots, ad_scores, ads_search[vista], plan_limits, usage_counters):
---     INSERT/UPDATE/DELETE (+TRUNCATE en tablas) a anon, authenticated. SELECT no se toca.
+--     INSERT/UPDATE/DELETE (+TRUNCATE en tablas) a anon, authenticated.
+--     SELECT: se revoca a anon en ads, ad_snapshots, ad_scores, ads_search y usage_counters (ninguna ruta
+--     pública/sin sesión las lee con el cliente anon; todo pasa por sesión authenticated). plan_limits
+--     SIGUE siendo público para anon. authenticated conserva SELECT en todas.
 --     usage_counters solo se escribe en consume_quota (SECURITY DEFINER); el cliente de usuario no la escribe.
 --   * Sistema (jobs, proxies, scrape_jobs, stripe_events): REVOKE ALL a anon, authenticated.
 --   * Datos de usuario (collections, saved_ads, presets, preset_files): REVOKE ALL a anon;
@@ -30,6 +33,7 @@
 
 -- (a) profiles -------------------------------------------------------------------------------------
 revoke insert, update, delete on table public.profiles from anon, authenticated;
+revoke select on table public.profiles from anon;
 grant update (username, display_name, bio, website, store_url, socials, avatar_path, onboarded_at)
   on public.profiles to authenticated;
 grant select, insert, update, delete on table public.profiles to service_role;
@@ -49,6 +53,10 @@ begin
     execute format('revoke insert, update, delete on %s from anon, authenticated', rel);
     if (select relkind from pg_class where oid = rel) in ('r', 'p') then
       execute format('revoke truncate on %s from anon, authenticated', rel);
+    end if;
+    -- SELECT de anon fuera (vista incluida), salvo plan_limits que es público
+    if r.name <> 'plan_limits' then
+      execute format('revoke select on %s from anon', rel);
     end if;
   end loop;
 

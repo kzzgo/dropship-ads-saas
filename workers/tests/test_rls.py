@@ -351,3 +351,63 @@ def test_new_table_does_not_inherit_write_for_api_roles(env):
             assert c.fetchall() == []
         finally:
             c.execute("drop table if exists public._rls_0018_priv_probe")
+
+
+# ---- 0018: service_role conserva acceso; anon sin SELECT en tablas privadas ----
+ANON_NO_SELECT = ["profiles", "ads", "ad_snapshots", "ad_scores", "ads_search", "usage_counters"]
+
+
+def test_service_role_can_update_profiles_plan(env):
+    conn, d = env
+    with As(conn, "service_role") as cur:
+        cur.execute("update public.profiles set plan = 'pro' where id = %s", (d["a"],))
+        assert cur.rowcount == 1
+        cur.execute("select plan from public.profiles where id = %s", (d["a"],))
+        assert cur.fetchone()[0] == "pro"
+    # As() hace rollback: la fila queda como estaba
+    with conn.cursor() as c:
+        c.execute("select plan from public.profiles where id = %s", (d["a"],))
+        assert c.fetchone()[0] != "pro"
+
+
+def test_service_role_can_access_jobs(env):
+    conn, _ = env
+    with As(conn, "service_role") as cur:
+        cur.execute("select count(*) from public.jobs")
+        assert cur.fetchone()[0] >= 0
+        cur.execute("insert into public.jobs (kind) values ('rls_0018_probe')")
+        assert cur.rowcount == 1
+        cur.execute("update public.jobs set status = 'running' where kind = 'rls_0018_probe'")
+        assert cur.rowcount == 1
+
+
+@pytest.mark.parametrize("table", ANON_NO_SELECT)
+def test_anon_has_no_select_grant(env, table):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute(
+            """select 1 from information_schema.role_table_grants
+               where table_schema = 'public' and table_name = %s
+                 and grantee = 'anon' and privilege_type = 'SELECT'""",
+            (table,),
+        )
+        assert c.fetchall() == []
+        c.execute(
+            """select 1 from information_schema.column_privileges
+               where table_schema = 'public' and table_name = %s
+                 and grantee = 'anon' and privilege_type = 'SELECT'""",
+            (table,),
+        )
+        assert c.fetchall() == []
+
+
+@pytest.mark.parametrize("table", ANON_NO_SELECT)
+def test_anon_select_denied(env, table):
+    conn, _ = env
+    _denied(conn, "anon", None, f"select 1 from public.{table} limit 1")
+
+
+def test_plan_limits_still_public_for_anon(env):
+    conn, _ = env
+    with As(conn, "anon") as cur:
+        cur.execute("select count(*) from public.plan_limits")
