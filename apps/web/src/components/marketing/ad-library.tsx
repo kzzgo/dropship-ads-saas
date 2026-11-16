@@ -12,7 +12,7 @@ type Ind = "all" | Ad["industry"];
 type Perf = "top" | "scaling" | "new";
 
 const selectCls =
-  "h-[34px] appearance-none rounded-[5px] border border-border bg-white/[0.02] pr-8 pl-3 text-[0.8125rem] text-foreground outline-none transition-colors duration-200 hover:border-white/30 focus-visible:border-[var(--lime)] [&>option]:bg-[#101010]";
+  "h-[34px] appearance-none rounded-[5px] border border-border bg-white/[0.02] pr-8 pl-3 text-[0.8125rem] text-foreground outline-none transition-colors duration-200 hover:border-white/30 focus-visible:border-[var(--lime)] [&>option]:bg-[#030303]";
 
 function Chev() {
   return <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-1.5 -translate-y-[65%] rotate-45 border-r border-b border-muted-foreground" />;
@@ -30,8 +30,8 @@ function Metrics({ ad }: { ad: Ad }) {
 
 function AdCard({ ad }: { ad: Ad }) {
   return (
-    <figure className="group/ad rounded-[5px] bg-[#0d0d0d] p-[3px] pb-2.5">
-      <div className="relative aspect-[191/247] overflow-hidden rounded-[4px] border border-border bg-[#101010] transition-[border-color] duration-300 group-hover/ad:border-white/30">
+    <figure className="group/ad rounded-[5px] bg-[#030303] p-[3px] pb-2.5">
+      <div className="relative aspect-[191/247] overflow-hidden rounded-[4px] border border-border bg-[#030303] transition-[border-color] duration-300 group-hover/ad:border-white/30">
         <Image
           src={ad.src}
           alt={ad.alt}
@@ -40,7 +40,7 @@ function AdCard({ ad }: { ad: Ad }) {
           className="object-cover transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover/ad:scale-[1.03]"
         />
         {ad.tag ? (
-          <span className="absolute top-2 left-2 rounded-[3px] bg-[var(--lime)] px-1.5 py-[3px] text-[0.5625rem] leading-none font-medium text-[#080808]">{ad.tag}</span>
+          <span className="absolute top-2 left-2 rounded-[3px] bg-[var(--lime)] px-1.5 py-[3px] text-[0.5625rem] leading-none font-medium text-[#000000]">{ad.tag}</span>
         ) : null}
         {ad.play === "corner" ? (
           <span className="absolute right-2 bottom-2 grid size-5 place-items-center rounded-[3px] bg-black/65" role="img" aria-label="Video ad">

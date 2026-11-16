@@ -2,12 +2,12 @@ import Link from "next/link";
 import { BRAND_NAME } from "@/lib/brand";
 
 const YEAR = 2026; // fijo: new Date() rompe el prerender (Next 16)
-const link = "transition-colors duration-200 hover:text-[#F5F5F5]";
+const link = "transition-colors duration-200 hover:text-white";
 
 /** Footer mínimo de marketing (landing y páginas legales): separador fino, texto pequeño, sin lima. */
 export function SiteFooter() {
   return (
-    <footer className="border-t border-[rgba(255,255,255,0.12)] text-[0.75rem] font-light text-[#929292]">
+    <footer className="border-t border-[rgba(255,255,255,0.12)] text-[0.75rem] font-light text-white/60">
       <div className="mx-auto flex w-(--ws-frame) flex-wrap items-baseline justify-between gap-x-8 gap-y-3 py-6">
         <p>© {YEAR} {BRAND_NAME}</p>
         <nav aria-label="Footer" className="flex gap-6">

@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
  * y sin reduced-motion). Son enlaces (`Link`/`a`), no `button`.
  */
 const base =
-  "ws-btn group/btn relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden px-5 text-[0.8125rem] font-medium tracking-[-0.005em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#080808]";
+  "ws-btn group/btn relative inline-flex h-11 items-center justify-center gap-2 overflow-hidden px-5 text-[0.8125rem] font-medium tracking-[-0.005em] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#000000]";
 
 export function LimeLink({
   href,
@@ -26,7 +26,7 @@ export function LimeLink({
     <MagneticRoot asChild magnetic>
       <Link
         href={href}
-        className={cn(base, "ws-btn--lime bg-[var(--lime)] text-[#080808]", size === "lg" && "h-14 px-8 text-base", className)}
+        className={cn(base, "ws-btn--lime bg-[var(--lime)] text-[#000000]", size === "lg" && "h-14 px-8 text-base", className)}
       >
         <span className="relative z-10">{children}</span>
         <ArrowRight className="relative z-10 size-3.5 transition-transform duration-300 group-hover/btn:translate-x-0.5" aria-hidden />

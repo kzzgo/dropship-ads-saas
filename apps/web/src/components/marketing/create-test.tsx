@@ -46,7 +46,7 @@ export function CreateTestStudio() {
 
   return (
     <div>
-      <div className="grid rounded-[7px] border border-border bg-[#0d0d0d] lg:grid-cols-[minmax(0,209fr)_minmax(0,374fr)]">
+      <div className="grid rounded-[7px] border border-border bg-[#030303] lg:grid-cols-[minmax(0,209fr)_minmax(0,374fr)]">
         <div className="border-b border-border lg:border-r lg:border-b-0">
           <div className="p-4 pb-4">
             <span className="text-[0.8125rem]">Generate variations</span>
@@ -56,14 +56,14 @@ export function CreateTestStudio() {
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 rows={3}
-                className="h-[91px] w-full resize-none rounded-[4px] border border-border bg-[#0a0a0a] p-3 text-[0.72rem] leading-[1.55] text-muted-foreground outline-none transition-colors duration-200 focus-visible:border-[var(--lime)]"
+                className="h-[91px] w-full resize-none rounded-[4px] border border-border bg-[#030303] p-3 text-[0.72rem] leading-[1.55] text-muted-foreground outline-none transition-colors duration-200 focus-visible:border-[var(--lime)]"
               />
             </label>
             <button
               type="button"
               onClick={generate}
               disabled={busy}
-              className="ws-btn ws-btn--lime relative mt-3 inline-flex h-[31px] items-center gap-2 overflow-hidden rounded-[4px] bg-[var(--lime)] px-3.5 text-[0.72rem] font-medium text-[#080808] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#0d0d0d] disabled:opacity-60"
+              className="ws-btn ws-btn--lime relative mt-3 inline-flex h-[31px] items-center gap-2 overflow-hidden rounded-[4px] bg-[var(--lime)] px-3.5 text-[0.72rem] font-medium text-[#000000] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030303] disabled:opacity-60"
             >
               <span className="relative z-10 inline-flex items-center gap-2">
                 {busy ? "Generating" : "Generate"}
@@ -88,7 +88,7 @@ export function CreateTestStudio() {
                   >
                     <Image src={vr.src} alt="" fill sizes="80px" className="object-cover" />
                     {phase === "winner" && i === 0 ? (
-                      <span className="absolute top-1 left-1 rounded-[2px] bg-[var(--lime)] px-1 py-px text-[0.5rem] font-medium text-[#080808]">Winner</span>
+                      <span className="absolute top-1 left-1 rounded-[2px] bg-[var(--lime)] px-1 py-px text-[0.5rem] font-medium text-[#000000]">Winner</span>
                     ) : null}
                   </m.button>
                 </li>
@@ -124,7 +124,7 @@ export function CreateTestStudio() {
                 ["Spend", v.spend, v.spendS],
               ] as const
             ).map(([k, val, s]) => (
-              <Rise key={k} y={12} className="relative flex-1 rounded-[4px] bg-[#0a0a0a] px-3 py-2.5">
+              <Rise key={k} y={12} className="relative flex-1 rounded-[4px] bg-[#030303] px-3 py-2.5">
                 <div className="text-[0.6875rem] text-muted-foreground">{k}</div>
                 <div className="mt-1.5 text-[1.375rem] leading-none font-light tracking-[-0.02em] tabular-nums">{val}</div>
                 <div className="absolute right-3 bottom-3 h-[26px] w-[56px]">

@@ -1,23 +1,38 @@
-/* Landing Catchr (brief de k, 16 nov 2026). Solo lo que Tailwind no cubre. La paleta se limita a .ws-landing
-   (la app no cambia): #080808 / #101010 / #F5F5F5 / #929292 / borde rgba(255,255,255,.12) / lima #C8FF45. */
+/* Landing Catchr (dirección cinematográfica de k, 16 nov 2026). CERO GRIS: solo #000000, #030303, #FFFFFF y lima
+   #C8FF45. Texto secundario = blanco con opacidad; bordes = blanco casi invisible. Los tokens viven en .ws-landing
+   (la app conserva su paleta). */
 .ws-landing {
+  --ws-black: #000000;
+  --ws-black-2: #030303;
+  --ws-white: #FFFFFF;
   --lime: #C8FF45;
-  --background: #080808;
-  --foreground: #F5F5F5;
-  --muted-foreground: #929292;
-  --border: rgba(255, 255, 255, 0.12);
+  --background: #000000;
+  --card: #030303;
+  --popover: #030303;
+  --secondary: #030303;
+  --muted: #030303;
+  --accent: #030303;
+  --foreground: #FFFFFF;
+  --card-foreground: #FFFFFF;
+  --muted-foreground: rgba(255, 255, 255, 0.6);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.1);
   --ring: #C8FF45;
+  background: #000000;
   font-weight: 300;
   letter-spacing: -0.01em;
   -webkit-font-smoothing: antialiased;
 }
-html:has(.ws-landing) { background: #080808; }
+html:has(.ws-landing) { background: #000000; }
 @media (prefers-reduced-motion: no-preference) {
-  html:has(.ws-landing) { scroll-behavior: smooth; }
+  html:has(.ws-landing):not(.lenis) { scroll-behavior: smooth; }
 }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 /* Nav: fade de entrada 500 ms; borde inferior aparece con el scroll no hace falta (siempre fino). */
-.ws-nav { animation: ws-fade 500ms cubic-bezier(0.22, 1, 0.36, 1) both; border-bottom-color: rgba(255,255,255,0.06); }
+.ws-nav { animation: ws-fade 500ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both; border-bottom-color: transparent; }
 @keyframes ws-fade { from { opacity: 0; } to { opacity: 1; } }
 .ws-navlink { position: relative; padding-block: 4px; transition: color 250ms cubic-bezier(0.22, 1, 0.36, 1); }
 .ws-navlink::after {
@@ -32,7 +47,7 @@ html:has(.ws-landing) { background: #080808; }
   content: ""; position: absolute; inset: 0; transform: translateY(101%);
   transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.ws-btn--lime::before { background: #E4FF9A; }
+.ws-btn--lime::before { background: #FFFFFF; }
 .ws-btn--ghost::before { background: rgba(255, 255, 255, 0.08); }
 .ws-btn:hover::before, .ws-btn:focus-visible::before { transform: translateY(0); }
 .ws-btn--ghost:hover { border-color: rgba(255, 255, 255, 0.32); }
@@ -44,3 +59,13 @@ html:has(.ws-landing) { background: #080808; }
   .ws-nav { animation: none; }
   .ws-btn::before { transition: none; }
 }
+
+/* Hero Convergence: antes de que GSAP arme la escena los elementos [data-h] están ocultos; si el JS no llega, un
+   respaldo CSS los muestra a los 4 s. Con reduced-motion: todo visible desde el SSR, sin animación. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-hero:not(.is-live) [data-h] { opacity: 0; animation: ws-failsafe 1ms 4s forwards; }
+  .ws-hero:not(.is-live) [data-hl] { transform: translateY(105%); animation: ws-failsafe-y 1ms 4s forwards; }
+  .ws-hero:not(.is-live) .ws-stage { opacity: 0; animation: ws-failsafe 1ms 4s forwards; }
+}
+@keyframes ws-failsafe { to { opacity: 1; } }
+@keyframes ws-failsafe-y { to { opacity: 1; transform: none; } }

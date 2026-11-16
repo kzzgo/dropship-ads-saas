@@ -14,20 +14,20 @@ const RANGES: { id: Range; label: string }[] = [
   { id: "90d", label: "Last 90 days" },
 ];
 
-const panel = "rounded-[5px] border border-border bg-[#0a0a0a]";
+const panel = "rounded-[5px] border border-border bg-[#030303]";
 
 export function IntelligenceDashboard() {
   const [range, setRange] = useState<Range>("30d");
 
   return (
     <div>
-      <div className="rounded-[7px] border border-border bg-[#0d0d0d] p-3.5" role="group" aria-label="Intelligence dashboard (illustrative data)">
+      <div className="rounded-[7px] border border-border bg-[#030303] p-3.5" role="group" aria-label="Intelligence dashboard (illustrative data)">
         <label className="relative inline-block">
           <span className="sr-only">Date range</span>
           <select
             value={range}
             onChange={(e) => setRange(e.target.value as Range)}
-            className="h-[31px] appearance-none rounded-[5px] border border-border bg-transparent pr-8 pl-3 text-[0.75rem] text-muted-foreground outline-none transition-colors duration-200 hover:border-white/30 focus-visible:border-[var(--lime)] [&>option]:bg-[#101010]"
+            className="h-[31px] appearance-none rounded-[5px] border border-border bg-transparent pr-8 pl-3 text-[0.75rem] text-muted-foreground outline-none transition-colors duration-200 hover:border-white/30 focus-visible:border-[var(--lime)] [&>option]:bg-[#030303]"
           >
             {RANGES.map((r) => (
               <option key={r.id} value={r.id}>{r.label}</option>
@@ -66,14 +66,14 @@ export function IntelligenceDashboard() {
           <div className="text-[0.8125rem] text-foreground">Key Metrics</div>
           <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-[1fr_1fr_1fr_0.7fr]">
             {KPIS.map((k) => (
-              <div key={k.key} className="rounded-[5px] border border-border bg-[#0a0a0a] px-3.5 py-3">
+              <div key={k.key} className="rounded-[5px] border border-border bg-[#030303] px-3.5 py-3">
                 <div className="text-[1.625rem] leading-none font-light tracking-[-0.02em] tabular-nums">{k.value}</div>
                 <div className="mt-2 text-[0.75rem] text-muted-foreground">
                   {k.key} <span className="ml-1 text-[var(--lime)]">{k.up ? "↑" : "↓"} {k.delta}</span>
                 </div>
               </div>
             ))}
-            <div className="rounded-[5px] border border-border bg-[#0a0a0a] p-3">
+            <div className="rounded-[5px] border border-border bg-[#030303] p-3">
               <Bars data={ROAS_BARS} label="ROAS trend bars, illustrative data" className="h-full min-h-[46px]" />
             </div>
           </div>

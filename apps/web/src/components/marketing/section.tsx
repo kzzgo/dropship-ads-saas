@@ -32,7 +32,7 @@ export function Section({
             lines={lines}
             className="mt-5 text-[clamp(2.5rem,5.1vw,4.55rem)] leading-[0.98] font-light tracking-[-0.045em] lg:w-[calc(100%+2.5rem)] lg:whitespace-nowrap"
           />
-          <Rise delay={0.15} className="mt-7 text-[1.25rem] leading-[1.35] font-normal text-[#9a9a9a] lg:whitespace-nowrap">
+          <Rise delay={0.15} className="mt-7 text-[1.25rem] leading-[1.35] font-normal text-white/60 lg:whitespace-nowrap">
             {body}
           </Rise>
           {link ? <Rise delay={0.25}>{link}</Rise> : null}
@@ -45,5 +45,5 @@ export function Section({
 
 /** Nota discreta bajo cada dashboard/mockup (sustituye a la insignia dentro de la UI). */
 export function Illustrative() {
-  return <p className="mt-2.5 text-[0.6875rem] leading-none text-[#8a8a8a]">Illustrative data</p>;
+  return <p className="mt-2.5 text-[0.6875rem] leading-none text-white/45">Illustrative data</p>;
 }
