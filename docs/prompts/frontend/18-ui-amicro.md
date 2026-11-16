@@ -27,7 +27,7 @@ Partimos de la UI que hay **en main**, no del rediseño v4.
 - El registro shadcn documentado es `"@amicro": "https://amicro.vercel.app/r/{name}.json"`. **Ojo: amicro.dev y amicro.vercel.app devuelven 429 (challenge de Vercel) a clientes no browser.** No dependas de esa URL en CI ni en el CLI. Fallback que sí funciona:
 
   ```bash
-  npx shadcn@latest add https://raw.githubusercontent.com/Subhan-code/Amicro--Micro-transitions-/main/public/r/<nombre>.json
+  npx shadcn@latest add https://raw.githubusercontent.com/Subhan-code/Amicro--Micro-transitions-/73a6d5c2b28b30ad6f6d98550bb6175cbf51132b/public/r/<nombre>.json
   ```
 
   También vale el path `registry/ui/<nombre>.json` del mismo repo. Añade igual el namespace en `apps/web/components.json` por si el CLI de shadcn ya confía en `@amicro` (PR shadcn-ui/ui#11273, julio 2026). Prueba `npx shadcn@latest add @amicro/<nombre>` y, si falla por 429 o red, usa el raw de GitHub.
