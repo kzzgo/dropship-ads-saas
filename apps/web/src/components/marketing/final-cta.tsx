@@ -2,24 +2,22 @@ import { TextReveal } from "@/components/amicro/text-reveal";
 import { LimeLink } from "./cta";
 import { Rise } from "./rise";
 
-/** 5.º bloque. Pricing (ancla del nav) = una línea mínima; precios del producto: Starter 49 $/mes, Pro 499 $/mes (USD). */
+/**
+ * Cierre compacto (no sale en la referencia): mismo lenguaje que las secciones (separador fino, titular ligero,
+ * botón lima). Pricing (ancla del nav) integrado y discreto bajo el botón: Starter $49/mo, Pro $499/mo, USD.
+ */
 export function FinalCta() {
   return (
-    <section className="border-t border-border">
-      <div className="mx-auto w-(--ws-frame) py-[clamp(5rem,12vw,10rem)]">
+    <section id="pricing" className="scroll-mt-16 border-t border-border">
+      <div className="mx-auto grid w-(--ws-frame) items-center gap-x-10 gap-y-8 py-14 md:grid-cols-[minmax(0,1fr)_auto] lg:py-[60px]">
         <TextReveal
           lines={["Stop guessing.", "Start catching winners."]}
-          className="text-[clamp(2.5rem,7.2vw,6.5rem)] leading-[1] font-light tracking-[-0.045em]"
+          className="text-[clamp(2.25rem,4.9vw,4.375rem)] leading-[0.98] font-light tracking-[-0.04em]"
         />
-        <Rise delay={0.15} className="mt-8 max-w-[28rem] text-[clamp(1rem,1.3vw,1.2rem)] leading-[1.55] text-muted-foreground">
-          <p>Everything you need to discover, create and test ads that perform.</p>
-        </Rise>
-        <Rise delay={0.25} className="mt-10">
+        <Rise delay={0.15} className="md:justify-self-end">
           <LimeLink href="/login" size="lg">Start catching winners</LimeLink>
-        </Rise>
-        <Rise delay={0.35} className="mt-24 border-t border-border pt-5 text-[0.75rem] text-muted-foreground">
-          <p id="pricing" className="scroll-mt-24">
-            Pricing — <span className="text-foreground">Starter $49/mo</span> · <span className="text-foreground">Pro $499/mo</span> · USD
+          <p className="mt-3 text-[0.75rem] text-muted-foreground">
+            Starter $49/mo · Pro $499/mo · USD
           </p>
         </Rise>
       </div>

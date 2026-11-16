@@ -49,7 +49,7 @@ export default function LandingPage() {
           id="intelligence"
           label="Intelligence"
           lines={["Your market.", "In focus."]}
-          body="Track your store's performance, monitor competitors and spot trends before they peak."
+          body={<>Track your store&apos;s performance,<br />monitor competitors and spot trends<br />before they peak.</>}
           link={<TextLink href="/login">Explore intelligence</TextLink>}
         >
           <IntelligenceDashboard />
@@ -57,8 +57,8 @@ export default function LandingPage() {
         <Section
           id="ad-library"
           label="Ad Library"
-          lines={["See what's", "already working."]}
-          body="Browse winning ads — static and video — and filter by performance, format or industry."
+          lines={["See what’s", "already working."]}
+          body={<>Browse thousands of winning ads — static<br />and video — and filter by performance,<br />format or industry.</>}
           link={<TextLink href="/login">Explore ad library</TextLink>}
         >
           <AdLibraryExplorer />
@@ -67,8 +67,8 @@ export default function LandingPage() {
           id="create-test"
           label="Create & Test"
           lines={["From insight", "to iteration."]}
-          body="Generate ad variations, test new concepts and find what performs best — faster."
-          link={<div className="mt-8"><LimeLink href="/login">Start catching winners</LimeLink></div>}
+          body={<>Generate ad variations, test new concepts<br />and find what performs best — faster.</>}
+          link={<div className="mt-8"><LimeLink href="/login" className="md:h-12 md:text-[0.9375rem] !rounded-md">Start catching winners</LimeLink></div>}
         >
           <CreateTestStudio />
         </Section>

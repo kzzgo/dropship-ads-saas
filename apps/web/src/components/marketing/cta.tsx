@@ -46,7 +46,7 @@ export function GhostLink({ href, children, className, play = false }: { href: s
 
 export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
   return (
-    <a href={href} className="group/tl mt-8 inline-flex items-center gap-2 text-[0.875rem] text-[var(--lime)]">
+    <a href={href} className="group/tl mt-8 inline-flex items-center gap-2 text-[0.9688rem] text-[var(--lime)]">
       <span className="border-b border-transparent pb-px transition-[border-color] duration-300 group-hover/tl:border-[var(--lime)]">{children}</span>
       <ArrowRight className="size-3.5 transition-transform duration-300 group-hover/tl:translate-x-1" aria-hidden />
     </a>
