@@ -15,6 +15,7 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 ## Fotos de la landing (antes de producción)
 
 - [ ] Revisar a mano las fotos de la landing (`apps/web/public/landing/` y `apps/web/public/landing/CREDITS.md`): sin marcas visibles, sin caras reconocibles junto a cifras o empresas ficticias, y confirmar que ninguna es Unsplash+.
+- [x] Licencia de GSAP revisada: OK. La GSAP Standard License vigente (gsap.com/licensing, en vigor desde 30/04/2025, mod. 30/05/2025) permite uso comercial gratis, plugins incluidos; solo prohíbe construir un editor visual de animación que compita con Webflow, y Catchr no lo es. Decisión de k (vía K2 Jr., 16/11/2026): mantener GSAP.
 
 ## Variables de entorno
 - [ ] `LOG_HASH_SALT` definida en producción (obligatoria desde #39: sin ella las rutas autenticadas devuelven 500). Ver `apps/web/.env.example`.
