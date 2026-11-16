@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { MailCheck } from "lucide-react";
 import { toast } from "sonner";
@@ -249,15 +250,13 @@ export function LoginForm() {
       )}
       <p className="text-xs text-muted-foreground">
         Al continuar aceptas los{" "}
-        {/* INTEGRATION(legal): URL real de Términos */}
-        <a href="#" className="underline underline-offset-2">
+        <Link href="/terms" className="underline underline-offset-2">
           Términos
-        </a>{" "}
+        </Link>{" "}
         y la{" "}
-        {/* INTEGRATION(legal): URL real de Privacidad */}
-        <a href="#" className="underline underline-offset-2">
+        <Link href="/privacy" className="underline underline-offset-2">
           Privacidad
-        </a>
+        </Link>
       </p>
     </div>
   );

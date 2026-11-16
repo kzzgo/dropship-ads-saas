@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BRAND_NAME, BRAND_SUPPORT_EMAIL } from "@/lib/brand";
+import { BRAND_NAME } from "@/lib/brand";
 
 const YEAR = 2026; // fijo: new Date() rompe el prerender (Next 16)
 const link = "transition-colors duration-200 hover:text-[#F5F5F5]";
@@ -13,7 +13,6 @@ export function SiteFooter() {
         <nav aria-label="Footer" className="flex gap-6">
           <Link className={link} href="/privacy">Privacy</Link>
           <Link className={link} href="/terms">Terms</Link>
-          <a className={link} href={`mailto:${BRAND_SUPPORT_EMAIL}`}>Support</a>
         </nav>
       </div>
     </footer>

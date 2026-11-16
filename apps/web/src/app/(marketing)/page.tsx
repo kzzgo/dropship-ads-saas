@@ -58,7 +58,7 @@ export default function LandingPage() {
           id="ad-library"
           label="Ad Library"
           lines={["See what's", "already working."]}
-          body="Browse thousands of winning ads — static and video — and filter by performance, format or industry."
+          body="Browse winning ads — static and video — and filter by performance, format or industry."
           link={<TextLink href="/login">Explore ad library</TextLink>}
         >
           <AdLibraryExplorer />
