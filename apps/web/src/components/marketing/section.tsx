@@ -22,7 +22,7 @@ export function Section({
 }) {
   return (
     <section id={id} className="scroll-mt-16 border-t border-border">
-      <div className="mx-auto grid w-(--ws-frame) gap-x-8 gap-y-12 py-[clamp(4.5rem,9vw,8rem)] lg:grid-cols-12">
+      <div className="mx-auto grid w-(--ws-frame) gap-x-8 gap-y-12 pt-14 pb-14 md:pt-[2.6rem] md:pb-[3.125rem] lg:grid-cols-12">
         <div className="lg:col-span-4 lg:pr-6">
           <Rise y={16}>
             <span className="text-[0.6875rem] tracking-[0.22em] text-muted-foreground uppercase">{label}</span>
