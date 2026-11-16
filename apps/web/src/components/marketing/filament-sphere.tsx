@@ -1,0 +1,239 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+
+/**
+ * Esfera 3D abstracta de filamentos luminosos (canvas 2D, sin dependencias):
+ * - Filamentos = círculos máximos que convergen en dos polos (el "pellizco" lima, como en la referencia)
+ *   + círculos pequeños en ejes aleatorios (red fina) + silueta tenue.
+ * - Rotación lenta, flotación sutil, parallax con el ratón (suavizado) y luz que respira con dos senos
+ *   de periodo incomensurable (sin loop evidente).
+ * - Pausa fuera de viewport / pestaña oculta. `prefers-reduced-motion`: un único frame estático.
+ * Decorativa (`aria-hidden`); nunca interactiva.
+ */
+type V3 = [number, number, number];
+type Filament = { pts: V3[]; w: number };
+
+function rng(seed: number) {
+  let s = seed >>> 0;
+  return () => ((s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+function build(): Filament[] {
+  const r = rng(7);
+  const out: Filament[] = [];
+  const SEG = 72;
+  // Máximos que pasan por los polos ±X (pellizco): giran alrededor del eje X.
+  const N_POLE = 54;
+  for (let i = 0; i < N_POLE; i++) {
+    const phi = (i / N_POLE) * Math.PI;
+    const tilt = 0.28; // inclina el haz para que el pellizco quede casi en el ecuador
+    const pts: V3[] = [];
+    for (let k = 0; k <= SEG; k++) {
+      const t = (k / SEG) * Math.PI * 2;
+      const x = Math.cos(t);
+      const y = Math.sin(t) * Math.cos(phi);
+      const z = Math.sin(t) * Math.sin(phi);
+      pts.push([x, y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)]);
+    }
+    out.push({ pts, w: 0.6 });
+  }
+  // Círculos pequeños / máximos en ejes aleatorios (red).
+  for (let i = 0; i < 64; i++) {
+    let ax: V3 = [r() * 2 - 1, r() * 2 - 1, r() * 2 - 1];
+    const n = Math.hypot(...ax) || 1;
+    ax = [ax[0] / n, ax[1] / n, ax[2] / n];
+    const h = (r() * 2 - 1) * 0.85; // altura del círculo sobre el eje
+    const rad = Math.sqrt(1 - h * h);
+    // base ortonormal u,v ⟂ ax
+    const ref: V3 = Math.abs(ax[0]) < 0.9 ? [1, 0, 0] : [0, 1, 0];
+    let u: V3 = [ax[1] * ref[2] - ax[2] * ref[1], ax[2] * ref[0] - ax[0] * ref[2], ax[0] * ref[1] - ax[1] * ref[0]];
+    const un = Math.hypot(...u);
+    u = [u[0] / un, u[1] / un, u[2] / un];
+    const v: V3 = [ax[1] * u[2] - ax[2] * u[1], ax[2] * u[0] - ax[0] * u[2], ax[0] * u[1] - ax[1] * u[0]];
+    const pts: V3[] = [];
+    for (let k = 0; k <= SEG; k++) {
+      const t = (k / SEG) * Math.PI * 2;
+      const c = Math.cos(t) * rad;
+      const s = Math.sin(t) * rad;
+      pts.push([ax[0] * h + u[0] * c + v[0] * s, ax[1] * h + u[1] * c + v[1] * s, ax[2] * h + u[2] * c + v[2] * s]);
+    }
+    out.push({ pts, w: 0.45 });
+  }
+  return out;
+}
+
+export function FilamentSphere({ className }: { className?: string }) {
+  const wrap = useRef<HTMLDivElement>(null);
+  const cv = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const el = wrap.current;
+    const canvas = cv.current;
+    if (!el || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const fil = build();
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let raf = 0;
+    let visible = true;
+    const t0 = performance.now();
+    const yaw = -Math.PI / 2 + 0.4;
+    const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+
+    const resize = () => {
+      const r = el.getBoundingClientRect();
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = Math.max(1, Math.round(r.width));
+      h = Math.max(1, Math.round(r.height));
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      draw(performance.now());
+    };
+
+    const draw = (now: number) => {
+      const t = (now - t0) / 1000;
+      const still = reduce.matches;
+      if (!still) {
+        mouse.x += (mouse.tx - mouse.x) * 0.04;
+        mouse.y += (mouse.ty - mouse.y) * 0.04;
+      }
+      // El eje del pellizco (±X) mira casi al espectador; la esfera gira sobre ese eje (spin) y respira en yaw.
+      const spin = still ? 0.4 : t * 0.055;
+      const ry = yaw + (still ? 0 : Math.sin(t * 0.09) * 0.12) + mouse.x * 0.35;
+      const cs = Math.cos(spin), sn = Math.sin(spin);
+      const rx = -0.32 + (still ? 0 : Math.sin(t * 0.13) * 0.04) + mouse.y * 0.25;
+      const float = still ? 0 : Math.sin(t * 0.45) * 0.012;
+      // luz: dos senos incomensurables (sin periodo evidente), amplitud mínima
+      const light = still ? 1 : 0.88 + 0.07 * Math.sin(t * 0.31) + 0.05 * Math.sin(t * 0.173 + 1.3);
+
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, w, h);
+      const R = Math.min(w, h) * 0.46;
+      const cx = w / 2 + mouse.x * R * 0.05;
+      const cy = h / 2 + (float + mouse.y * 0.03) * R;
+      ctx.globalCompositeOperation = "lighter";
+      ctx.lineCap = "round";
+
+      const cyw = Math.cos(ry), syw = Math.sin(ry), cxr = Math.cos(rx), sxr = Math.sin(rx);
+
+      // halo lima muy sutil en el pellizco (polo +X/-X proyectados)
+      for (const sgn of [1, -1]) {
+        const px = sgn * 1, py = 0, pz = 0;
+        const x1 = px * cyw + pz * syw, z1 = -px * syw + pz * cyw;
+        const y2 = py * cxr - z1 * sxr, z2 = py * sxr + z1 * cxr;
+        if (z2 > -0.2) {
+          const g = ctx.createRadialGradient(cx + x1 * R, cy + y2 * R, 0, cx + x1 * R, cy + y2 * R, R * 0.35);
+          g.addColorStop(0, `rgba(200,255,69,${0.22 * light})`);
+          g.addColorStop(1, "rgba(200,255,69,0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(0, 0, w, h);
+        }
+      }
+
+      for (const f of fil) {
+        let prev: [number, number, number, number] | null = null;
+        for (const [x0, y0, z0] of f.pts) {
+          const ys = y0 * cs - z0 * sn;
+          const zs = y0 * sn + z0 * cs;
+          const x1 = x0 * cyw + zs * syw;
+          const z1 = -x0 * syw + zs * cyw;
+          const y2 = ys * cxr - z1 * sxr;
+          const z2 = ys * sxr + z1 * cxr;
+          const persp = 1 / (1 - z2 * 0.18);
+          const sx = cx + x1 * R * persp;
+          const sy = cy + y2 * R * persp;
+          // cercanía al eje X (pellizco): 1 en los polos, 0 en el ecuador de la esfera
+          const pole = Math.pow(Math.abs(x0), 6);
+          if (prev) {
+            const depth = (z2 + 1) / 2; // 0 atrás … 1 delante
+            const a = (0.05 + 0.5 * depth * depth) * light * f.w;
+            const lime = pole * (0.35 + 0.65 * depth);
+            ctx.strokeStyle = lime > 0.08
+              ? `rgba(${Math.round(235 - 35 * lime)},255,${Math.round(235 - 166 * lime)},${Math.min(1, a + lime * 0.5 * light)})`
+              : `rgba(235,240,235,${a})`;
+            ctx.lineWidth = 0.6 + depth * 0.45;
+            ctx.beginPath();
+            ctx.moveTo(prev[0], prev[1]);
+            ctx.lineTo(sx, sy);
+            ctx.stroke();
+          }
+          prev = [sx, sy, z2, 0];
+        }
+      }
+
+      // silueta tenue + brillo del núcleo (lente lima)
+      ctx.globalCompositeOperation = "source-over";
+      ctx.strokeStyle = "rgba(255,255,255,0.07)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.arc(cx, cy, R, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.globalCompositeOperation = "lighter";
+      const lx = cx + (cyw) * R, ly = cy + (-(-syw) * sxr) * R; // polo +X proyectado
+      const core = ctx.createRadialGradient(lx, ly, 0, lx, ly, R * 0.5);
+      core.addColorStop(0, `rgba(215,255,120,${0.35 * light})`);
+      core.addColorStop(0.25, `rgba(200,255,69,${0.09 * light})`);
+      core.addColorStop(1, "rgba(200,255,69,0)");
+      ctx.save();
+      ctx.translate(lx, ly);
+      ctx.scale(1.5, 0.07); // lente horizontal estrecha, como el destello de la referencia
+      ctx.translate(-lx, -ly);
+      ctx.fillStyle = core;
+      ctx.fillRect(lx - R, ly - R, R * 2, R * 2);
+      ctx.restore();
+    };
+
+    const loop = (now: number) => {
+      raf = 0;
+      if (!visible || document.hidden || reduce.matches) return;
+      draw(now);
+      raf = requestAnimationFrame(loop);
+    };
+    const start = () => {
+      if (!raf && visible && !document.hidden && !reduce.matches) raf = requestAnimationFrame(loop);
+    };
+
+    const onMove = (e: PointerEvent) => {
+      if (!fine.matches || reduce.matches) return;
+      mouse.tx = (e.clientX / window.innerWidth - 0.5) * 2;
+      mouse.ty = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    const ro = new ResizeObserver(resize);
+    ro.observe(el);
+    const io = new IntersectionObserver(([en]) => {
+      visible = en.isIntersecting;
+      if (visible) start();
+    });
+    io.observe(el);
+    const onVis = () => start();
+    const onReduce = () => {
+      mouse.tx = mouse.ty = mouse.x = mouse.y = 0;
+      if (reduce.matches) draw(performance.now());
+      else start();
+    };
+    document.addEventListener("visibilitychange", onVis);
+    window.addEventListener("pointermove", onMove, { passive: true });
+    reduce.addEventListener("change", onReduce);
+    resize();
+    start();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      io.disconnect();
+      document.removeEventListener("visibilitychange", onVis);
+      window.removeEventListener("pointermove", onMove);
+      reduce.removeEventListener("change", onReduce);
+    };
+  }, []);
+
+  return (
+    <div ref={wrap} className={className} aria-hidden="true">
+      <canvas ref={cv} className="block size-full" />
+    </div>
+  );
+}

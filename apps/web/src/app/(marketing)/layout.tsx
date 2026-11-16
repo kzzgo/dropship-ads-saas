@@ -1,18 +1,17 @@
 import "./landing.css";
-import { Spotlight } from "@/components/amicro/spotlight";
+import { LandingMotion } from "@/components/marketing/motion";
 
-export default function MarketingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+/**
+ * Layout de marketing: paleta del brief (solo aquí; la app conserva la suya), grid de 12 columnas
+ * (`--ws-frame`), idioma `en`. Geist (ya cargado en el root) a pesos ligeros y tracking cerrado.
+ */
+export default function MarketingLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
-      className="ws-landing relative bg-background text-[clamp(1rem,1.05vw,1.125rem)] leading-[1.55] text-foreground [--ws-frame:min(1120px,calc(100%-2*clamp(1.25rem,5vw,4.5rem)))] [--ws-gutter:clamp(1.25rem,5vw,4.5rem)]"
+      lang="en"
+      className="ws-landing relative min-h-screen overflow-x-clip bg-[#080808] text-[#F5F5F5] [--ws-frame:min(1360px,calc(100%-2*clamp(1.25rem,4vw,4rem)))]"
     >
-      <div className="ws-grain" aria-hidden="true" />
-      <Spotlight />
-      {children}
+      <LandingMotion>{children}</LandingMotion>
     </div>
   );
 }
