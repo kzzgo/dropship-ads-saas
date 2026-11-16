@@ -40,16 +40,22 @@ export function TextReveal({
   return (
     <Tag className={className}>
       <span className="sr-only">{lines.join(" ")}</span>
-      <span aria-hidden className="block">
-        {lines.map((line, i) => (
-          <span key={i} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
-            {reduce ? (
+      {reduce ? (
+        <span aria-hidden className="block">
+          {lines.map((line, i) => (
+            <span key={i} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <span className={cn("block", lineClassName)}>{line}</span>
-            ) : (
+            </span>
+          ))}
+        </span>
+      ) : (
+        // El disparador vive en el contenedor (no en cada línea): una línea desplazada 105 % dentro de su máscara
+        // queda recortada y su propio observer nunca la vería entrar (bug: titular cortado).
+        <m.span aria-hidden className="block" initial="out" {...trigger}>
+          {lines.map((line, i) => (
+            <span key={i} className="block overflow-hidden pb-[0.08em] -mb-[0.08em]">
               <m.span
                 className={cn("ws-intro block", lineClassName)}
-                initial="out"
-                {...trigger}
                 variants={{
                   out: { y: "105%", opacity: 0, filter: "blur(6px)" },
                   in: {
@@ -62,10 +68,10 @@ export function TextReveal({
               >
                 {line}
               </m.span>
-            )}
-          </span>
-        ))}
-      </span>
+            </span>
+          ))}
+        </m.span>
+      )}
     </Tag>
   );
 }
