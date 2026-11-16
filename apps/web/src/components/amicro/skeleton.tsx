@@ -1,3 +1,4 @@
+/* Amicro (MIT) — https://github.com/Subhan-code/Amicro--Micro-transitions- @ 73a6d5c2b28b30ad6f6d98550bb6175cbf51132b */
 "use client";
 
 import { motion } from "motion/react";
