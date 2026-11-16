@@ -15,6 +15,8 @@ import { useReducedMotion } from "@/hooks/use-reduced-motion";
  */
 export type CoverFlowItem = { id: string; label: string; node: ReactNode; caption?: ReactNode };
 
+const FOCUS = "focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lime)]";
+
 export function CardCoverFlow({
   items,
   className = "",
@@ -33,7 +35,7 @@ export function CardCoverFlow({
 
   return (
     <div
-      className={`relative flex w-full flex-col items-center select-none ${className}`}
+      className={`relative flex w-full flex-col items-center select-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--lime)] ${className}`}
       role="group"
       aria-roledescription="carousel"
       aria-label="Ad spread"
@@ -68,6 +70,7 @@ export function CardCoverFlow({
               onClick={() => go(i)}
               aria-hidden={abs > 3 ? true : undefined}
               role="group"
+              aria-roledescription="slide"
               aria-label={`${item.label} (${i + 1} / ${items.length})${isActive ? ", selected" : ""}`}
             >
               <div className={isActive ? "" : "pointer-events-none brightness-75"}>{item.node}</div>
@@ -86,20 +89,25 @@ export function CardCoverFlow({
           onClick={() => go(active - 1)}
           disabled={active === 0}
           aria-label="Previous ad"
-          className="p-1 text-muted-foreground transition-colors duration-200 hover:text-foreground disabled:opacity-30"
+          className="inline-flex size-6 items-center justify-center text-muted-foreground transition-colors duration-200 hover:text-foreground disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lime)]"
         >
           <ChevronLeft className="size-3.5" />
         </button>
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center">
           {items.map((it, i) => (
             <button
               key={it.id}
               type="button"
               onClick={() => go(i)}
               aria-label={`Go to ${it.label}`}
-              aria-current={i === active}
-              className={`h-1 transition-all duration-300 ${i === active ? "w-5 bg-[var(--lime)]" : "w-1.5 bg-white/25 hover:bg-white/50"}`}
-            />
+              aria-current={i === active ? "true" : undefined}
+              className={`group/dot flex h-6 min-w-6 items-center justify-center ${FOCUS}`}
+            >
+              <span
+                aria-hidden
+                className={`block h-1 transition-all duration-300 ${i === active ? "w-5 bg-[var(--lime)]" : "w-1.5 bg-white/25 group-hover/dot:bg-white/50"}`}
+              />
+            </button>
           ))}
         </div>
         <button
@@ -107,7 +115,7 @@ export function CardCoverFlow({
           onClick={() => go(active + 1)}
           disabled={active === items.length - 1}
           aria-label="Next ad"
-          className="p-1 text-muted-foreground transition-colors duration-200 hover:text-foreground disabled:opacity-30"
+          className="inline-flex size-6 items-center justify-center text-muted-foreground transition-colors duration-200 hover:text-foreground disabled:opacity-30 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--lime)]"
         >
           <ChevronRight className="size-3.5" />
         </button>

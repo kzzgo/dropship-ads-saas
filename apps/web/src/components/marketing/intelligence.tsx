@@ -45,13 +45,12 @@ export function IntelligenceDashboard() {
           ))}
         </div>
         <div className="flex items-center gap-4">
-          <div role="tablist" aria-label="Scope" className="flex items-center gap-4 text-[0.6875rem]">
+          <div role="group" aria-label="Scope" className="flex items-center gap-4 text-[0.6875rem]">
             {SCOPES.map((s) => (
               <button
                 key={s.id}
-                role="tab"
                 type="button"
-                aria-selected={scope === s.id}
+                aria-pressed={scope === s.id}
                 onClick={() => setScope(s.id)}
                 className={`inline-flex items-center gap-1.5 transition-colors duration-200 ${scope === s.id ? "text-[var(--lime)]" : "text-muted-foreground hover:text-foreground"}`}
               >
