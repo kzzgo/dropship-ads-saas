@@ -1,4 +1,5 @@
 import "./landing.css";
+import { SiteFooter } from "@/components/marketing/site-footer";
 import { LandingMotion } from "@/components/marketing/motion";
 
 /**
@@ -12,6 +13,7 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       className="ws-landing relative min-h-screen overflow-x-clip bg-[#080808] text-[#F5F5F5] [--ws-frame:min(1360px,calc(100%-2*clamp(1.25rem,4vw,4rem)))]"
     >
       <LandingMotion>{children}</LandingMotion>
+      <SiteFooter />
     </div>
   );
 }
