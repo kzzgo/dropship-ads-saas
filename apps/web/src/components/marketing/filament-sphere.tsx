@@ -12,7 +12,24 @@ import { useEffect, useRef } from "react";
  * Decorativa (`aria-hidden`); nunca interactiva.
  */
 type V3 = [number, number, number];
-type Filament = { pts: V3[]; w: number };
+/** `pts`: x, y, z, pole (|x|^6) por punto, en un Float32Array plano. */
+type Filament = { pts: Float32Array; w: number };
+
+const LIME_LEVELS = 12;
+const GREY_RGB = "rgb(235,240,235)";
+const LIME_RGB = Array.from({ length: LIME_LEVELS + 1 }, (_, i) => {
+  const l = i / LIME_LEVELS;
+  return `rgb(${Math.round(235 - 35 * l)},255,${Math.round(235 - 166 * l)})`;
+});
+const FRAME_MS = 1000 / 40; // tope ~40 fps
+
+function pack(pts: V3[]): Float32Array {
+  const out = new Float32Array(pts.length * 4);
+  pts.forEach(([x, y, z], i) => {
+    out.set([x, y, z, Math.pow(Math.abs(x), 6)], i * 4);
+  });
+  return out;
+}
 
 function rng(seed: number) {
   let s = seed >>> 0;
@@ -22,7 +39,7 @@ function rng(seed: number) {
 function build(): Filament[] {
   const r = rng(7);
   const out: Filament[] = [];
-  const SEG = 72;
+  const SEG = 60;
   // Máximos que pasan por los polos ±X (pellizco): giran alrededor del eje X.
   const N_POLE = 54;
   for (let i = 0; i < N_POLE; i++) {
@@ -36,7 +53,7 @@ function build(): Filament[] {
       const z = Math.sin(t) * Math.sin(phi);
       pts.push([x, y * Math.cos(tilt) - z * Math.sin(tilt), y * Math.sin(tilt) + z * Math.cos(tilt)]);
     }
-    out.push({ pts, w: 0.6 });
+    out.push({ pts: pack(pts), w: 0.6 });
   }
   // Círculos pequeños / máximos en ejes aleatorios (red).
   for (let i = 0; i < 64; i++) {
@@ -58,7 +75,7 @@ function build(): Filament[] {
       const s = Math.sin(t) * rad;
       pts.push([ax[0] * h + u[0] * c + v[0] * s, ax[1] * h + u[1] * c + v[1] * s, ax[2] * h + u[2] * c + v[2] * s]);
     }
-    out.push({ pts, w: 0.45 });
+    out.push({ pts: pack(pts), w: 0.45 });
   }
   return out;
 }
@@ -135,9 +152,15 @@ export function FilamentSphere({ className }: { className?: string }) {
         }
       }
 
-      for (const f of fil) {
-        let prev: [number, number, number, number] | null = null;
-        for (const [x0, y0, z0] of f.pts) {
+      // Sin asignaciones por frame: colores precomputados (LIME_RGB), alfa vía globalAlpha y coords en buffers.
+      for (let fi = 0; fi < fil.length; fi++) {
+        const f = fil[fi];
+        const P = f.pts;
+        const n = P.length / 4; // x, y, z, pole por punto
+        let px0 = 0, py0 = 0;
+        for (let k = 0; k < n; k++) {
+          const o = k * 4;
+          const x0 = P[o], y0 = P[o + 1], z0 = P[o + 2];
           const ys = y0 * cs - z0 * sn;
           const zs = y0 * sn + z0 * cs;
           const x1 = x0 * cyw + zs * syw;
@@ -147,24 +170,28 @@ export function FilamentSphere({ className }: { className?: string }) {
           const persp = 1 / (1 - z2 * 0.18);
           const sx = cx + x1 * R * persp;
           const sy = cy + y2 * R * persp;
-          // cercanía al eje X (pellizco): 1 en los polos, 0 en el ecuador de la esfera
-          const pole = Math.pow(Math.abs(x0), 6);
-          if (prev) {
+          if (k > 0) {
             const depth = (z2 + 1) / 2; // 0 atrás … 1 delante
             const a = (0.05 + 0.5 * depth * depth) * light * f.w;
-            const lime = pole * (0.35 + 0.65 * depth);
-            ctx.strokeStyle = lime > 0.08
-              ? `rgba(${Math.round(235 - 35 * lime)},255,${Math.round(235 - 166 * lime)},${Math.min(1, a + lime * 0.5 * light)})`
-              : `rgba(235,240,235,${a})`;
+            const lime = P[o + 3] * (0.35 + 0.65 * depth); // cercanía al polo × profundidad
+            if (lime > 0.08) {
+              ctx.strokeStyle = LIME_RGB[Math.min(LIME_LEVELS, Math.round(lime * LIME_LEVELS))];
+              ctx.globalAlpha = Math.min(1, a + lime * 0.5 * light);
+            } else {
+              ctx.strokeStyle = GREY_RGB;
+              ctx.globalAlpha = a;
+            }
             ctx.lineWidth = 0.6 + depth * 0.45;
             ctx.beginPath();
-            ctx.moveTo(prev[0], prev[1]);
+            ctx.moveTo(px0, py0);
             ctx.lineTo(sx, sy);
             ctx.stroke();
           }
-          prev = [sx, sy, z2, 0];
+          px0 = sx;
+          py0 = sy;
         }
       }
+      ctx.globalAlpha = 1;
 
       // silueta tenue + brillo del núcleo (lente lima)
       ctx.globalCompositeOperation = "source-over";
@@ -188,10 +215,14 @@ export function FilamentSphere({ className }: { className?: string }) {
       ctx.restore();
     };
 
+    let last = 0;
     const loop = (now: number) => {
       raf = 0;
       if (!visible || document.hidden || reduce.matches) return;
-      draw(now);
+      if (now - last >= FRAME_MS - 1) {
+        last = now;
+        draw(now);
+      }
       raf = requestAnimationFrame(loop);
     };
     const start = () => {
