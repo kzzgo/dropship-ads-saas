@@ -1,66 +1,60 @@
 import { ArrowDown } from "lucide-react";
-import { TextReveal } from "@/components/amicro/text-reveal";
 import { FilamentSphere } from "./filament-sphere";
 import { GhostLink, LimeLink } from "./cta";
-import { Intro } from "./intro";
+import { HeroMotion } from "./hero-motion";
+
+const LINES = ["Know what works.", "Make it win."];
 
 /**
- * Hero del brief. Intro ~1,8 s (nav 500 ms por CSS; titular línea a línea 800 ms; texto 600 ms; CTAs tras el
- * titular; esfera se materializa con opacidad + escala). La esfera ocupa la derecha y va por detrás/por debajo
- * en móvil: no compite con el titular. «Watch demo» hace scroll a Intelligence (no hay vídeo de demo real).
+ * Hero Convergence (dirección cinematográfica): pantalla completa, entorno negro; la luz es la interfaz.
+ * El canvas 2D de filamentos ocupa todo el hero (los hilos entran desde los bordes y convergen en la esfera, con
+ * punto lima en el foco). El texto vive a la izquierda. La orquestación (entrada + scroll) está en `HeroMotion`.
+ * El titular usa máscara vertical línea a línea (`overflow-hidden` + `[data-hl]`); el SSR ya es el estado final
+ * para reduced-motion. «Watch demo» hace scroll a Intelligence (no hay vídeo de demo real).
  */
 export function Hero() {
   return (
-    <section id="top" className="relative isolate overflow-hidden border-b border-white/20 md:h-[579px]">
-      {/* Retícula fina (ref.: línea horizontal y vertical que cruzan el foco) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 hidden md:block">
-        <div className="absolute top-[247px] right-0 left-[42%] h-px bg-gradient-to-r from-transparent via-white/[0.07] to-white/[0.04]" />
-        <div className="absolute top-0 bottom-0 left-[71%] w-px bg-gradient-to-b from-white/[0.05] via-white/[0.07] to-transparent" />
-        <div className="absolute top-[440px] left-[71%] h-24 w-[36vw] -translate-x-1/2 rounded-[50%] bg-white/[0.035] blur-2xl" />
+    <HeroMotion className="ws-hero relative isolate min-h-[max(640px,100svh)] overflow-hidden">
+      <div aria-hidden className="ws-stage pointer-events-none absolute inset-0 -z-10">
+        <FilamentSphere className="size-full" />
       </div>
-      <Intro
-        className="pointer-events-none absolute top-[-6%] right-[-24%] -z-10 w-[min(120vw,720px)] opacity-70 md:top-[258px] md:right-auto md:left-[71%] md:w-[51vw] md:-translate-x-1/2 md:-translate-y-1/2 md:opacity-100"
-        delay={0.3}
-        duration={1.4}
-        scale={0.96}
-        y={0}
-      >
-        <FilamentSphere className="aspect-square w-full" />
-      </Intro>
-      <div className="relative mx-auto flex min-h-[min(100svh-4rem,860px)] w-(--ws-frame) flex-col justify-center pt-16 pb-24 md:block md:h-full md:min-h-0 md:py-0">
-        <div className="md:absolute md:top-[91px] md:left-0">
-          <TextReveal
-            as="h1"
-            immediate
-            delay={0.15}
-            stagger={0.15}
-            duration={0.8}
-            lines={["Find what sells.", "Make it yours."]}
-            className="text-[clamp(2.75rem,6.6vw,5.95rem)] leading-[0.94] font-normal tracking-[-0.045em] text-foreground"
-          />
-          <Intro delay={0.65} duration={0.6} y={16} className="mt-[26px] text-[clamp(1rem,1.6vw,1.4375rem)] leading-[1.3] font-light text-muted-foreground">
-            <p>
-              Discover winning ads, track stores
-              <br />
-              and launch creative tests.
-            </p>
-          </Intro>
-          <Intro delay={0.95} duration={0.6} y={12} className="mt-[38px] flex flex-wrap items-center gap-[21px]">
-            <LimeLink href="/login" className="md:h-12 md:w-[157px] !rounded-md md:text-base">Start for free</LimeLink>
-            <GhostLink href="#intelligence" play className="md:h-12 md:w-[159px] !rounded-md md:text-base">
+      <div className="relative mx-auto h-full min-h-[inherit] w-(--ws-frame)">
+        <div
+          data-parallax
+          className="flex min-h-[max(640px,100svh)] flex-col justify-center pt-24 pb-28 md:absolute md:inset-x-0 md:top-0 md:block md:min-h-0 md:pt-[calc(max(640px,100svh)*0.3)] md:pb-0"
+        >
+          <h1 className="text-[clamp(2.75rem,6.9vw,6.4rem)] leading-[1.06] font-light tracking-[-0.045em] text-white">
+            {LINES.map((line) => (
+              <span key={line} className="block overflow-hidden pb-[0.1em] -mb-[0.1em]">
+                <span data-hl className="block">
+                  {line}
+                </span>
+              </span>
+            ))}
+          </h1>
+          <p data-h="copy" className="mt-[clamp(1.5rem,4.2vh,3.5rem)] text-[clamp(1rem,1.55vw,1.4rem)] leading-[1.35] font-light text-white/70">
+            Discover winning ads, track stores
+            <br />
+            and test creatives.
+          </p>
+          <div data-h="cta" className="mt-[clamp(2rem,6.5vh,5.5rem)] flex flex-wrap items-center gap-4">
+            <LimeLink href="/login" className="h-12 min-w-[160px] !rounded-[5px] text-[0.9375rem] md:h-14 md:min-w-[200px]">
+              Start for free
+            </LimeLink>
+            <GhostLink href="#intelligence" play className="h-12 min-w-[150px] !rounded-[5px] text-[0.9375rem] md:h-14 md:min-w-[178px]">
               Watch demo
             </GhostLink>
-          </Intro>
+          </div>
         </div>
-        <Intro delay={1.4} duration={0.6} y={0} className="absolute bottom-[35px] left-0 hidden translate-y-1/2 md:block">
-          <a href="#intelligence" className="inline-flex items-center gap-3 text-[0.8125rem] text-muted-foreground transition-colors duration-200 hover:text-foreground">
+        <div data-h="hint" className="absolute bottom-[6vh] left-0 hidden md:block">
+          <a href="#intelligence" className="inline-flex items-center gap-3 text-[0.8125rem] text-white/60 transition-colors duration-200 hover:text-white">
             <span className="grid size-6 place-items-center rounded-full border border-white/30">
               <ArrowDown className="size-3" aria-hidden />
             </span>
             Scroll to explore
           </a>
-        </Intro>
+        </div>
       </div>
-    </section>
+    </HeroMotion>
   );
 }

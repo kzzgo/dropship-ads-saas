@@ -47,3 +47,24 @@ SOFTWARE.
 
 Las fotos de `apps/web/public/landing/` proceden de Unsplash (Unsplash License). Autor, URL y licencia de cada una
 en `apps/web/public/landing/CREDITS.md`.
+
+## GSAP (motion de la landing)
+
+- Paquete `gsap` **3.15.1** (se usa el core y `ScrollTrigger`; no se instala ningún plugin de pago de Club GSAP).
+- Licencia: **GSAP Standard "No Charge" License** (Webflow). **No es MIT.** Texto oficial: https://gsap.com/standard-license
+- Resumen fiel de la licencia vigente en esa página: concede una licencia no exclusiva y mundial para usar,
+  reproducir, mostrar e implementar los productos GSAP en cualquier sitio web, aplicación o interfaz digital para
+  los «Permitted Uses». Quedan prohibidos (a) usarlos en herramientas que permitan construir animaciones visuales
+  sin código y compitan con las capacidades de Webflow, (b) la ingeniería inversa para crear productos competidores
+  y (c) quitar avisos de propiedad o marca. Sin garantías («use at your own risk»). Los derechos de propiedad
+  intelectual siguen siendo de Webflow/GreenSock.
+- **Aviso para revisión**: el «Plain English Summary» de esa misma página aún dice que, si se cobra a los usuarios
+  finales, conviene una membresía «Business» de Club GSAP (https://gsap.com/pricing/). El cuerpo legal citado arriba
+  no contiene esa condición. Catchr cobrará suscripción: confirmar con quien lleve lo legal antes de producción.
+
+## Lenis (smooth scroll de la landing)
+
+- Paquete `lenis` **1.3.27**, https://github.com/darkroomengineering/lenis
+- Licencia: **MIT**, «Copyright (c) 2024 darkroom.engineering» (texto estándar MIT: permiso para usar, copiar,
+  modificar, fusionar, publicar, distribuir, sublicenciar y vender copias, sujeto a conservar este aviso;
+  software «tal cual», sin garantía). Texto completo en `node_modules/lenis/LICENSE`.

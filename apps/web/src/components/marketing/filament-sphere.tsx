@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { heroState } from "./hero-state";
 
 /**
  * Ovillo de filamentos (canvas 2D, sin dependencias ni renderer 3D):
@@ -14,15 +15,15 @@ import { useEffect, useRef } from "react";
  * Decorativa (`aria-hidden`); nunca interactiva.
  */
 type V3 = [number, number, number]; // (a: hacia el espectador, b: derecha, c: abajo)
-type Filament = { pts: Float32Array; w: number; band: boolean };
+type Filament = { pts: Float32Array; w: number; band: boolean; ang: number; delay: number };
 
 const SEG = 72;
 const CHUNK = 6;
 const LIME_LEVELS = 10;
-const GREY_RGB = "rgb(236,240,236)";
+const GREY_RGB = "rgb(255,255,255)";
 const LIME_RGB = Array.from({ length: LIME_LEVELS + 1 }, (_, i) => {
   const l = i / LIME_LEVELS;
-  return `rgb(${Math.round(236 - 36 * l)},255,${Math.round(236 - 167 * l)})`;
+  return `rgb(${Math.round(255 - 55 * l)},255,${Math.round(255 - 186 * l)})`;
 });
 const FRAME_MS = 1000 / 32;
 
@@ -66,7 +67,7 @@ function build(): Filament[] {
     const d = (r() < 0.72 ? 1 : -1) * (0.25 + 0.6 * r()); // giro asimétrico (curvatura)
     const nn = Math.sqrt(Math.max(0, 1 - d * d));
     const n: V3 = [d, Math.cos(az) * nn, Math.sin(az) * nn];
-    out.push({ pts: circle(n, d), w: 0.55 + r() * 0.5, band: false });
+    out.push({ pts: circle(n, d), w: 0.55 + r() * 0.5, band: false, ang: 0, delay: 0 });
   }
   // Banda diagonal: haz de círculos máximos por ±B (B cerca del limbo superior izquierdo).
   const B = norm([0.12, -0.97, -0.2]);
@@ -77,15 +78,33 @@ function build(): Filament[] {
   for (let i = 0; i < N_BAND; i++) {
     const phi = 0.02 + Math.pow(i / N_BAND, 1.4) * 0.5 + (r() - 0.5) * 0.02;
     const n: V3 = [Math.cos(phi) * e1[0] + Math.sin(phi) * e2[0], Math.cos(phi) * e1[1] + Math.sin(phi) * e2[1], Math.cos(phi) * e1[2] + Math.sin(phi) * e2[2]];
-    out.push({ pts: circle(n, 0), w: 0.5 + r() * 0.35, band: true });
+    out.push({ pts: circle(n, 0), w: 0.5 + r() * 0.35, band: true, ang: 0, delay: 0 });
   }
   // Hilos sueltos de red fina (círculos pequeños) para dar textura sin parecer una rejilla.
   for (let i = 0; i < 26; i++) {
     const n = norm([r() * 2 - 1, r() * 2 - 1, r() * 2 - 1]);
-    out.push({ pts: circle(n, (r() * 2 - 1) * 0.7), w: 0.3, band: false });
+    out.push({ pts: circle(n, (r() * 2 - 1) * 0.7), w: 0.3, band: false, ang: 0, delay: 0 });
   }
+  // Dirección de entrada y retardo de cada filamento (convergencia): llegan desde todos los lados, escalonados.
+  const r2 = rng(77);
+  out.forEach((f, i) => {
+    f.ang = r2() * Math.PI * 2;
+    f.delay = ((i * 0.618) % 1) * 0.4;
+  });
   return out;
 }
+
+type Arc = { ang: number; curv: number; len: number; w: number; delay: number; dir: number };
+/** Arcos largos que cruzan el foco y se escapan de la esfera hasta los bordes (como en el frame de referencia). */
+const ARCS: Arc[] = (() => {
+  const r = rng(311);
+  const preset: [number, number, number][] = [
+    [-2.35, 0.55, 3.6], [-1.9, -0.45, 3.4], [0.35, 0.5, 3.0], [-0.25, -0.35, 3.4], [2.55, 0.6, 3.2], [2.1, -0.5, 3.0],
+    [-2.7, 0.3, 3.8], [0.8, -0.55, 2.8], [-1.2, 0.4, 3.0], [2.9, -0.25, 3.4],
+  ];
+  return preset.map(([ang, curv, len], i) => ({ ang, curv, len, w: 0.5 + r() * 0.5, delay: 0.05 + (i / preset.length) * 0.35, dir: r() * Math.PI * 2 }));
+})();
+const ARC_N = 56;
 
 const SPARKS = (() => {
   const r = rng(5);
@@ -121,7 +140,7 @@ export function FilamentSphere({ className }: { className?: string }) {
 
     const resize = () => {
       const r = el.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       w = Math.max(1, Math.round(r.width));
       h = Math.max(1, Math.round(r.height));
       canvas.width = Math.round(w * dpr);
@@ -132,27 +151,31 @@ export function FilamentSphere({ className }: { className?: string }) {
     const draw = (now: number) => {
       const t = (now - t0) / 1000;
       const still = reduce.matches;
+      const sc = heroState.scroll;
+      const conv = heroState.conv;
+      const L = heroState.lime;
+      const fade = 1 - 0.7 * sc;
       if (!still) {
         mouse.x += (mouse.tx - mouse.x) * 0.04;
         mouse.y += (mouse.ty - mouse.y) * 0.04;
       }
-      const spin = still ? 0.35 : 0.35 + t * 0.035; // giro lento sobre el eje de visión
+      const spin = (still ? 0.35 : 0.35 + t * 0.035) + sc * 0.5; // giro lento sobre el eje de visión
       const ry = (still ? 0 : Math.sin(t * 0.11) * 0.05) + mouse.x * 0.28; // yaw (b)
       const rx = (still ? 0 : Math.sin(t * 0.15) * 0.03) + mouse.y * 0.2; // pitch
-      const light = still ? 1 : 0.9 + 0.06 * Math.sin(t * 0.31) + 0.04 * Math.sin(t * 0.173 + 1.3);
+      const light = (still ? 1 : 0.9 + 0.06 * Math.sin(t * 0.31) + 0.04 * Math.sin(t * 0.173 + 1.3)) * fade;
       const cs = Math.cos(spin), sn = Math.sin(spin);
       const cy_ = Math.cos(ry), sy_ = Math.sin(ry), cx_ = Math.cos(rx), sx_ = Math.sin(rx);
 
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, w, h);
-      const R = w * 0.34;
-      const cx = w / 2 + mouse.x * R * 0.04;
-      const cy = h / 2 + mouse.y * R * 0.03;
+      const R = Math.min(h * 0.33, w * 0.3) * (1 + 0.35 * sc);
+      const cx = w * 0.745 + mouse.x * R * 0.04;
+      const cy = h * 0.46 + mouse.y * R * 0.03 - sc * h * 0.06;
 
       // Halo suave y suelo tenue
       ctx.globalCompositeOperation = "lighter";
       const halo = ctx.createRadialGradient(cx, cy, R * 0.2, cx, cy, R * 1.25);
-      halo.addColorStop(0, `rgba(255,255,255,${0.03 * light})`);
+      halo.addColorStop(0, `rgba(255,255,255,${0.03 * light * conv})`);
       halo.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
@@ -160,7 +183,7 @@ export function FilamentSphere({ className }: { className?: string }) {
       ctx.translate(cx, cy + R * 1.06);
       ctx.scale(1, 0.085);
       const floor = ctx.createRadialGradient(0, 0, 0, 0, 0, R * 1.15);
-      floor.addColorStop(0, `rgba(255,255,255,${0.1 * light})`);
+      floor.addColorStop(0, `rgba(255,255,255,${0.05 * light * conv})`);
       floor.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = floor;
       ctx.fillRect(-R * 1.2, -R * 1.2, R * 2.4, R * 2.4);
@@ -172,6 +195,15 @@ export function FilamentSphere({ className }: { className?: string }) {
         const f = fil[fi];
         const P = f.pts;
         const n = P.length / 3;
+        const q = Math.min(1, Math.max(0, (conv - f.delay) / (1 - 0.4)));
+        const e = 1 - Math.pow(1 - q, 3);
+        if (e <= 0.001) continue;
+        const spread = (1 - e) * R * 3.4;
+        const ox = Math.cos(f.ang) * spread;
+        const oy = Math.sin(f.ang) * spread;
+        const th = (1 - e) * (f.ang > Math.PI ? 0.7 : -0.7);
+        const ct = Math.cos(th), st = Math.sin(th);
+        const fe = e * e;
         for (let k = 0; k < n; k++) {
           const a0 = P[k * 3], b0 = P[k * 3 + 1], c0 = P[k * 3 + 2];
           // giro sobre el eje a
@@ -183,25 +215,27 @@ export function FilamentSphere({ className }: { className?: string }) {
           const a3 = a2 * cx_ - c1 * sx_;
           const c3 = a2 * sx_ + c1 * cx_;
           const persp = 1 / (1 - a3 * 0.12);
-          sxA[k] = cx + b2 * R * persp;
-          syA[k] = cy + c3 * R * persp;
+          const px = b2 * R * persp;
+          const py = c3 * R * persp;
+          sxA[k] = cx + px * ct - py * st + ox;
+          syA[k] = cy + px * st + py * ct + oy;
           szA[k] = a3;
         }
         for (let k0 = 0; k0 < n - 1; k0 += CHUNK) {
           const k1 = Math.min(n - 1, k0 + CHUNK);
           const km = (k0 + k1) >> 1;
           const depth = (szA[km] + 1) / 2; // 0 atrás … 1 delante
-          const dx = (sxA[km] - cx) / R, dy = (syA[km] - cy) / R;
+          const dx = (sxA[km] - cx - ox) / R, dy = (syA[km] - cy - oy) / R;
           const dist = Math.sqrt(dx * dx + dy * dy);
-          const base = f.band ? 0.05 + 0.2 * depth : 0.02 + 0.17 * depth * depth + 0.05 * Math.max(0, 1 - dist * 2.4);
+          const base = (f.band ? 0.04 + 0.16 * depth : 0.015 + 0.12 * depth * depth + 0.05 * Math.max(0, 1 - dist * 2.4)) * 0.8;
           const near = 1 - dist / 0.3;
           if (near > 0.1) {
-            const lime = near * near;
+            const lime = near * near * L;
             ctx.strokeStyle = LIME_RGB[Math.min(LIME_LEVELS, Math.round(lime * LIME_LEVELS))];
-            ctx.globalAlpha = Math.min(1, base * f.w + lime * 0.4) * light;
+            ctx.globalAlpha = Math.min(1, base * f.w + lime * 0.4) * light * fe;
           } else {
             ctx.strokeStyle = GREY_RGB;
-            ctx.globalAlpha = base * f.w * light;
+            ctx.globalAlpha = base * f.w * light * fe;
           }
           ctx.lineWidth = 0.5 + depth * 0.2;
           ctx.beginPath();
@@ -212,42 +246,75 @@ export function FilamentSphere({ className }: { className?: string }) {
       }
       ctx.globalAlpha = 1;
 
+      // Arcos largos (fuera de la esfera): pasan por el foco y se desvanecen hacia los extremos.
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = GREY_RGB;
+      ctx.lineWidth = 0.7;
+      for (let ai = 0; ai < ARCS.length; ai++) {
+        const a = ARCS[ai];
+        const q = Math.min(1, Math.max(0, (conv - a.delay) / 0.6));
+        const e = 1 - Math.pow(1 - q, 3);
+        if (e <= 0.001) continue;
+        const spread = (1 - e) * R * 3.4;
+        const ox = Math.cos(a.dir) * spread, oy = Math.sin(a.dir) * spread;
+        const ca = Math.cos(a.ang + sc * 0.25), sa = Math.sin(a.ang + sc * 0.25);
+        const half = a.len * R;
+        let prevX = 0, prevY = 0;
+        for (let k = 0; k <= ARC_N; k++) {
+          const u = (k / ARC_N) * 2 - 1;
+          const along = u * half;
+          const off = a.curv * u * u * half * 1.05;
+          const x = cx + ox + ca * along - sa * off;
+          const y = cy + oy + sa * along + ca * off;
+          if (k > 0) {
+            ctx.globalAlpha = 0.42 * Math.pow(1 - Math.abs(u), 1.6) * a.w * light * e * e;
+            ctx.beginPath();
+            ctx.moveTo(prevX, prevY);
+            ctx.lineTo(x, y);
+            ctx.stroke();
+          }
+          prevX = x;
+          prevY = y;
+        }
+      }
+      ctx.globalAlpha = 1;
+
       // Reborde parcial muy tenue (sin círculo duro): brilla arriba-izquierda y abajo-derecha.
       ctx.globalCompositeOperation = "source-over";
       const conic = (ctx as CanvasRenderingContext2D & { createConicGradient?: (a: number, x: number, y: number) => CanvasGradient }).createConicGradient;
       if (conic) {
         const g = conic.call(ctx, 0, cx, cy);
-        const stops: [number, number][] = [[0, 0.03], [0.08, 0.2], [0.125, 0.4 * light], [0.2, 0.1], [0.35, 0.03], [0.5, 0.1], [0.56, 0.5 * light], [0.64, 0.95 * light], [0.72, 0.5 * light], [0.8, 0.1], [0.9, 0.04], [1, 0.03]];
+        const stops: [number, number][] = [[0, 0.03], [0.08, 0.1], [0.125, 0.22 * light], [0.2, 0.1], [0.35, 0.03], [0.5, 0.1], [0.56, 0.28 * light], [0.64, 0.5 * light], [0.72, 0.28 * light], [0.8, 0.1], [0.9, 0.04], [1, 0.03]];
         for (const [o, a] of stops) g.addColorStop(o, `rgba(255,255,255,${a})`);
         ctx.strokeStyle = g;
-        ctx.lineWidth = 1.3;
+        ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.arc(cx, cy, R, 0, Math.PI * 2);
         ctx.stroke();
       }
-      ctx.fillStyle = "rgb(245,245,245)";
+      ctx.fillStyle = "rgb(255,255,255)";
       for (let i = 0; i < SPARKS.length; i += 3) {
         const ang = SPARKS[i] + (still ? 0 : t * 0.02);
-        ctx.globalAlpha = SPARKS[i + 1] * 0.8 * light;
+        ctx.globalAlpha = SPARKS[i + 1] * 0.8 * light * conv * conv;
         ctx.fillRect(cx + Math.cos(ang) * R * SPARKS[i + 2] - 0.6, cy + Math.sin(ang) * R * SPARKS[i + 2] - 0.6, 1.2, 1.2);
       }
       ctx.globalAlpha = 1;
 
       // Destello horizontal lima en el foco (centro de la esfera)
       ctx.globalCompositeOperation = "lighter";
-      const lg = ctx.createLinearGradient(cx - R * 1.55, 0, cx + R * 1.55, 0);
+      const lg = ctx.createLinearGradient(cx - R * 0.8, 0, cx + R * 0.8, 0);
       lg.addColorStop(0, "rgba(200,255,69,0)");
-      lg.addColorStop(0.3, `rgba(200,255,69,${0.1 * light})`);
-      lg.addColorStop(0.5, `rgba(235,255,170,${0.9 * light})`);
-      lg.addColorStop(0.7, `rgba(200,255,69,${0.1 * light})`);
+      lg.addColorStop(0.3, `rgba(200,255,69,${0.1 * light * L})`);
+      lg.addColorStop(0.5, `rgba(235,255,170,${0.9 * light * L})`);
+      lg.addColorStop(0.7, `rgba(200,255,69,${0.1 * light * L})`);
       lg.addColorStop(1, "rgba(200,255,69,0)");
       ctx.fillStyle = lg;
-      ctx.fillRect(cx - R * 1.55, cy - 0.75, R * 3.1, 1.5);
+      ctx.fillRect(cx - R * 0.8, cy - 0.6, R * 1.6, 1.2);
       ctx.fillRect(cx - R * 0.5, cy - 1.5, R, 3);
       const core = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.5);
-      core.addColorStop(0, `rgba(240,255,190,${0.95 * light})`);
-      core.addColorStop(0.2, `rgba(200,255,69,${0.5 * light})`);
-      core.addColorStop(0.6, `rgba(200,255,69,${0.1 * light})`);
+      core.addColorStop(0, `rgba(240,255,190,${0.95 * light * L})`);
+      core.addColorStop(0.2, `rgba(200,255,69,${0.5 * light * L})`);
+      core.addColorStop(0.6, `rgba(200,255,69,${0.1 * light * L})`);
       core.addColorStop(1, "rgba(200,255,69,0)");
       ctx.save();
       ctx.translate(cx, cy);
@@ -256,14 +323,30 @@ export function FilamentSphere({ className }: { className?: string }) {
       ctx.fillRect(-R * 0.5, -R * 0.5, R, R);
       ctx.restore();
       const bloom = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.16);
-      bloom.addColorStop(0, `rgba(215,255,110,${0.38 * light})`);
+      bloom.addColorStop(0, `rgba(215,255,110,${0.38 * light * L})`);
       bloom.addColorStop(1, "rgba(200,255,69,0)");
       ctx.fillStyle = bloom;
       ctx.fillRect(cx - R * 0.16, cy - R * 0.16, R * 0.32, R * 0.32);
       const pt = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.05);
-      pt.addColorStop(0, `rgba(255,255,255,${0.9 * light})`);
-      pt.addColorStop(0.4, `rgba(200,255,69,${0.35 * light})`);
+      pt.addColorStop(0, `rgba(255,255,255,${0.9 * light * L})`);
+      pt.addColorStop(0.4, `rgba(200,255,69,${0.35 * light * L})`);
       pt.addColorStop(1, "rgba(200,255,69,0)");
+      // Rayos cruzados cortos en el foco
+      ctx.strokeStyle = `rgba(215,255,110,${0.55 * light * L})`;
+      ctx.lineWidth = 0.8;
+      for (const ang of [-0.62, 0.55]) {
+        const rl = R * 0.26;
+        const dxr = Math.cos(ang) * rl, dyr = Math.sin(ang) * rl;
+        const rg = ctx.createLinearGradient(cx - dxr, cy - dyr, cx + dxr, cy + dyr);
+        rg.addColorStop(0, "rgba(200,255,69,0)");
+        rg.addColorStop(0.5, `rgba(235,255,170,${0.7 * light * L})`);
+        rg.addColorStop(1, "rgba(200,255,69,0)");
+        ctx.strokeStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(cx - dxr, cy - dyr);
+        ctx.lineTo(cx + dxr, cy + dyr);
+        ctx.stroke();
+      }
       ctx.fillStyle = pt;
       ctx.fillRect(cx - R * 0.06, cy - R * 0.06, R * 0.12, R * 0.12);
     };
