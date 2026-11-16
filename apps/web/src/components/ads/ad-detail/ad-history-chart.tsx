@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { motion } from "motion/react";
+import { LazyMotion } from "motion/react";
+import * as m from "motion/react-m";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { EASE } from "@/lib/motion";
 import { LineChart } from "lucide-react";
@@ -16,6 +17,8 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { formatCompact, formatDate, formatNumber } from "@/lib/format";
+
+const loadFeatures = () => import("motion/react").then((x) => x.domAnimation);
 
 const config = {
   eu_total_reach: { label: "Alcance UE", color: "var(--foreground)" },
@@ -51,7 +54,8 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
           </TabsList>
         </Tabs>
       </div>
-      <motion.div
+      <LazyMotion features={loadFeatures}>
+      <m.div
         key={range}
         initial={reduce ? false : { opacity: 0, y: 6 }}
         animate={{ opacity: 1, y: 0 }}
@@ -103,7 +107,8 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
           />
         </AreaChart>
       </ChartContainer>
-      </motion.div>
+      </m.div>
+      </LazyMotion>
     </div>
   );
 }

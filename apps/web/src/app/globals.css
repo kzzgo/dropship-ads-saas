@@ -407,3 +407,13 @@
     @apply bg-background text-foreground text-sm antialiased;
   }
 }
+
+/* Skeleton / IOSSpinner (Amicro) en CSS puro; estáticos con reduced-motion */
+@keyframes amicro-sweep { from { transform: translateX(-100%); } to { transform: translateX(150%); } }
+.amicro-skeleton-sweep { animation: amicro-sweep 1.6s ease-in-out infinite; }
+@keyframes amicro-tick { from { opacity: 1; } to { opacity: 0.2; } }
+.amicro-ios-tick { animation: amicro-tick 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .amicro-skeleton-sweep { animation: none; display: none; }
+  .amicro-ios-tick { animation: none; opacity: var(--tick-o, 0.6); }
+}
