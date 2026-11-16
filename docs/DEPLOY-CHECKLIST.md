@@ -11,6 +11,11 @@ Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desple
 - [ ] Quitar el `noindex` al publicar esos textos (mientras sean provisionales deben seguir con `robots: noindex`).
 - [ ] Poner el **email real de soporte** en `BRAND_SUPPORT_EMAIL` (`apps/web/src/lib/brand.ts`) y usarlo en footer, páginas legales y resto de la UI.
 
+
+## Fotos de la landing (antes de producción)
+
+- [ ] Revisar a mano las fotos de la landing (`apps/web/public/landing/` y `apps/web/public/landing/CREDITS.md`): sin marcas visibles, sin caras reconocibles junto a cifras o empresas ficticias, y confirmar que ninguna es Unsplash+.
+
 ## Variables de entorno
 - [ ] `LOG_HASH_SALT` definida en producción (obligatoria desde #39: sin ella las rutas autenticadas devuelven 500). Ver `apps/web/.env.example`.
 - [ ] `KIE_WEBHOOK_SECRET` definida en producción (obligatoria con #44: sin ella el servidor no arranca). Generar con `openssl rand -base64 32`. Ver `apps/web/.env.example` y `/.env.example`.
