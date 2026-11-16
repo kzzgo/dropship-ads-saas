@@ -19,7 +19,7 @@ export function Hero() {
         <div className="absolute top-[440px] left-[71%] h-24 w-[36vw] -translate-x-1/2 rounded-[50%] bg-white/[0.035] blur-2xl" />
       </div>
       <Intro
-        className="pointer-events-none absolute top-[-6%] right-[-24%] -z-10 w-[min(120vw,720px)] opacity-70 md:top-[247px] md:right-auto md:left-[71%] md:w-[37.7vw] md:-translate-x-1/2 md:-translate-y-1/2 md:opacity-100"
+        className="pointer-events-none absolute top-[-6%] right-[-24%] -z-10 w-[min(120vw,720px)] opacity-70 md:top-[258px] md:right-auto md:left-[71%] md:w-[51vw] md:-translate-x-1/2 md:-translate-y-1/2 md:opacity-100"
         delay={0.3}
         duration={1.4}
         scale={0.96}
