@@ -1,85 +1,149 @@
 "use client";
 
 import { useState } from "react";
-import Image from "next/image";
-import { CountUp } from "./count-up";
-import { Rise } from "./rise";
-import { Illustrative } from "./section";
-import { Bars, LineChart } from "./viz";
-import { COMPETITORS, KPIS, REVENUE_GROWTH, REVENUE_SERIES, REVENUE_TOTAL, ROAS_BARS, type Range } from "./data";
+import { FrameNav } from "./frame-nav";
+import { Stage } from "./stage";
 
-const RANGES: { id: Range; label: string }[] = [
-  { id: "7d", label: "Last 7 days" },
-  { id: "30d", label: "Last 30 days" },
-  { id: "90d", label: "Last 90 days" },
+const CHART =
+  "M 508 544 C 512.8 542.8 527.2 537.7 537 537 C 546.8 536.3 557.0 540.8 567 540 C 577.0 539.2 586.8 535.7 597 532 C 607.2 528.3 617.3 520.5 628 518 C 638.7 515.5 653.3 517.3 661 517 C 668.7 516.7 668.7 517.7 674 516 C 679.3 514.3 684.3 511.7 693 507 C 701.7 502.3 715.3 492.2 726 488 C 736.7 483.8 747.3 482.3 757 482 C 766.7 481.7 773.3 487.3 784 486 C 794.7 484.7 811.0 476.8 821 474 C 831.0 471.2 835.2 469.7 844 469 C 852.8 468.3 866.0 470.5 874 470 C 882.0 469.5 885.8 468.8 892 466 C 898.2 463.2 905.2 457.7 911 453 C 916.8 448.3 921.5 442.3 927 438 C 932.5 433.7 938.5 429.3 944 427 C 949.5 424.7 954.8 425.0 960 424 C 965.2 423.0 972.5 421.5 975 421";
+
+const DOTS = [
+  [567, 540],
+  [674, 516],
+  [726, 488],
+  [784, 486],
+  [844, 469],
+] as const;
+
+const GRIDS: { x: number; y: number; strong?: boolean }[] = [
+  { x: 508, y: 422 },
+  { x: 567, y: 422 },
+  { x: 624, y: 422 },
+  { x: 674, y: 422 },
+  { x: 728, y: 422 },
+  { x: 784, y: 422 },
+  { x: 844, y: 353, strong: true },
+  { x: 912, y: 353, strong: true },
+  { x: 975, y: 353, strong: true },
 ];
 
-const panel = "rounded-[5px] border border-border bg-[#030303]";
+const RANGES = ["Last 7 days", "Last 30 days", "Last 90 days"] as const;
+const TOTALS = { "Last 7 days": ["$118,240", "+4.8%"], "Last 30 days": ["$482,930", "+12.4%"], "Last 90 days": ["$1.41M", "+21.7%"] } as const;
 
-export function IntelligenceDashboard() {
-  const [range, setRange] = useState<Range>("30d");
+const ROWS = [
+  { rank: "1", name: "Nova Studio", rev: "$1.2M", delta: "+8.1%", src: "/landing/avatar-1.webp", y: 386 },
+  { rank: "2", name: "Zenith Co", rev: "$980K", delta: "+6.3%", src: "/landing/avatar-2.webp", y: 449 },
+  { rank: "3", name: "Aurum", rev: "$910K", delta: "+4.7%", src: "/landing/avatar-3.webp", y: 511 },
+];
+
+export function IntelligenceDashboard({ signedIn }: { signedIn: boolean }) {
+  const [range, setRange] = useState<(typeof RANGES)[number]>("Last 30 days");
+  const [total, growth] = TOTALS[range];
 
   return (
-    <div>
-      <div className="rounded-[7px] border border-border bg-[#030303] p-3.5" role="group" aria-label="Intelligence dashboard (illustrative data)">
-        <label className="relative inline-block">
-          <span className="sr-only">Date range</span>
-          <select
-            value={range}
-            onChange={(e) => setRange(e.target.value as Range)}
-            className="h-[31px] appearance-none rounded-[5px] border border-border bg-transparent pr-8 pl-3 text-[0.75rem] text-muted-foreground outline-none transition-colors duration-200 hover:border-white/30 focus-visible:border-[var(--lime)] [&>option]:bg-[#030303]"
-          >
-            {RANGES.map((r) => (
-              <option key={r.id} value={r.id}>{r.label}</option>
-            ))}
-          </select>
-          <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 size-1.5 -translate-y-[65%] rotate-45 border-r border-b border-muted-foreground" />
-        </label>
+    <Stage id="intelligence">
+      <svg className="lp-art" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden>
+        <g fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round">
+          <path d="M0 201 C40 214 90 236 150 242" strokeOpacity="0.28" />
+          <path d="M0 206 C50 220 100 242 160 250" strokeOpacity="0.18" />
+          <path d="M0 211 C46 226 110 248 170 256" strokeOpacity="0.12" />
+          <path d="M0 216 C55 232 120 252 175 260" strokeOpacity="0.08" />
+          <path d="M0 221 C60 238 125 256 180 264" strokeOpacity="0.05" />
+          <path d="M661 377 C794 318 911 273 1087 215 C1262 156 1438 113 1438 113" strokeOpacity="0.045" />
+        </g>
+        <g stroke="#fff" strokeWidth="1">
+          {GRIDS.map((g) => (
+            <line key={g.x} x1={g.x} x2={g.x} y1={g.y} y2={564} strokeOpacity={g.strong ? 0.16 : 0.045} />
+          ))}
+        </g>
+        <path d={`${CHART} L 975 564 L 508 564 Z`} fill="url(#revFill)" />
+        <path d={CHART} fill="none" stroke="#C8FF45" strokeWidth="2" style={{ filter: "drop-shadow(0 0 6px rgba(200,255,69,0.5))" }} />
+        {DOTS.map(([x, y]) => (
+          <circle key={x} cx={x} cy={y} r="3" fill="#F4FFD2" />
+        ))}
+        <circle cx="975" cy="421" r="8" fill="#C8FF45" opacity="0.45" />
+        <circle cx="975" cy="421" r="4.5" fill="#fff" />
+        <line x1="507" x2="975" y1="603" y2="603" stroke="#fff" strokeOpacity="0.04" />
+        <line x1="644" x2="644" y1="636" y2="730" stroke="#fff" strokeOpacity="0.05" />
+        <line x1="841" x2="841" y1="636" y2="730" stroke="#fff" strokeOpacity="0.05" />
+        <defs>
+          <linearGradient id="revFill" x1="0" y1="421" x2="0" y2="564" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#C8FF45" stopOpacity="0.16" />
+            <stop offset="1" stopColor="#C8FF45" stopOpacity="0.02" />
+          </linearGradient>
+        </defs>
+      </svg>
 
-        <div className="mt-3 grid gap-2.5 md:grid-cols-[minmax(0,1fr)_minmax(0,0.987fr)]">
-          <Rise delay={0} className={`${panel} flex min-h-[200px] flex-col p-3.5`}>
-            <div className="text-[0.8125rem] text-muted-foreground">Total Revenue</div>
-            <div className="mt-1.5 flex items-baseline gap-3">
-              <CountUp key={range} value={REVENUE_TOTAL[range]} className="text-[1.875rem] leading-none font-light tracking-[-0.02em] tabular-nums" />
-              <span className="text-[0.8125rem] text-[var(--lime)]">↑ {REVENUE_GROWTH[range]}</span>
-            </div>
-            <LineChart key={range} data={REVENUE_SERIES[range]} grid dot label={`Revenue, ${RANGES.find((r) => r.id === range)?.label.toLowerCase()}, illustrative data`} className="mt-2 min-h-[110px] flex-1" />
-          </Rise>
+      <FrameNav signedIn={signedIn} variant="f1" />
 
-          <Rise delay={0.1} className={`${panel} min-h-[200px] p-3.5`}>
-            <div className="text-[0.875rem] text-foreground">Top Competitors</div>
-            <ol className="mt-3.5 space-y-[15px]">
-              {COMPETITORS.map((c) => (
-                <li key={c.name} className="grid grid-cols-[1rem_2rem_1fr_auto_4.25rem] items-center gap-3 text-[0.875rem]">
-                  <span className="text-muted-foreground tabular-nums">{c.rank}</span>
-                  <Image src={c.avatar} alt="" width={32} height={32} className="size-8 rounded-[4px] border border-border object-cover" />
-                  <span className="truncate">{c.name}</span>
-                  <span className="tabular-nums">{c.rev}</span>
-                  <span className="text-right text-[var(--lime)] tabular-nums">↑ {c.growth}</span>
-                </li>
-              ))}
-            </ol>
-          </Rise>
-        </div>
+      <h2 className="lp-abs lp-intel-title">
+        <span>See the</span>
+        <span>signal.</span>
+      </h2>
+      <p className="lp-abs lp-intel-sub">
+        Track your market with
+        <br />
+        real-time intelligence.
+      </p>
+      <a href="/login" className="lp-abs lp-intel-link">
+        Explore intelligence
+        <svg viewBox="0 0 16 10" width="15" height="10" aria-hidden>
+          <path d="M0 5h14M9 1l5 4-5 4" fill="none" stroke="#C8FF45" strokeWidth="1.5" />
+        </svg>
+      </a>
 
-        <Rise delay={0.2} className="mt-3 border-t border-border pt-3.5">
-          <div className="text-[0.8125rem] text-foreground">Key Metrics</div>
-          <div className="mt-3 grid grid-cols-2 gap-2.5 md:grid-cols-[1fr_1fr_1fr_0.7fr]">
-            {KPIS.map((k) => (
-              <div key={k.key} className="rounded-[5px] border border-border bg-[#030303] px-3.5 py-3">
-                <div className="text-[1.625rem] leading-none font-light tracking-[-0.02em] tabular-nums">{k.value}</div>
-                <div className="mt-2 text-[0.75rem] text-muted-foreground">
-                  {k.key} <span className="ml-1 text-[var(--lime)]">{k.up ? "↑" : "↓"} {k.delta}</span>
-                </div>
-              </div>
-            ))}
-            <div className="rounded-[5px] border border-border bg-[#030303] p-3">
-              <Bars data={ROAS_BARS} label="ROAS trend bars, illustrative data" className="h-full min-h-[46px]" />
-            </div>
-          </div>
-        </Rise>
+      <label className="lp-abs lp-range">
+        <span className="sr-only">Date range</span>
+        <select value={range} onChange={(e) => setRange(e.target.value as (typeof RANGES)[number])}>
+          {RANGES.map((r) => (
+            <option key={r}>{r}</option>
+          ))}
+        </select>
+        <span className="lp-chev" aria-hidden />
+      </label>
+
+      <div className="lp-abs lp-kicker" style={{ left: 507, top: 318 }}>
+        Total Revenue
       </div>
-      <Illustrative />
-    </div>
+      <div className="lp-abs lp-revenue" style={{ left: 509, top: 348 }}>
+        {total}
+      </div>
+      <div className="lp-abs lp-lime" style={{ left: 720, top: 360, fontSize: 18 }}>
+        ↑ {growth}
+      </div>
+
+      <Metric x={507} label="CTR" value="3.8%" delta="↑ +0.2%" lime />
+      <Metric x={704} label="CPC" value="$1.24" delta="↓ -3.7%" />
+      <Metric x={901} label="ROAS" value="4.6x" delta="↑ +11.9%" lime />
+
+      <div className="lp-abs lp-kicker" style={{ left: 1065, top: 318 }}>
+        Top Competitors
+      </div>
+      {ROWS.map((row) => (
+        <div key={row.rank} className="lp-abs lp-crow" style={{ top: row.y - 20 }}>
+          <span className="lp-rank">{row.rank}</span>
+          <img src={row.src} alt="" width={41} height={41} />
+          <span className="lp-cname">{row.name}</span>
+          <span className="lp-crev">{row.rev}</span>
+          <span className="lp-cdelta">↑ {row.delta}</span>
+        </div>
+      ))}
+    </Stage>
+  );
+}
+
+function Metric({ x, label, value, delta, lime }: { x: number; label: string; value: string; delta: string; lime?: boolean }) {
+  return (
+    <>
+      <div className="lp-abs lp-mlabel" style={{ left: x, top: 638 }}>
+        {label}
+      </div>
+      <div className="lp-abs lp-mvalue" style={{ left: x, top: 668 }}>
+        {value}
+      </div>
+      <div className="lp-abs" style={{ left: x, top: 708, fontSize: 18, fontWeight: 400, color: lime ? "#C8FF45" : "rgba(255,255,255,0.9)" }}>
+        {delta}
+      </div>
+    </>
   );
 }

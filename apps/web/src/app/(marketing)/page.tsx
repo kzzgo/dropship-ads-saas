@@ -1,18 +1,16 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { MarketingNav } from "@/components/marketing/nav";
 import { Hero } from "@/components/marketing/hero";
-import { Section } from "@/components/marketing/section";
 import { IntelligenceDashboard } from "@/components/marketing/intelligence";
 import { AdLibraryExplorer } from "@/components/marketing/ad-library";
 import { CreateTestStudio } from "@/components/marketing/create-test";
 import { FinalCta } from "@/components/marketing/final-cta";
-import { LimeLink, TextLink } from "@/components/marketing/cta";
+import { FrameNav } from "@/components/marketing/frame-nav";
 import { BRAND_NAME } from "@/lib/brand";
 import { createClient } from "@/lib/supabase/server";
 
-const TITLE = `${BRAND_NAME} — Find what sells. Make it yours.`;
-const DESCRIPTION = "Discover winning ads, track stores and launch creative tests.";
+const TITLE = `${BRAND_NAME} — Know what works.`;
+const DESCRIPTION = "Discover winning ads, track stores and test creatives.";
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -33,47 +31,35 @@ async function isSignedIn(): Promise<boolean> {
   }
 }
 
-async function NavWithSession() {
-  return <MarketingNav signedIn={await isSignedIn()} />;
+async function Landing() {
+  const signedIn = await isSignedIn();
+  return (
+    <>
+      <Hero signedIn={signedIn} />
+      <IntelligenceDashboard signedIn={signedIn} />
+      <AdLibraryExplorer signedIn={signedIn} />
+      <CreateTestStudio signedIn={signedIn} />
+      <FinalCta />
+    </>
+  );
 }
 
 export default function LandingPage() {
   return (
-    <>
-      <Suspense fallback={<MarketingNav signedIn={false} />}>
-        <NavWithSession />
+    <main>
+      <Suspense
+        fallback={
+          <div className="lp-screen">
+            <div className="lp-fit">
+              <div className="lp-stage">
+                <FrameNav signedIn={false} variant="f1" />
+              </div>
+            </div>
+          </div>
+        }
+      >
+        <Landing />
       </Suspense>
-      <main>
-        <Hero />
-        <Section
-          id="intelligence"
-          label="Intelligence"
-          lines={["Your market.", "In focus."]}
-          body={<>Track your store&apos;s performance,<br />monitor competitors and spot trends<br />before they peak.</>}
-          link={<TextLink href="/login">Explore intelligence</TextLink>}
-        >
-          <IntelligenceDashboard />
-        </Section>
-        <Section
-          id="ad-library"
-          label="Ad Library"
-          lines={["See what’s", "already working."]}
-          body={<>Browse thousands of winning ads — static<br />and video — and filter by performance,<br />format or industry.</>}
-          link={<TextLink href="/login">Explore ad library</TextLink>}
-        >
-          <AdLibraryExplorer />
-        </Section>
-        <Section
-          id="create-test"
-          label="Create & Test"
-          lines={["From insight", "to iteration."]}
-          body={<>Generate ad variations, test new concepts<br />and find what performs best — faster.</>}
-          link={<div className="mt-8"><LimeLink href="/login" className="md:h-12 md:text-[0.9375rem] !rounded-md">Start catching winners</LimeLink></div>}
-        >
-          <CreateTestStudio />
-        </Section>
-        <FinalCta />
-      </main>
-    </>
+    </main>
   );
 }
