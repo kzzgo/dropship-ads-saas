@@ -3,9 +3,8 @@
 ## Amicro (micro-transitions)
 
 Componentes en `apps/web/src/components/amicro/` (`ios-spinner`, `magnetic-button`,
-`mono-charts`, `morph-loader`, `pulse-dots`, `skeleton`, `text-reveal`, `tilt-card`) adaptados de Amicro.
-Origen por pieza (rutas en el commit fijado): `mono-charts` ← `src/components/mono-charts/MonoRounded{Area,Sparkline,Bar}Chart.tsx`;
-`morph-loader` ← `registry/ui/loading/morph-loader.tsx`; `text-reveal` ← `registry/ui/text/text-reveal.tsx`;
+`pulse-dots`, `skeleton`, `text-reveal`, `tilt-card`) adaptados de Amicro.
+Origen por pieza (rutas en el commit fijado): `text-reveal` ← `registry/ui/text/text-reveal.tsx`;
 el resto, del registry `@amicro` con el mismo nombre.
 
 - Repositorio: https://github.com/Subhan-code/Amicro--Micro-transitions-
@@ -15,7 +14,7 @@ el resto, del registry `@amicro` con el mismo nombre.
   de origen es el commit indicado arriba.
 
 Varios componentes están modificados respecto al original (p. ej. `pulse-dots` en CSS puro,
-`magnetic-button` como función imperativa, `tilt-card` sin estilos de stock y con `m`, `mono-charts` reducido al trazado, `text-reveal` con blur y
+`magnetic-button` como función imperativa, `tilt-card` sin estilos de stock y con `m`, `text-reveal` con blur y
 texto accesible en `sr-only`).
 
 ### Licencia (MIT)
