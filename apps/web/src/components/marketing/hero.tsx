@@ -5,6 +5,8 @@ import { BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
 import { ParticleNetwork } from "@/components/marketing/particle-network";
 import { Reveal } from "./fx/reveal";
+import { BlurText } from "@/components/amicro/blur-text";
+import { MagneticButton } from "@/components/amicro/magnetic-button";
 import { Label, Display, Lede } from "./typography";
 
 function SignalRadar() {
@@ -33,16 +35,18 @@ export function Hero() {
         <Reveal>
           <Label>Ad Library · Shopify · IA</Label>
           <Display className="max-[920px]:max-w-[18ch]">
-            La señal de los anuncios que ya están ganando.
+            <BlurText text="La señal de los anuncios que ya están ganando." />
           </Display>
           <Lede>
             Explora Meta, TikTok y Google, valida con tu Shopify y genera el
             siguiente creative con IA — sin inventarte el ROAS del competidor.
           </Lede>
           <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
-              <Link href="/login">Empezar gratis</Link>
-            </Button>
+            <MagneticButton>
+              <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
+                <Link href="/login">Empezar gratis</Link>
+              </Button>
+            </MagneticButton>
             <a
               href="#como"
               className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"

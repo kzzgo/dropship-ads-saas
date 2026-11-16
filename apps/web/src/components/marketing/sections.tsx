@@ -3,7 +3,9 @@ import { Button } from "@/components/ui/button";
 import { BRAND_NAME, BRAND_SUPPORT_EMAIL, BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
 import { Reveal } from "./fx/reveal";
-import { TiltCard } from "./tilt-card";
+import { TiltCard } from "@/components/amicro/tilt-card";
+import { CardHoverGroup, CardHoverItem } from "@/components/amicro/card-hover";
+import { MagneticButton } from "@/components/amicro/magnetic-button";
 import { Display, H2, Label, Lede } from "./typography";
 
 const frame = "mx-auto w-(--ws-frame)";
@@ -66,20 +68,24 @@ export function Benefits() {
     <section className="pt-[clamp(3rem,6vw,5rem)] pb-0">
       <div className={frame}>
         <Reveal className="grid border-y border-border min-[821px]:grid-cols-3">
+          <CardHoverGroup>
           {[
             { n: "01", t: "Señal, no scroll infinito", p: <>Filtra por días activos, variantes y reach UE/UK. Guarda marcas y creatives en colecciones.</> },
             { n: "02", t: "Tu tienda como verdad", p: <>Conecta Shopify y cruza lo que espías con pedidos, AOV y productos reales.</> },
             { n: "03", t: "Del winner al siguiente ad", p: <>Genera statics y vídeo con Claude + kie.ai usando <strong className="font-semibold">tus</strong> API keys.</> },
           ].map((b) => (
-            <article
+            <CardHoverItem
               key={b.n}
+              id={b.n}
+              as="article"
               className="border-b border-border px-6 pt-9 pb-10 last:border-b-0 min-[821px]:border-r min-[821px]:border-b-0 min-[821px]:last:border-r-0"
             >
               <span className="font-mono text-xs tracking-[0.14em] text-muted-foreground">{b.n}</span>
               <h3 className="mt-[1.1rem] mb-3 text-xl font-medium tracking-[-0.02em]">{b.t}</h3>
               <p className="max-w-[28ch] text-[0.975rem] text-muted-foreground">{b.p}</p>
-            </article>
+            </CardHoverItem>
           ))}
+          </CardHoverGroup>
         </Reveal>
       </div>
     </section>
@@ -153,9 +159,12 @@ export function HowItWorks() {
           as="ol"
           className="grid list-none overflow-hidden rounded-lg border border-border p-0 max-[560px]:grid-cols-1 max-[920px]:grid-cols-2 min-[921px]:grid-cols-4"
         >
+          <CardHoverGroup>
           {STEPS.map((s) => (
-            <li
+            <CardHoverItem
               key={s.n}
+              id={s.n}
+              as="li"
               className="border-r border-b border-border bg-[linear-gradient(180deg,oklch(1_0_0/0.03)_0%,transparent_55%)] px-[1.35rem] pt-7 pb-8 max-[560px]:border-r-0 min-[921px]:border-b-0 min-[921px]:last:border-r-0 max-[920px]:nth-2:border-r-0 max-[920px]:nth-3:border-b-0 max-[920px]:nth-4:border-b-0 max-[920px]:nth-4:border-r-0 max-[560px]:last:border-b-0"
             >
               <div className="mb-5 h-20 opacity-90" aria-hidden="true">
@@ -170,8 +179,9 @@ export function HowItWorks() {
               <span className="font-mono text-xs tracking-[0.16em] text-muted-foreground">{s.n}</span>
               <h3 className="mt-2.5 mb-2 text-[1.2rem] font-medium tracking-[-0.02em]">{s.t}</h3>
               <p className="text-[0.925rem] text-muted-foreground">{s.p}</p>
-            </li>
+            </CardHoverItem>
           ))}
+          </CardHoverGroup>
         </Reveal>
       </div>
     </section>
@@ -198,7 +208,7 @@ export function WhyUs() {
                 ["02 · Shopify", "Tu tienda como verdad: pedidos, AOV y catálogo cruzados con la señal."],
                 ["03 · BYO keys", "Claude + kie.ai con tus propias API keys, en tu workspace."],
               ].map(([l, p]) => (
-                <TiltCard key={l} className="px-5 py-6">
+                <TiltCard key={l} className="glass rounded-2xl px-5 py-6 hover:border-glass-border-hover">
                   <Label>{l}</Label>
                   <p className="mt-3.5 text-[0.975rem] text-ink-secondary">{p}</p>
                 </TiltCard>
@@ -235,9 +245,11 @@ export function Signals() {
         </Reveal>
         <Reveal className="grid gap-4 max-[560px]:grid-cols-1 max-[1100px]:grid-cols-2 min-[1101px]:grid-cols-4">
           {ADS.map((a, i) => (
-            <article
+            <TiltCard
               key={a.name}
-              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,transform] duration-200 motion-safe:hover:-translate-y-0.5 hover:border-border-strong"
+              as="article"
+              maxTilt={3}
+              className="flex flex-col overflow-hidden rounded-xl border border-border bg-card hover:border-border-strong"
             >
               <div className="px-3.5 pt-3.5 pb-2.5">
                 <div className="mb-3 flex flex-wrap gap-1.5">
@@ -287,7 +299,7 @@ export function Signals() {
               >
                 {a.hot ? "Guardado" : "Guardar en favoritos"}
               </button>
-            </article>
+            </TiltCard>
           ))}
         </Reveal>
       </div>
@@ -312,12 +324,12 @@ export function Pricing() {
             ["02", "Pro", "Más lookups, colecciones y generador de creatives con tus keys."],
             ["03", "Business", "Equipos, asientos extra y límites pensados para escalar el spy."],
           ].map(([n, t, p]) => (
-            <article key={n} className="flex min-h-48 flex-col rounded-lg border border-border bg-canvas px-6 py-7">
+            <TiltCard key={n} as="article" maxTilt={3} className="flex min-h-48 flex-col rounded-lg border border-border bg-canvas px-6 py-7 hover:border-border-strong">
               <Label>{n}</Label>
               <h3 className="mt-4 mb-2.5 text-[1.35rem] font-medium tracking-[-0.02em]">{t}</h3>
               <p className="flex-1 text-[0.95rem] text-muted-foreground">{p}</p>
               <span className="mt-6 font-mono text-[0.6875rem] tracking-[0.14em] text-ink-secondary uppercase">Próximamente</span>
-            </article>
+            </TiltCard>
           ))}
         </div>
         <div className="mt-8">
@@ -385,9 +397,11 @@ export function FinalCta() {
         </Lede>
       </Reveal>
       <Reveal className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-        <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
-          <Link href="/login">Empezar gratis</Link>
-        </Button>
+        <MagneticButton>
+          <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
+            <Link href="/login">Empezar gratis</Link>
+          </Button>
+        </MagneticButton>
         <a
           href="#como"
           className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"

@@ -2,7 +2,7 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
-import { Loader2 } from "lucide-react"
+import { PulseDots } from "@/components/amicro/pulse-dots"
 
 const ACTION =
   "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
@@ -86,7 +86,7 @@ function Button({
         children
       ) : (
         <>
-          {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          {loading ? <PulseDots /> : null}
           {children}
         </>
       )}
