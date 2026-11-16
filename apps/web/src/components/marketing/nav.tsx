@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { MagneticButton } from "@/components/amicro/magnetic-button";
 import { PulseMark } from "@/components/layout/logo";
 import { BRAND_NAME } from "@/lib/brand";
 
@@ -37,7 +36,6 @@ export function MarketingNav({ signedIn }: { signedIn: boolean }) {
             </a>
           ))}
         </nav>
-        <MagneticButton>
         <Button variant="action" size="sm" className="h-9 px-4" asChild>
           {signedIn ? (
             <Link href="/ads">Ir al panel</Link>
@@ -45,7 +43,6 @@ export function MarketingNav({ signedIn }: { signedIn: boolean }) {
             <Link href="/login">Empezar gratis</Link>
           )}
         </Button>
-        </MagneticButton>
       </div>
     </header>
   );

@@ -5,7 +5,6 @@ import { PulseMark } from "@/components/layout/logo";
 import { Reveal } from "./fx/reveal";
 import { TiltCard } from "@/components/amicro/tilt-card";
 import { CardHoverGroup, CardHoverItem } from "@/components/amicro/card-hover";
-import { MagneticButton } from "@/components/amicro/magnetic-button";
 import { Display, H2, Label, Lede } from "./typography";
 
 const frame = "mx-auto w-(--ws-frame)";
@@ -397,11 +396,9 @@ export function FinalCta() {
         </Lede>
       </Reveal>
       <Reveal className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-        <MagneticButton>
           <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
             <Link href="/login">Empezar gratis</Link>
           </Button>
-        </MagneticButton>
         <a
           href="#como"
           className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"

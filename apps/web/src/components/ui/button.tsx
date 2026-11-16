@@ -1,12 +1,15 @@
+"use client"
+
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { PulseDots } from "@/components/amicro/pulse-dots"
+import { useMagnetic } from "@/components/amicro/magnetic-button"
 
 const ACTION =
   "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
-  "relative overflow-hidden transition-[filter,box-shadow,transform] duration-200 " +
+  "relative overflow-hidden transition-[filter,box-shadow,translate,scale] duration-200 " +
   "motion-safe:hover:-translate-y-px motion-safe:active:scale-[0.98] " +
   "before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full " +
   "before:bg-[linear-gradient(110deg,transparent_30%,oklch(1_0_0/0.4)_50%,transparent_70%)] " +
@@ -64,6 +67,7 @@ function Button({
   loading = false,
   disabled,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
@@ -71,9 +75,23 @@ function Button({
     loading?: boolean
   }) {
   const Comp = asChild ? Slot.Root : "button"
+  // Tirón magnético solo en `action` (y su alias `lime`); sin wrapper, así que `asChild`,
+  // foco, teclado y layout no cambian. Apagado con disabled/loading.
+  const localRef = React.useRef<HTMLElement | null>(null)
+  const magnetic = (variant === "action" || variant === "lime") && !disabled && !loading
+  useMagnetic(localRef, magnetic)
+  const setRef = React.useCallback(
+    (node: HTMLElement | null) => {
+      localRef.current = node
+      if (typeof ref === "function") ref(node as HTMLButtonElement | null)
+      else if (ref) (ref as React.RefObject<HTMLButtonElement | null>).current = node as HTMLButtonElement | null
+    },
+    [ref],
+  )
 
   return (
     <Comp
+      ref={setRef}
       data-slot="button"
       data-variant={variant}
       data-size={size}
