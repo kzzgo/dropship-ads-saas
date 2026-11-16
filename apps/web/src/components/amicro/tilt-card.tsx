@@ -2,7 +2,8 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { motion, useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
+import { useMotionTemplate, useMotionValue, useSpring, useTransform } from "motion/react";
+import * as m from "motion/react-m";
 import { useFinePointer, useReducedMotion } from "@/hooks/use-reduced-motion";
 import { cn } from "@/lib/utils";
 
@@ -47,7 +48,7 @@ function TiltCardMotion({ children, className, as: Tag = "div", maxTilt = 4 }: O
   const glare = useMotionTemplate`radial-gradient(260px circle at ${gx} ${gy}, oklch(1 0 0 / 0.08), transparent 70%)`;
   const glareOpacity = useSpring(0, { damping: 24, stiffness: 200 });
 
-  const Comp = motion[Tag];
+  const Comp = Tag === "article" ? m.article : m.div; // `m` (sin features): solo style con motion values
   return (
     <Comp
       ref={ref as never}
@@ -67,7 +68,7 @@ function TiltCardMotion({ children, className, as: Tag = "div", maxTilt = 4 }: O
       style={{ rotateX, rotateY, transformPerspective: 900 }}
       className={cn(BASE, className)}
     >
-      <motion.span
+      <m.span
         aria-hidden
         className="pointer-events-none absolute inset-0 rounded-[inherit]"
         style={{ background: glare, opacity: glareOpacity }}

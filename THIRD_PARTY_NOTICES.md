@@ -2,9 +2,12 @@
 
 ## Amicro (micro-transitions)
 
-Componentes en `apps/web/src/components/amicro/` (`blur-text`, `card-hover`, `ios-spinner`,
-`magnetic-button`, `pulse-dots`, `scroll-reveal`, `skeleton`, `spotlight`, `tilt-card`) adaptados
-de Amicro.
+Componentes en `apps/web/src/components/amicro/` (`card-cover-flow`, `ios-spinner`, `magnetic-button`,
+`mono-charts`, `morph-loader`, `pulse-dots`, `skeleton`, `text-reveal`, `tilt-card`) adaptados de Amicro.
+Origen por pieza (rutas en el commit fijado): `card-cover-flow` ← `src/components/cards/CardCoverFlow.tsx`;
+`mono-charts` ← `src/components/mono-charts/MonoRounded{Area,Sparkline,Bar}Chart.tsx`;
+`morph-loader` ← `registry/ui/loading/morph-loader.tsx`; `text-reveal` ← `registry/ui/text/text-reveal.tsx`;
+el resto, del registry `@amicro` con el mismo nombre.
 
 - Repositorio: https://github.com/Subhan-code/Amicro--Micro-transitions-
 - Commit de origen (`main` al instalar): `73a6d5c2b28b30ad6f6d98550bb6175cbf51132b`
@@ -13,7 +16,9 @@ de Amicro.
   de origen es el commit indicado arriba.
 
 Varios componentes están modificados respecto al original (p. ej. `pulse-dots` en CSS puro,
-`magnetic-button` como función imperativa, `tilt-card` sin estilos de stock, `blur-text` por palabras).
+`magnetic-button` como función imperativa, `tilt-card` sin estilos de stock y con `m`, `card-cover-flow` con
+contenido propio en vez de fotos de Unsplash, `mono-charts` reducido al trazado, `text-reveal` con blur y
+texto accesible en `sr-only`).
 
 ### Licencia (MIT)
 
