@@ -1,141 +1,152 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { ArrowRight } from "lucide-react";
-import * as m from "motion/react-m";
-import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { L_EASE } from "./motion";
-import { Rise } from "./rise";
-import { Illustrative } from "./section";
-import { LineChart } from "./viz";
-import { VARIANTS } from "./data";
+import Link from "next/link";
+import { FrameNav } from "./frame-nav";
+import { Stage } from "./stage";
 
-type Phase = "generating" | "testing" | "winner";
+const THUMBS = [
+  { src: "/landing/variant-up.webp", alt: "Variation of the winning coat, tighter crop", y: 304 },
+  { src: "/landing/variant-profile.webp", alt: "Variation, profile", y: 445 },
+  { src: "/landing/variant-back.webp", alt: "Variation, from behind", y: 585 },
+];
 
-/** Todo es simulado en cliente (sin llamadas): demuestra el flujo Generate → Testing → Winner con datos ilustrativos. */
-export function CreateTestStudio() {
-  const reduce = useReducedMotion();
-  const [phase, setPhase] = useState<Phase>("testing");
-  const [round, setRound] = useState(0);
-  const [sel, setSel] = useState(0);
-  const [prompt, setPrompt] = useState("Create 3 variations of this ad with a more premium, minimal aesthetic.");
-  const timers = useRef<number[]>([]);
-  const v = VARIANTS[sel];
+const METRICS = [
+  { label: "CTR", value: "4.8%", delta: "↑ +12.4%", deltaColor: "#C8FF45", y: 316 },
+  { label: "ROAS", value: "6.1x", delta: "↑ +14.7%", deltaColor: "#fff", y: 458 },
+  { label: "Spend", value: "$12.4k", delta: "", deltaColor: "#fff", y: 599 },
+];
 
-  useEffect(() => {
-    const t = timers.current;
-    return () => t.forEach(clearTimeout);
-  }, []);
-
-  const generate = () => {
-    timers.current.forEach(clearTimeout);
-    setPhase("generating");
-    timers.current = [
-      window.setTimeout(() => {
-        setRound((r) => r + 1);
-        setSel(0);
-        setPhase("testing");
-      }, 1600),
-      window.setTimeout(() => setPhase("winner"), 4200),
-    ];
-  };
-
-  const busy = phase === "generating";
-  const pill = phase === "generating" ? "Generating..." : phase === "testing" ? "Testing..." : "Winner found";
-
+export function CreateTestStudio({ signedIn }: { signedIn: boolean }) {
   return (
-    <div>
-      <div className="grid rounded-[7px] border border-border bg-[#030303] lg:grid-cols-[minmax(0,209fr)_minmax(0,374fr)]">
-        <div className="border-b border-border lg:border-r lg:border-b-0">
-          <div className="p-4 pb-4">
-            <span className="text-[0.8125rem]">Generate variations</span>
-            <label className="mt-3 block">
-              <span className="sr-only">Prompt</span>
-              <textarea
-                value={prompt}
-                onChange={(e) => setPrompt(e.target.value)}
-                rows={3}
-                className="h-[91px] w-full resize-none rounded-[4px] border border-border bg-[#030303] p-3 text-[0.72rem] leading-[1.55] text-muted-foreground outline-none transition-colors duration-200 focus-visible:border-[var(--lime)]"
-              />
-            </label>
-            <button
-              type="button"
-              onClick={generate}
-              disabled={busy}
-              className="ws-btn ws-btn--lime relative mt-3 inline-flex h-[31px] items-center gap-2 overflow-hidden rounded-[4px] bg-[var(--lime)] px-3.5 text-[0.72rem] font-medium text-[#000000] outline-none focus-visible:ring-2 focus-visible:ring-[var(--lime)] focus-visible:ring-offset-2 focus-visible:ring-offset-[#030303] disabled:opacity-60"
-            >
-              <span className="relative z-10 inline-flex items-center gap-2">
-                {busy ? "Generating" : "Generate"}
-                <ArrowRight className="size-3" aria-hidden />
-              </span>
-            </button>
+    <Stage
+      id="create-test"
+      mobile={
+        <div className="lp-m">
+          <h2>
+            Turn a signal
+            <br />
+            into a winner.
+          </h2>
+          <p>
+            Generate variations, <em>test concepts</em>
+            <br />
+            and find what performs best.
+          </p>
+          <Link href="/login" className="lp-m-lime">
+            Start testing →
+          </Link>
+          <div className="lp-m-photo lp-m-winner">
+            <Image
+              src="/landing/winner-coat.webp"
+              alt="Winning creative, person in a dark coat looking up"
+              width={682}
+              height={842}
+              sizes="100vw"
+            />
+            <span className="lp-winner-badge">
+              <i aria-hidden />
+              Winner
+            </span>
           </div>
-          <div className="border-t border-border p-4">
-            <span className="text-[0.75rem] text-muted-foreground">Variants</span>
-            <ul className="mt-3 grid grid-cols-3 gap-2" aria-label="Variants">
-              {VARIANTS.map((vr, i) => (
-                <li key={`${round}-${vr.id}`}>
-                  <m.button
-                    type="button"
-                    onClick={() => setSel(i)}
-                    aria-pressed={sel === i}
-                    aria-label={`${vr.label}${phase === "winner" && i === 0 ? " (winner)" : ""}`}
-                    initial={reduce ? false : { clipPath: "inset(0 0 100% 0)" }}
-                    animate={{ clipPath: "inset(0 0 0% 0)" }}
-                    transition={{ duration: 0.9, delay: i * 0.12, ease: L_EASE }}
-                    className={`relative block aspect-[77/83] w-full overflow-hidden rounded-[4px] border transition-[border-color] duration-300 ${sel === i ? "border-[var(--lime)]" : "border-border hover:border-white/35"} ${busy ? "opacity-40" : ""}`}
-                  >
-                    <Image src={vr.src} alt="" fill sizes="80px" className="object-cover" />
-                    {phase === "winner" && i === 0 ? (
-                      <span className="absolute top-1 left-1 rounded-[2px] bg-[var(--lime)] px-1 py-px text-[0.5rem] font-medium text-[#000000]">Winner</span>
-                    ) : null}
-                  </m.button>
-                </li>
-              ))}
-            </ul>
-          </div>
-        </div>
-
-        <div className="grid gap-4 p-4 pt-5 sm:grid-cols-[minmax(0,308fr)_minmax(0,172fr)]">
-          <div className="relative min-h-[18rem] overflow-hidden rounded-[4px] border border-border sm:min-h-[278px]">
-            <m.div
-              key={`${round}-${v.id}`}
-              className="absolute inset-0"
-              initial={reduce ? false : { clipPath: "inset(0 100% 0 0)" }}
-              animate={{ clipPath: "inset(0 0% 0 0)" }}
-              transition={{ duration: 1, ease: L_EASE }}
-            >
-              <Image src={v.src} alt={`${v.label} ad preview`} fill sizes="(min-width:1024px) 310px, 90vw" className="object-cover" />
-            </m.div>
-          </div>
-
-          <div className="flex flex-col gap-2.5">
-            <div className="flex justify-start sm:justify-end" aria-live="polite">
-              <span className="inline-flex items-center gap-2 rounded-[5px] border border-border px-3 py-1.5 text-[0.75rem]">
-                <span className={`size-1.5 rounded-full bg-[var(--lime)] ${phase === "winner" ? "" : "animate-pulse"}`} aria-hidden />
-                {pill}
-              </span>
+          <div className="lp-m-metrics">
+            <div>
+              <span>CTR</span>
+              <strong>4.8%</strong>
+              <em>↑ +12.4%</em>
             </div>
-            {(
-              [
-                ["CTR", `${v.ctr}%`, v.ctrS],
-                ["ROAS", `${v.roas}x`, v.roasS],
-                ["Spend", v.spend, v.spendS],
-              ] as const
-            ).map(([k, val, s]) => (
-              <Rise key={k} y={12} className="relative flex-1 rounded-[4px] bg-[#030303] px-3 py-2.5">
-                <div className="text-[0.6875rem] text-muted-foreground">{k}</div>
-                <div className="mt-1.5 text-[1.375rem] leading-none font-light tracking-[-0.02em] tabular-nums">{val}</div>
-                <div className="absolute right-3 bottom-3 h-[26px] w-[56px]">
-                  <LineChart key={`${round}-${v.id}-${k}`} data={[...s]} label={`${k} trend for ${v.label}, illustrative data`} stroke={1.25} className="size-full" />
-                </div>
-              </Rise>
-            ))}
+            <div>
+              <span>ROAS</span>
+              <strong>6.1x</strong>
+              <em className="lp-m-dim">↑ +14.7%</em>
+            </div>
+            <div>
+              <span>Spend</span>
+              <strong>$12.4k</strong>
+            </div>
           </div>
+          <p className="lp-note">Illustrative data</p>
         </div>
-      </div>
-      <Illustrative />
-    </div>
+      }
+    >
+      <svg className="lp-art" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden>
+        <g fill="none" strokeLinecap="round">
+          <path d="M585 219 C741 170 936 189 1061 279" stroke="rgba(255,255,255,0.10)" strokeWidth="1.5" />
+          <path d="M1086 277 C1150 230 1200 110 1277 22" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+          <path d="M1104 277 C1230 250 1380 140 1440 66" stroke="rgba(255,255,255,0.12)" strokeWidth="1.5" />
+          <path d="M675 355 C741 355 741 458 803 458" stroke="rgba(255,255,255,0.27)" strokeWidth="1.5" />
+          <path d="M675 355 C741 355 741 482 803 482" stroke="rgba(255,255,255,0.27)" strokeWidth="1.5" />
+          <path d="M675 493 L805 493" stroke="url(#v2line)" strokeWidth="1.5" />
+          <path d="M675 634 C741 634 741 501 803 501" stroke="rgba(255,255,255,0.27)" strokeWidth="1.5" />
+          <path d="M675 634 C741 634 741 527 803 527" stroke="rgba(255,255,255,0.27)" strokeWidth="1.5" />
+          <path d="M1146 493 L1193 493" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" />
+          <path d="M1146 350 L1195 380" stroke="rgba(255,255,255,0.08)" strokeWidth="1.5" />
+          <line x1="598" y1="761" x2="1288" y2="761" stroke="url(#time)" strokeWidth="2" />
+          {[598, 842, 1072].map((x) => (
+            <circle key={x} cx={x} cy="761" r="7" fill="#000" stroke="rgba(255,255,255,0.55)" strokeWidth="2" />
+          ))}
+          <circle cx="1288" cy="761" r="16" fill="#C8FF45" opacity="0.35" />
+          <circle cx="1288" cy="761" r="8" fill="#C8FF45" />
+        </g>
+        <defs>
+          <linearGradient id="v2line" x1="675" x2="805" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.10" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0.20" />
+          </linearGradient>
+          <linearGradient id="time" x1="598" x2="1288" y1="0" y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0" stopColor="#fff" stopOpacity="0.11" />
+            <stop offset="0.74" stopColor="#fff" stopOpacity="0.11" />
+            <stop offset="1" stopColor="#C8FF45" stopOpacity="0.65" />
+          </linearGradient>
+        </defs>
+      </svg>
+
+      <FrameNav signedIn={signedIn} variant="f3" />
+
+      <h2 className="lp-abs lp-ct-title">
+        <span>Turn a signal</span>
+        <span>into a winner.</span>
+      </h2>
+      <p className="lp-abs lp-ct-sub">
+        Generate variations, <em>test concepts</em>
+        <br />
+        and find what performs best.
+      </p>
+      <Link href="/login" className="lp-abs lp-ct-link">
+        Start testing
+        <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden>
+          <path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="#C8FF45" strokeWidth="1.5" />
+        </svg>
+      </Link>
+
+      {THUMBS.map((t) => (
+        <div key={t.src} className="lp-abs lp-thumb" style={{ top: t.y }}>
+          <Image src={t.src} alt={t.alt} fill sizes="84px" style={{ objectFit: "cover" }} />
+        </div>
+      ))}
+
+      <figure className="lp-abs lp-winner">
+        <Image
+          src="/landing/winner-coat.webp"
+          alt="Winning creative, person in a dark coat looking up"
+          fill
+          sizes="341px"
+          style={{ objectFit: "cover", objectPosition: "center 30%" }}
+        />
+        <span className="lp-winner-badge">
+          <i aria-hidden />
+          Winner
+        </span>
+      </figure>
+
+      {METRICS.map((m) => (
+        <div key={m.label} className="lp-abs lp-ctm" style={{ top: m.y }}>
+          <span>{m.label}</span>
+          <strong>{m.value}</strong>
+          {m.delta ? <em style={{ color: m.deltaColor }}>{m.delta}</em> : null}
+        </div>
+      ))}
+      <p className="lp-abs lp-note" style={{ left: 55, top: 820 }}>
+        Illustrative data
+      </p>
+    </Stage>
   );
 }
