@@ -417,3 +417,8 @@
   .amicro-skeleton-sweep { animation: none; display: none; }
   .amicro-ios-tick { animation: none; opacity: var(--tick-o, 0.6); }
 }
+
+/* Entrada del chart de historial (antes motion): fade + 6px, ease de lib/motion; sin animación con reduced-motion */
+@keyframes amicro-fade-up { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+.amicro-fade-up { animation: amicro-fade-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .amicro-fade-up { animation: none; } }

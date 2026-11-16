@@ -2,10 +2,7 @@
 
 import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
-import { LazyMotion } from "motion/react";
-import * as m from "motion/react-m";
 import { useReducedMotion } from "@/hooks/use-reduced-motion";
-import { EASE } from "@/lib/motion";
 import { LineChart } from "lucide-react";
 import type { AdSnapshot } from "@/types";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -17,8 +14,6 @@ import {
   type ChartConfig,
 } from "@/components/ui/chart";
 import { formatCompact, formatDate, formatNumber } from "@/lib/format";
-
-const loadFeatures = () => import("motion/react").then((x) => x.domAnimation);
 
 const config = {
   eu_total_reach: { label: "Alcance UE", color: "var(--foreground)" },
@@ -54,13 +49,7 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
           </TabsList>
         </Tabs>
       </div>
-      <LazyMotion features={loadFeatures}>
-      <m.div
-        key={range}
-        initial={reduce ? false : { opacity: 0, y: 6 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.3, ease: EASE }}
-      >
+      <div key={range} className="amicro-fade-up">
       <ChartContainer config={config} className="aspect-auto h-64 w-full">
         <AreaChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
           <defs>
@@ -107,8 +96,7 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
           />
         </AreaChart>
       </ChartContainer>
-      </m.div>
-      </LazyMotion>
+      </div>
     </div>
   );
 }
