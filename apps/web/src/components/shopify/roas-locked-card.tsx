@@ -6,7 +6,7 @@ export function RoasLockedCard() {
   return (
     <KpiCard label="ROAS">
       <span aria-hidden className="blur-sm select-none text-3xl font-semibold tracking-tight">
-        3,2x
+        ——
       </span>
       <div className="absolute inset-0 grid place-items-center bg-background/70">
         <div className="flex flex-col items-center gap-1">

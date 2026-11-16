@@ -15,16 +15,19 @@ export function TiltCard({
   className,
   as: Tag = "div",
   maxTilt = 4,
+  disabled = false,
 }: {
   children: ReactNode;
   className?: string;
   as?: "div" | "article";
   maxTilt?: number;
+  /** Sin tilt ni glare (solo el contenedor). */
+  disabled?: boolean;
 }) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const fine = useFinePointer();
-  const enabled = fine && !reduce;
+  const enabled = fine && !reduce && !disabled;
 
   const px = useMotionValue(0.5);
   const py = useMotionValue(0.5);

@@ -390,18 +390,6 @@
   }
 }
 
-/* Hover tilt + glare (glass.md §c) — solo cards de presentación */
-.glass-tilt { transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-  transition: transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 200ms, border-color 200ms; position: relative; }
-.glass-tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.10), transparent 60%);
-  transition: opacity 200ms; }
-@media (hover: hover) and (pointer: fine) {
-  .glass-tilt:hover { box-shadow: var(--shadow-glass-hover); }
-  .glass-tilt:hover::after { opacity: 1; }
-  .glass-tilt[data-tilting="true"] { transition: box-shadow 200ms, border-color 200ms; }
-}
-@media (prefers-reduced-motion: reduce) { .glass-tilt { transform: none !important; } }
 
 @layer base {
   * {

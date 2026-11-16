@@ -5,10 +5,10 @@ import type { ComponentType, SVGProps } from "react";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/amicro/skeleton";
+import { TiltCard } from "@/components/amicro/tilt-card";
 import { InstagramIcon, TikTokIcon, XIcon, YouTubeIcon } from "@/components/icons/brand-icons";
 import { EmptyState } from "@/components/layout/empty-state";
-import { useTilt } from "@/hooks/use-tilt";
 import { cn } from "@/lib/utils";
 import type { SocialKey } from "@/lib/profile/schema";
 
@@ -103,7 +103,6 @@ type Props = {
 
 /** Business card de cristal con borde metal plata (glass.md §d). */
 export function BusinessCard({ data, className, isOwner = false, loading = false, tilt = false, shareUrl, onEdit, onShare }: Props) {
-  const tiltProps = useTilt<HTMLElement>();
   if (loading) return <CardSkeleton className={className} />;
 
   const name = data.displayName.trim();
@@ -130,10 +129,7 @@ export function BusinessCard({ data, className, isOwner = false, loading = false
   const showFooter = (isOwner && Boolean(onEdit)) || canShare;
 
   return (
-    <article
-      {...(tilt ? tiltProps : null)}
-      className={cn(shell, tilt && "glass-tilt", className)}
-    >
+    <TiltCard as="article" disabled={!tilt} className={cn(shell, className)}>
       <header className="flex items-center gap-4">
         <Avatar className="size-16 ring-1 ring-white/20 ring-offset-2 ring-offset-black">
           {data.avatarUrl ? <AvatarImage src={data.avatarUrl} alt="" /> : null}
@@ -218,6 +214,6 @@ export function BusinessCard({ data, className, isOwner = false, loading = false
           )}
         </footer>
       ) : null}
-    </article>
+    </TiltCard>
   );
 }
