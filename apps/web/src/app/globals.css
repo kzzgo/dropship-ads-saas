@@ -391,6 +391,11 @@
 }
 
 
+/* PulseDots (Amicro) en CSS puro: opacidad pulsante, color heredado; fija con reduced-motion */
+@keyframes pulse-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; opacity: 0.7; } }
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

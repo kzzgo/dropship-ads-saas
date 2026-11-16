@@ -1,11 +1,9 @@
-"use client"
-
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
 import { PulseDots } from "@/components/amicro/pulse-dots"
-import { useMagnetic } from "@/components/amicro/magnetic-button"
+import { MagneticRoot } from "@/components/ui/magnetic-root"
 
 const ACTION =
   "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
@@ -74,24 +72,16 @@ function Button({
     asChild?: boolean
     loading?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : "button"
-  // Tirón magnético solo en `action` (y su alias `lime`); sin wrapper, así que `asChild`,
-  // foco, teclado y layout no cambian. Apagado con disabled/loading.
-  const localRef = React.useRef<HTMLElement | null>(null)
-  const magnetic = (variant === "action" || variant === "lime") && !disabled && !loading
-  useMagnetic(localRef, magnetic)
-  const setRef = React.useCallback(
-    (node: HTMLElement | null) => {
-      localRef.current = node
-      if (typeof ref === "function") ref(node as HTMLButtonElement | null)
-      else if (ref) (ref as React.RefObject<HTMLButtonElement | null>).current = node as HTMLButtonElement | null
-    },
-    [ref],
-  )
+  // Tirón magnético solo en `action` (y su alias `lime`): su raíz es un hijo client que carga
+  // `motion` en diferido. El resto de variantes usa <button>/Slot sin JS de animación.
+  const action = variant === "action" || variant === "lime"
+  const Comp = action ? MagneticRoot : asChild ? Slot.Root : "button"
+  const extra = action ? { asChild, magnetic: !disabled && !loading } : null
 
   return (
     <Comp
-      ref={setRef}
+      ref={ref}
+      {...extra}
       data-slot="button"
       data-variant={variant}
       data-size={size}
