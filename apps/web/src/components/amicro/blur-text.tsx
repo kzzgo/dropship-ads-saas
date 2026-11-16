@@ -1,3 +1,4 @@
+/* Amicro (MIT) — https://github.com/Subhan-code/Amicro--Micro-transitions- @ 73a6d5c2b28b30ad6f6d98550bb6175cbf51132b */
 "use client";
 
 import { Fragment, useLayoutEffect, useState } from "react";
@@ -8,7 +9,8 @@ import { EASE } from "@/lib/motion";
  * BlurText de Amicro (entrada por carácter con blur) adaptado a titulares:
  * - Agrupa por palabra (no parte palabras al envolver) y respeta `<br />` vía `lines`.
  * - SSR visible; tras montar se arma antes del primer paint solo si no hay reduced-motion.
- * - Lector de pantalla: el texto completo va en `aria-label`; los spans son decorativos.
+ * - Lector de pantalla: el texto real va en un `sr-only` y la copia animada en `aria-hidden`,
+ *   así el heading se lee completo.
  */
 export function BlurText({
   text,
@@ -34,10 +36,12 @@ export function BlurText({
   const words = text.split(" ");
   let n = 0;
   return (
-    <span aria-label={text} className={className}>
+    <span className={className}>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden>
       {words.map((w, wi) => (
         <Fragment key={wi}>
-        <span aria-hidden className="inline-block whitespace-nowrap">
+        <span className="inline-block whitespace-nowrap">
           {Array.from(w).map((ch, ci) => {
             const i = n++;
             return (
@@ -63,6 +67,7 @@ export function BlurText({
         {wi < words.length - 1 ? " " : null}
       </Fragment>
     ))}
+      </span>
     </span>
   );
 }

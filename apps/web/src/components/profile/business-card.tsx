@@ -66,7 +66,7 @@ async function defaultShare(url: string, title: string) {
 }
 
 const shell =
-  "glass-metal relative flex w-full max-w-[360px] min-h-[220px] flex-col gap-3 rounded-2xl p-5 text-foreground";
+  "glass-metal relative flex w-full max-w-[360px] min-h-[220px] flex-col gap-3 rounded-2xl p-5 text-foreground hover:shadow-glass-hover";
 
 function CardSkeleton({ className }: { className?: string }) {
   return (

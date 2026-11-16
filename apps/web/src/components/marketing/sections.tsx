@@ -396,9 +396,9 @@ export function FinalCta() {
         </Lede>
       </Reveal>
       <Reveal className="mt-9 flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
-          <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
-            <Link href="/login">Empezar gratis</Link>
-          </Button>
+        <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
+          <Link href="/login">Empezar gratis</Link>
+        </Button>
         <a
           href="#como"
           className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"
