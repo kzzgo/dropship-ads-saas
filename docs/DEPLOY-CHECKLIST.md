@@ -2,6 +2,15 @@
 
 Pendientes acumulados hasta el primer deploy (Vercel + worker). Marcar al desplegar.
 
+
+## Textos legales y listing de Shopify (BLOQUEANTE)
+
+**Bloqueante antes de producción y antes del listing de la app pública de Shopify.** Hoy `/privacy` y `/terms` son holdings provisionales (sin política vigente) y deben llevar `robots: noindex` mientras lo sean. El email de soporte en `BRAND_SUPPORT_EMAIL` es el placeholder `soporte@example.com`. Según k, los textos legales se verán más adelante; este ítem permanece abierto hasta entonces.
+
+- [ ] Publicar **textos legales reales** en `/privacy` y `/terms`: datos recogidos, uso, retención y borrado, GDPR, contacto real y razón social.
+- [ ] Quitar el `noindex` al publicar esos textos (mientras sean provisionales deben seguir con `robots: noindex`).
+- [ ] Poner el **email real de soporte** en `BRAND_SUPPORT_EMAIL` (`apps/web/src/lib/brand.ts`) y usarlo en footer, páginas legales y resto de la UI.
+
 ## Variables de entorno
 - [ ] `LOG_HASH_SALT` definida en producción (obligatoria desde #39: sin ella las rutas autenticadas devuelven 500). Ver `apps/web/.env.example`.
 - [ ] `KIE_WEBHOOK_SECRET` definida en producción (obligatoria con #44: sin ella el servidor no arranca). Generar con `openssl rand -base64 32`. Ver `apps/web/.env.example` y `/.env.example`.
