@@ -52,7 +52,7 @@ export default function LandingPage() {
           <div className="lp-screen">
             <div className="lp-fit">
               <div className="lp-stage">
-                <FrameNav signedIn={false} variant="f1" />
+                <FrameNav signedIn={false} variant="f1" primary />
               </div>
             </div>
           </div>

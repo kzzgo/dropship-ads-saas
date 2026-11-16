@@ -13,6 +13,7 @@ const landingFont = localFont({
     { path: "../../fonts/InterTight-600.woff2", weight: "600", style: "normal" },
   ],
   display: "swap",
+  preload: true,
 });
 
 /**

@@ -1,9 +1,11 @@
+import Image from "next/image";
+import Link from "next/link";
 import { FrameNav } from "./frame-nav";
 import { Stage } from "./stage";
 
 const THUMBS = [
-  { src: "/landing/variant-profile.webp", alt: "Variation, profile", y: 304 },
-  { src: "/landing/variant-laugh.webp", alt: "Variation, looking up", y: 445 },
+  { src: "/landing/variant-up.webp", alt: "Variation of the winning coat, tighter crop", y: 304 },
+  { src: "/landing/variant-profile.webp", alt: "Variation, profile", y: 445 },
   { src: "/landing/variant-back.webp", alt: "Variation, from behind", y: 585 },
 ];
 
@@ -15,7 +17,56 @@ const METRICS = [
 
 export function CreateTestStudio({ signedIn }: { signedIn: boolean }) {
   return (
-    <Stage id="create-test">
+    <Stage
+      id="create-test"
+      mobile={
+        <div className="lp-m">
+          <h2>
+            Turn a signal
+            <br />
+            into a winner.
+          </h2>
+          <p>
+            Generate variations, <em>test concepts</em>
+            <br />
+            and find what performs best.
+          </p>
+          <Link href="/login" className="lp-m-lime">
+            Start testing →
+          </Link>
+          <div className="lp-m-photo lp-m-winner">
+            <Image
+              src="/landing/winner-coat.webp"
+              alt="Winning creative, person in a dark coat looking up"
+              width={682}
+              height={842}
+              sizes="100vw"
+            />
+            <span className="lp-winner-badge">
+              <i aria-hidden />
+              Winner
+            </span>
+          </div>
+          <div className="lp-m-metrics">
+            <div>
+              <span>CTR</span>
+              <strong>4.8%</strong>
+              <em>↑ +12.4%</em>
+            </div>
+            <div>
+              <span>ROAS</span>
+              <strong>6.1x</strong>
+              <em className="lp-m-dim">↑ +14.7%</em>
+            </div>
+            <div>
+              <span>Spend</span>
+              <strong>$12.4k</strong>
+            </div>
+          </div>
+          <p className="lp-note">Illustrative data</p>
+        </div>
+      }
+    >
       <svg className="lp-art" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden>
         <g fill="none" strokeLinecap="round">
           <path d="M585 219 C741 170 936 189 1061 279" stroke="rgba(255,255,255,0.10)" strokeWidth="1.5" />
@@ -59,21 +110,27 @@ export function CreateTestStudio({ signedIn }: { signedIn: boolean }) {
         <br />
         and find what performs best.
       </p>
-      <a href="/login" className="lp-abs lp-ct-link">
+      <Link href="/login" className="lp-abs lp-ct-link">
         Start testing
         <svg viewBox="0 0 18 12" width="18" height="12" aria-hidden>
           <path d="M0 6h16M11 1l5 5-5 5" fill="none" stroke="#C8FF45" strokeWidth="1.5" />
         </svg>
-      </a>
+      </Link>
 
       {THUMBS.map((t) => (
         <div key={t.src} className="lp-abs lp-thumb" style={{ top: t.y }}>
-        <img src={t.src} alt={t.alt} />
+          <Image src={t.src} alt={t.alt} fill sizes="84px" style={{ objectFit: "cover" }} />
         </div>
       ))}
 
       <figure className="lp-abs lp-winner">
-        <img src="/landing/winner-coat.webp" alt="Winning creative, person in a dark coat looking up" />
+        <Image
+          src="/landing/winner-coat.webp"
+          alt="Winning creative, person in a dark coat looking up"
+          fill
+          sizes="341px"
+          style={{ objectFit: "cover", objectPosition: "center 30%" }}
+        />
         <span className="lp-winner-badge">
           <i aria-hidden />
           Winner
@@ -87,6 +144,9 @@ export function CreateTestStudio({ signedIn }: { signedIn: boolean }) {
           {m.delta ? <em style={{ color: m.deltaColor }}>{m.delta}</em> : null}
         </div>
       ))}
+      <p className="lp-abs lp-note" style={{ left: 55, top: 820 }}>
+        Illustrative data
+      </p>
     </Stage>
   );
 }

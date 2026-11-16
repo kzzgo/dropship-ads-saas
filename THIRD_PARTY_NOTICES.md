@@ -43,10 +43,16 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 ```
 
-## Fotografías de la landing (Unsplash)
+## Inter Tight (landing)
 
-Las fotos de `apps/web/public/landing/` proceden de Unsplash (Unsplash License). Autor, URL y licencia de cada una
-en `apps/web/public/landing/CREDITS.md`.
+- Archivos: `apps/web/src/fonts/InterTight-{300,400,500,600}.woff2` (subconjunto latino) y `apps/web/src/fonts/OFL.txt`.
+- Copyright © 2020 The Inter Project Authors (https://github.com/rsms/inter). Inter Tight forma parte de ese proyecto.
+- Licencia: **SIL Open Font License 1.1**. Texto completo en `apps/web/src/fonts/OFL.txt` y en https://openfontlicense.org.
+- El software de la fuente no se vende por separado. Los documentos compuestos con ella no quedan sujetos a la OFL.
+
+## Fotografías de la landing
+
+Las fotos de anuncio de `apps/web/public/landing/` (abrigo, zapatilla, arco, tote y variantes de Create & Test) son de **Pexels** (Licencia Pexels, https://www.pexels.com/license/). Los tres avatares de competidores (`avatar-1.webp`, `avatar-2.webp`, `avatar-3.webp`) son de **Unsplash** (Unsplash License). Autor, URL y licencia de cada archivo usado están en `apps/web/public/landing/CREDITS.md`.
 
 ## GSAP (motion de la landing)
 
