@@ -1,71 +1,57 @@
-import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { BRAND_TAGLINE } from "@/lib/brand";
+import { BRAND_NAME, BRAND_TAGLINE } from "@/lib/brand";
 import { PulseMark } from "@/components/layout/logo";
-import { ParticleNetwork } from "@/components/marketing/particle-network";
-import { Reveal } from "./fx/reveal";
-import { Label, Display, Lede } from "./typography";
-
-function SignalRadar() {
-  return (
-    <div className="ws-radar">
-      <div className="ws-radar__glow" />
-      <div className="ws-radar__rings" />
-      <div className="ws-radar__sweep" />
-      <div className="ws-radar__cross" />
-      <span className="ws-radar__blip" style={{ "--x": "68%", "--y": "30%", "--d": "0s" } as CSSProperties} />
-      <span className="ws-radar__blip" style={{ "--x": "61%", "--y": "63%", "--d": "2.3s" } as CSSProperties} />
-      <span className="ws-radar__blip" style={{ "--x": "36%", "--y": "27%", "--d": "4.6s" } as CSSProperties} />
-      <div className="ws-radar__mark">
-        <PulseMark />
-      </div>
-    </div>
-  );
-}
+import { Fx } from "./fx/fx";
+import { Reveal, Words } from "./fx/reveal";
+import { HeroScrub } from "./fx/scroll-fx";
+import { HeroWaves } from "./fx/hero-waves";
+import { ParticleNetwork } from "./fx/particle-network";
 
 export function Hero() {
   return (
-    <section className="relative overflow-hidden pt-[clamp(4.5rem,10vw,7.5rem)] pb-[clamp(4rem,8vw,6rem)]">
-      <ParticleNetwork />
-      <div className="ws-vignette" aria-hidden="true" />
-      <div className="relative mx-auto grid w-(--ws-frame) items-center gap-[clamp(2rem,5vw,4rem)] min-[921px]:grid-cols-[1.05fr_0.95fr]">
-        <Reveal>
-          <Label>Ad Library · Shopify · IA</Label>
-          <Display className="max-[920px]:max-w-[18ch]">
-            La señal de los anuncios que ya están ganando.
-          </Display>
-          <Lede>
-            Explora Meta, TikTok y Google, valida con tu Shopify y genera el
-            siguiente creative con IA — sin inventarte el ROAS del competidor.
-          </Lede>
-          <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <Button variant="action" size="lg" className="h-11 px-5 text-[0.9375rem]" asChild>
-              <Link href="/login">Empezar gratis</Link>
-            </Button>
-            <a
-              href="#como"
-              className="group/ghost inline-flex h-11 items-center gap-1.5 px-2.5 text-[0.9375rem] font-medium"
-            >
-              Ver cómo funciona{" "}
-              <span
-                className="inline-block transition-transform duration-200 motion-safe:group-hover/ghost:translate-x-1"
-                aria-hidden="true"
-              >
-                →
-              </span>
-            </a>
+    <div data-hero-wrap className="ws-hero-wrap">
+    <section
+      id="hero"
+      className="ws-hero relative flex min-h-svh items-start overflow-hidden px-6 pt-[clamp(8rem,22vh,12rem)] pb-16 md:items-center md:pt-17"
+    >
+      <ParticleNetwork className="z-0" />
+      <HeroWaves className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <HeroScrub className="relative z-1 mx-auto w-full max-w-5xl">
+        <Reveal className="flex max-w-[34rem] flex-col items-start text-left">
+          <PulseMark className="ws-item mb-8 h-8 w-9 text-foreground" />
+          <h1 className="ws-h1 text-[clamp(3.75rem,11vw,8rem)] leading-[0.95] font-medium">
+            <Words text={BRAND_NAME} />
+          </h1>
+          <p className="ws-sub mt-6 max-w-md text-[clamp(1.125rem,2.2vw,1.625rem)] leading-[1.3] tracking-[-0.01em] text-ink-secondary">
+            <Words text={BRAND_TAGLINE} start={2} />
+          </p>
+          <div className="ws-item mt-10 flex flex-wrap items-center gap-3" style={{ "--i": 6 } as React.CSSProperties}>
+            <Fx magnetic={0.22} className="rounded-lg">
+              <Button variant="action" size="lg" className="h-11 px-6 text-[0.9375rem]" asChild>
+                <Link href="/login">Empezar gratis</Link>
+              </Button>
+            </Fx>
+            <Fx magnetic={0.18} className="rounded-lg">
+              <Button variant="ghost" size="lg" className="ws-arrow h-11 px-6 text-[0.9375rem]" asChild>
+                <Link href="#producto">
+                  Ver ads <span aria-hidden="true">→</span>
+                </Link>
+              </Button>
+            </Fx>
           </div>
-          <p className="mt-8 font-mono text-xs tracking-[0.14em] text-muted-foreground uppercase">
-            {BRAND_TAGLINE}
+          <p
+            className="ws-item mt-8 font-mono text-[13px] tracking-[0.14em] text-muted-foreground uppercase"
+            style={{ "--i": 8 } as React.CSSProperties}
+          >
+            Spy de ads · Shopify · Creatives con IA
           </p>
         </Reveal>
-        <Reveal className="mx-auto w-full max-w-[420px] max-[920px]:order-first min-[921px]:max-w-none">
-          <div aria-hidden="true">
-            <SignalRadar />
-          </div>
-        </Reveal>
+      </HeroScrub>
+      <div className="ws-hint" aria-hidden="true">
+        <span />
       </div>
     </section>
+    </div>
   );
 }

@@ -4,30 +4,24 @@ import { useEffect, useRef } from "react";
 
 /**
  * Fondo de partículas en red (grafo) con Canvas 2D. Lowkey: nodos 1–2 px con glow blanco
- * tenue, líneas ≤0.07 y ocasionales según distancia, ≤3 % de nodos en verde metálico muy tenue.
+ * tenue, líneas ≤0.07 y ocasionales según distancia; solo blanco (el verde queda para botones action).
  * El cursor ilumina y conecta los nodos cercanos (~140 px), sin repulsión.
  * reduced-motion: un frame estático, sin bucle. Pausa con la pestaña oculta o fuera del viewport.
  */
 
-type Node = { x: number; y: number; vx: number; vy: number; r: number; a: number; signal: boolean };
+type Node = { x: number; y: number; vx: number; vy: number; r: number; a: number };
 
 const AREA_PER_NODE = 26_000;
 const MAX_NODES = 64;
 const MAX_NODES_MOBILE = 26;
 const LINK_DIST = 100;
 const CURSOR_RADIUS = 140;
-const SIGNAL_RATIO = 0.03;
 const WHITE = "245,245,245"; // ink (#F5F5F5)
-const SIGNAL = "200,245,74"; // verde metálico (#C8F54A)
 
 function makeNodes(w: number, h: number, mobile: boolean): Node[] {
   const cap = mobile ? MAX_NODES_MOBILE : MAX_NODES;
   const n = Math.min(cap, Math.max(8, Math.round((w * h) / AREA_PER_NODE)));
-  const maxSignal = Math.floor(n * SIGNAL_RATIO);
-  let signals = 0;
   return Array.from({ length: n }, () => {
-    const signal = signals < maxSignal && Math.random() < SIGNAL_RATIO * 1.5;
-    if (signal) signals++;
     const speed = 0.06 + Math.random() * 0.12; // px/frame: lento
     const angle = Math.random() * Math.PI * 2;
     return {
@@ -37,7 +31,6 @@ function makeNodes(w: number, h: number, mobile: boolean): Node[] {
       vy: Math.sin(angle) * speed,
       r: 1 + Math.random(),
       a: 0.15 + Math.random() * 0.2,
-      signal,
     };
   });
 }
@@ -109,11 +102,10 @@ export function ParticleNetwork({ className }: { className?: string }) {
             ctx.stroke();
           }
         }
-        const rgb = n.signal ? SIGNAL : WHITE;
-        const alpha = n.signal ? Math.min(0.22, n.a) + boost * 0.15 : Math.min(0.4, n.a + boost * 0.25);
-        ctx.shadowColor = `rgba(${rgb},${(alpha * 0.8).toFixed(3)})`;
+        const alpha = Math.min(0.4, n.a + boost * 0.25);
+        ctx.shadowColor = `rgba(${WHITE},${(alpha * 0.8).toFixed(3)})`;
         ctx.shadowBlur = 4 + boost * 4;
-        ctx.fillStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${WHITE},${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(n.x, n.y, n.r + boost * 0.4, 0, Math.PI * 2);
         ctx.fill();
