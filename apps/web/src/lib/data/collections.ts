@@ -46,12 +46,6 @@ export async function getCollectionById(id: string): Promise<Collection | null> 
   return found ? clone(found) : null;
 }
 
-export async function listCollectionsForAd(adId: string): Promise<Collection[]> {
-  if (!shouldUseMocks()) return (await dbList()).filter((c) => c.adIds.includes(adId));
-  // Rama mock: filtra el store en memoria.
-  return store.filter((c) => c.adIds.includes(adId)).map(clone);
-}
-
 export async function createCollection(
   name: string,
 ): Promise<CollectionResult<{ id: string }>> {

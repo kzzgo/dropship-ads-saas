@@ -1,7 +1,7 @@
 # 11 — Landing pública Catchr v3 + animaciones + confeti de login
 
 > Una sola sesión de Claude Code. Lanza el CTO. Rama: `feat/landing-catchr` desde `origin/main` (⊇ 4c93bfd).
-> Reglas comunes: [00-README.md](00-README.md) (Next 16: lee `apps/web/AGENTS.md` y `node_modules/next/dist/docs/` antes de usar routing/params/fonts; `params`/`searchParams` son Promises; cero hex en JSX/TSX salvo donde se indica).
+> Reglas comunes: [00-README.md](../../designer/00-README.md) (Next 16: lee `apps/web/AGENTS.md` y `node_modules/next/dist/docs/` antes de usar routing/params/fonts; `params`/`searchParams` son Promises; cero hex en JSX/TSX salvo donde se indica).
 
 ## Fuente
 - Landing v3 del CMO: `/workspace/branding/landing-v3/` → `index.html`, `styles.css`, `main.js`, `assets/`, `RUTAS.md` (y `screenshots/` como referencia visual).

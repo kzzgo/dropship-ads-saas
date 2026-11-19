@@ -109,20 +109,6 @@ export interface ShopifyStats {
   topProducts: { productId: string; title: string; quantity: number; revenue: number }[];
 }
 
-/** Forma antigua (con ROAS) usada solo por el mock legado. */
-export interface ShopifyMockStats {
-  storeName: string;
-  currency: string;
-  revenue30d: number;
-  orders30d: number;
-  aov: number;
-  roas: number;
-  adSpend30d: number;
-  conversionRate: number;
-  topProducts: { productId: string; title: string; revenue: number; units: number }[];
-  daily: { date: string; revenue: number; spend: number; orders: number }[];
-}
-
 export type AdSort = "score_total" | "days_active" | "recent";
 
 export type DatePreset = "7" | "30" | "90" | "all";

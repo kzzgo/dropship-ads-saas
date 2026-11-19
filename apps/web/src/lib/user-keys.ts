@@ -5,12 +5,6 @@ import { createServiceClient } from "@/lib/supabase/server";
 
 export type Provider = "claude" | "kie";
 
-const PROVIDERS: Provider[] = ["claude", "kie"];
-
-export function isProvider(value: string): value is Provider {
-  return (PROVIDERS as string[]).includes(value);
-}
-
 type KeyRow = {
   provider: Provider;
   ciphertext: string | ArrayBuffer | Uint8Array;

@@ -16,7 +16,6 @@ class ScoreWeights:
 @dataclass(frozen=True)
 class Settings:
     database_url: str = os.getenv("DATABASE_URL", "")
-    service_role_key: str = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "")
     meta_access_token: str = os.getenv("META_ACCESS_TOKEN", "")
     meta_api_version: str = os.getenv("META_API_VERSION", "v21.0")
     proxy_urls: tuple = tuple(p.strip() for p in os.getenv("PROXY_URL", "").split(",") if p.strip())

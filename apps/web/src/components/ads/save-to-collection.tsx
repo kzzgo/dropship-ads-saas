@@ -74,7 +74,7 @@ function SaveForm({
   collections: Item[];
   onDone: () => void;
 }) {
-  // Estado inicial = colecciones que ya contienen el ad (equivale a `listCollectionsForAd`).
+  // Estado inicial = colecciones que ya contienen el ad.
   const initial = collections.filter((c) => c.adIds.includes(adId)).map((c) => c.id);
   const [selected, setSelected] = useState<string[]>(initial);
   const [created, setCreated] = useState<{ id: string; name: string }[]>([]);
