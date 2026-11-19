@@ -234,3 +234,180 @@ def test_no_public_table_grants_truncate_to_api_roles(env):
                  and grantee in ('anon', 'authenticated')"""
         )
         assert c.fetchall() == []
+
+
+# ---- 0018 profiles column grants ----
+PROFILE_UPDATE_COLS = {
+    "username", "display_name", "bio", "website", "store_url", "socials", "avatar_path", "onboarded_at",
+}
+CATALOG_TABLES = ["ads", "ad_snapshots", "ad_scores", "plan_limits", "usage_counters"]
+SYSTEM_TABLES = ["jobs", "proxies", "scrape_jobs", "stripe_events"]
+
+
+def _denied(conn, role, uid, sql, params=()):
+    with As(conn, role, uid) as cur:
+        with pytest.raises(errors.InsufficientPrivilege):
+            cur.execute(sql, params)
+
+
+@pytest.mark.parametrize(
+    "col,val",
+    [("plan", "'pro'"), ("email", "'x@example.test'"), ("id", "gen_random_uuid()"), ("created_at", "now()")],
+)
+def test_profiles_owner_cannot_update_protected_columns(env, col, val):
+    conn, d = env
+    _denied(conn, "authenticated", d["a"], f"update public.profiles set {col} = {val} where id = %s", (d["a"],))
+
+
+def test_profiles_owner_can_update_allowed_columns(env):
+    conn, d = env
+    with As(conn, "authenticated", d["a"]) as cur:
+        cur.execute("update public.profiles set display_name = 'Nuevo' where id = %s", (d["a"],))
+        assert cur.rowcount == 1
+        cur.execute("update public.profiles set bio = 'bio test' where id = %s", (d["a"],))
+        assert cur.rowcount == 1
+        cur.execute("update public.profiles set onboarded_at = now() where id = %s", (d["a"],))
+        assert cur.rowcount == 1
+        cur.execute("select display_name, bio, onboarded_at is not null from public.profiles where id = %s", (d["a"],))
+        assert cur.fetchone() == ("Nuevo", "bio test", True)
+    # As() hace rollback: la fila persistida no cambió
+    with conn.cursor() as c:
+        c.execute("select display_name, bio from public.profiles where id = %s", (d["a"],))
+        assert c.fetchone() != ("Nuevo", "bio test")
+
+
+def test_profiles_owner_update_persists_when_committed(env):
+    conn, d = env
+    with conn.cursor() as c:  # autocommit: el rol se restablece al final
+        c.execute("set role authenticated")
+        c.execute("select set_config('request.jwt.claim.sub', %s, false)", (d["a"],))
+        try:
+            c.execute("update public.profiles set bio = 'persistida' where id = %s", (d["a"],))
+            assert c.rowcount == 1
+        finally:
+            c.execute("reset role")
+            c.execute("select set_config('request.jwt.claim.sub', '', false)")
+        c.execute("select bio from public.profiles where id = %s", (d["a"],))
+        assert c.fetchone()[0] == "persistida"
+
+
+def test_profiles_update_columns_are_exactly_the_eight(env):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute(
+            """select column_name from information_schema.column_privileges
+               where table_schema = 'public' and table_name = 'profiles'
+                 and grantee = 'authenticated' and privilege_type = 'UPDATE'"""
+        )
+        assert {r[0] for r in c.fetchall()} == PROFILE_UPDATE_COLS
+
+
+def test_profiles_no_insert_delete_and_anon_nothing(env):
+    conn, d = env
+    _denied(conn, "authenticated", d["a"], "delete from public.profiles where id = %s", (d["a"],))
+    _denied(conn, "authenticated", d["a"], "insert into public.profiles (id) values (gen_random_uuid())")
+    _denied(conn, "anon", None, "update public.profiles set bio = 'x'")
+
+
+@pytest.mark.parametrize("table", CATALOG_TABLES + ["ads_search"] + SYSTEM_TABLES)
+def test_catalog_and_system_have_no_write_privileges_for_api_roles(env, table):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute(
+            """select grantee, privilege_type from information_schema.role_table_grants
+               where table_schema = 'public' and table_name = %s and grantee in ('anon', 'authenticated')
+                 and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')""",
+            (table,),
+        )
+        assert c.fetchall() == []
+
+
+@pytest.mark.parametrize("table", SYSTEM_TABLES)
+@pytest.mark.parametrize("role", ["anon", "authenticated"])
+def test_system_tables_not_readable_by_api_roles(env, table, role):
+    conn, d = env
+    _denied(conn, role, d["a"] if role == "authenticated" else None, f"select 1 from public.{table} limit 1")
+
+
+@pytest.mark.parametrize("table", CATALOG_TABLES)
+def test_catalog_writes_denied(env, table):
+    conn, d = env
+    _denied(conn, "authenticated", d["a"], f"delete from public.{table}")
+    _denied(conn, "anon", None, f"delete from public.{table}")
+
+
+def test_new_table_does_not_inherit_write_for_api_roles(env):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute("drop table if exists public._rls_0018_priv_probe")
+        c.execute("create table public._rls_0018_priv_probe (id int)")
+        try:
+            c.execute(
+                """select grantee, privilege_type from information_schema.role_table_grants
+                   where table_schema = 'public' and table_name = '_rls_0018_priv_probe'
+                     and grantee in ('anon', 'authenticated')
+                     and privilege_type in ('INSERT', 'UPDATE', 'DELETE', 'TRUNCATE')"""
+            )
+            assert c.fetchall() == []
+        finally:
+            c.execute("drop table if exists public._rls_0018_priv_probe")
+
+
+# ---- 0018: service_role conserva acceso; anon sin SELECT en tablas privadas ----
+ANON_NO_SELECT = ["profiles", "ads", "ad_snapshots", "ad_scores", "ads_search", "usage_counters"]
+
+
+def test_service_role_can_update_profiles_plan(env):
+    conn, d = env
+    with As(conn, "service_role") as cur:
+        cur.execute("update public.profiles set plan = 'pro' where id = %s", (d["a"],))
+        assert cur.rowcount == 1
+        cur.execute("select plan from public.profiles where id = %s", (d["a"],))
+        assert cur.fetchone()[0] == "pro"
+    # As() hace rollback: la fila queda como estaba
+    with conn.cursor() as c:
+        c.execute("select plan from public.profiles where id = %s", (d["a"],))
+        assert c.fetchone()[0] != "pro"
+
+
+def test_service_role_can_access_jobs(env):
+    conn, _ = env
+    with As(conn, "service_role") as cur:
+        cur.execute("select count(*) from public.jobs")
+        assert cur.fetchone()[0] >= 0
+        cur.execute("insert into public.jobs (kind) values ('rls_0018_probe')")
+        assert cur.rowcount == 1
+        cur.execute("update public.jobs set status = 'running' where kind = 'rls_0018_probe'")
+        assert cur.rowcount == 1
+
+
+@pytest.mark.parametrize("table", ANON_NO_SELECT)
+def test_anon_has_no_select_grant(env, table):
+    conn, _ = env
+    with conn.cursor() as c:
+        c.execute(
+            """select 1 from information_schema.role_table_grants
+               where table_schema = 'public' and table_name = %s
+                 and grantee = 'anon' and privilege_type = 'SELECT'""",
+            (table,),
+        )
+        assert c.fetchall() == []
+        c.execute(
+            """select 1 from information_schema.column_privileges
+               where table_schema = 'public' and table_name = %s
+                 and grantee = 'anon' and privilege_type = 'SELECT'""",
+            (table,),
+        )
+        assert c.fetchall() == []
+
+
+@pytest.mark.parametrize("table", ANON_NO_SELECT)
+def test_anon_select_denied(env, table):
+    conn, _ = env
+    _denied(conn, "anon", None, f"select 1 from public.{table} limit 1")
+
+
+def test_plan_limits_still_public_for_anon(env):
+    conn, _ = env
+    with As(conn, "anon") as cur:
+        cur.execute("select count(*) from public.plan_limits")
