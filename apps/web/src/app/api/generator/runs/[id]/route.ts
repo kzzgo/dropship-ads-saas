@@ -35,7 +35,7 @@ export async function GET(req: Request, ctx: Ctx) {
   if (row.status === "success" || row.status === "fail") {
     return NextResponse.json({
       generation: row,
-      signed_urls: await signedUrlsFor(row as Generation),
+      signed_urls: await signedUrlsFor(row as Generation, user.id),
     });
   }
 
@@ -43,7 +43,7 @@ export async function GET(req: Request, ctx: Ctx) {
     const generation = await syncGenerationFromKie(id);
     return NextResponse.json({
       generation,
-      signed_urls: await signedUrlsFor(generation),
+      signed_urls: await signedUrlsFor(generation, user.id),
     });
   } catch (err) {
     log.error("sync_failed", err, { generationId: id });
@@ -54,8 +54,8 @@ export async function GET(req: Request, ctx: Ctx) {
   }
 }
 
-async function signedUrlsFor(g: Generation): Promise<string[]> {
+async function signedUrlsFor(g: Generation, userId: string): Promise<string[]> {
   return g.status === "success"
-    ? signStoragePaths(g.outputs?.storage_paths ?? [])
+    ? signStoragePaths(g.outputs?.storage_paths ?? [], userId)
     : [];
 }

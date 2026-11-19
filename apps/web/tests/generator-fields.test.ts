@@ -37,26 +37,28 @@ vi.mock("@/lib/ai/run-generation", () => ({
   launchGeneration: (...a: unknown[]) => launchGeneration(...a),
 }));
 vi.mock("@/lib/supabase/server", () => ({
+  // Cliente de usuario: solo auth + SELECT del preset (0017 le revoca los writes de generations).
   createClient: async () => ({
     auth: { getUser: async () => ({ data: { user: { id: "u1" } } }) },
-    from: (t: string) =>
-      t === "presets"
-        ? {
-            select: () => ({
-              eq: () => ({
-                eq: () => ({
-                  single: async () => ({ data: { id: "p1", name: "n", frontmatter: {}, content: "" } }),
-                }),
-              }),
-            }),
-          }
-        : {
-            insert: (row: unknown) => {
-              insert(row);
-              return { select: () => ({ single: async () => ({ data: { id: "g1", ...(row as object) } }) }) };
-            },
-            update: () => ({ eq: async () => ({}) }),
-          },
+    from: () => ({
+      select: () => ({
+        eq: () => ({
+          eq: () => ({
+            single: async () => ({ data: { id: "p1", name: "n", frontmatter: {}, content: "" } }),
+          }),
+        }),
+      }),
+    }),
+  }),
+  // Service client: INSERT/UPDATE de generations.
+  createServiceClient: () => ({
+    from: () => ({
+      insert: (row: unknown) => {
+        insert(row);
+        return { select: () => ({ single: async () => ({ data: { id: "g1", ...(row as object) } }) }) };
+      },
+      update: () => ({ eq: async () => ({}) }),
+    }),
   }),
 }));
 
@@ -98,5 +100,55 @@ describe("POST /api/generator/runs campos", () => {
       aspect_ratio: "9:16",
       source_ad_id: "ad1",
     });
+  });
+
+  it("descarta claves extra de input", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      input: { product_name: "X", format: "1:1", evil: "x", nested: { a: 1 } },
+    });
+    expect(res.status).toBe(202);
+    const saved = insert.mock.calls[0]![0].input;
+    expect(saved).not.toHaveProperty("evil");
+    expect(saved).not.toHaveProperty("nested");
+    expect(saved.product_name).toBe("X");
+  });
+
+  it("400 si un campo excede su límite (brief enorme) y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      input: { format: "1:1", brief: "x".repeat(20_000) },
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("validation_failed");
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("400 si el input serializado supera 16 KB (source_ad_id enorme) y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      source_ad_id: "a".repeat(17_000),
+      input: { format: "1:1" },
+    });
+    expect(res.status).toBe(400);
+    expect((await res.json()).code).toBe("validation_failed");
+    expect(insert).not.toHaveBeenCalled();
+  });
+
+  it("400 si body.source_ad_id supera 100 caracteres y no inserta", async () => {
+    const res = await post({
+      presetId: "p1",
+      kind: "static",
+      source_ad_id: "a".repeat(101),
+      input: { format: "1:1" },
+    });
+    expect(res.status).toBe(400);
+    const j = await res.json();
+    expect(j.code).toBe("validation_failed");
+    expect(j.fields.source_ad_id).toBeTruthy();
+    expect(insert).not.toHaveBeenCalled();
   });
 });

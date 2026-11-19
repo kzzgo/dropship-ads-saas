@@ -1,7 +1,7 @@
 import { createClaudeMessage, extractToolUses, type ClaudeMessage } from "./claude";
 import { createKieTask, getKieTaskDetails } from "./kie";
 import { kieModelFor, PROVIDERS } from "./models";
-import { copyResultsToStorage } from "./storage";
+import { copyResultsToStorage, UnsupportedMediaTypeError } from "./storage";
 import { scrubText, writeLog } from "../server/log";
 import { toolsForKind } from "./tools";
 import type { Generation, GenerationStatus, Preset } from "./types";
@@ -176,15 +176,23 @@ export async function syncGenerationFromKie(generationId: string): Promise<Gener
   }
 
   if (details.state === "success") {
-    const storage_paths = await copyResultsToStorage({
-      userId: generation.user_id,
-      generationId: generation.id,
-      resultUrls: details.resultUrls,
-    });
-    patch.outputs = {
-      storage_paths,
-      result_urls: details.resultUrls,
-    };
+    try {
+      const storage_paths = await copyResultsToStorage({
+        userId: generation.user_id,
+        generationId: generation.id,
+        resultUrls: details.resultUrls,
+      });
+      patch.outputs = {
+        storage_paths,
+        result_urls: details.resultUrls,
+      };
+    } catch (e) {
+      if (!(e instanceof UnsupportedMediaTypeError)) throw e;
+      // Tipo no soportado: fallo terminal para que el poll no re-descargue sin fin.
+      patch.status = "fail";
+      patch.error = "unsupported_media_type";
+      writeLog("warn", { event: "generation_unsupported_media", generationId: generation.id });
+    }
     patch.finished_at = new Date().toISOString();
   }
 
