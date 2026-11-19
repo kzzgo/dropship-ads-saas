@@ -11,3 +11,5 @@ Cada paso = 1 rama `feat/...` + 1 PR a `main`. No empezar el siguiente hasta que
 Fase 2 (no encolar): Stripe, ROAS con Meta/TikTok Ads.
 
 Nomenclatura: `docs/prompts/<rol>/AAAA-MM-DD-<tarea>.md`. Contratos: `docs/CONTRACTS.md`.
+
+Prompts de la landing v4 (`frontend/15`–`17`, PR #35, descartado) están en `_archive/frontend/`.

@@ -8,7 +8,7 @@ Construir `/ads` con el aspecto del sistema: panel lateral de filtros (Selects d
 ## Leer
 - `docs/specs/frontend/03-ads-search.md` y `docs/specs/frontend/README.md` (contrato de tipos: `platform` `meta|tiktok|google`, `publisher_platforms`, `score_total`, `eu_total_reach`, `days_active`, `variants_count`, `countries[]`; params `q, countries, platforms, format, niche, cta, daysMin, daysMax, datePreset, sort, page`).
 - `docs/specs/design/components.md`: tabla de alcance, **§4-MVP**, **§5-MVP**, §6 Range slider, §8 Badge/PlatformBadge, **§9 Ad card** (con su nota de adaptación), §17 Skeleton/Empty. **Ignora** §4/§5 completos (post-MVP).
-- Refs: `docs/specs/design/refs/ads-explorer-grid.jpg`, `refs/ad-card-zoom.jpg`, `refs/ads-explorer-filtro-rango.jpg` y `docs/specs/design/preview.png` (bloque Ads explorer).
+- Refs: `docs/specs/design/refs/ads-explorer-grid.jpg`, `refs/ad-card-zoom.jpg`, `refs/ads-explorer-filtro-rango.jpg` y `docs/_archive/design-v3/preview.png` (bloque Ads explorer).
 - Código: `apps/web/src/components/ads/{ad-card,ad-filters,save-to-collection}.tsx`, `apps/web/src/lib/data/ads.ts`, `apps/web/src/lib/labels.ts`, `apps/web/src/types/index.ts`.
 
 ## Archivos

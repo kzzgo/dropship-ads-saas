@@ -2,7 +2,7 @@
 
 > 05/11/2026 · Addendum de `README.md` §4 y `components.md`. **Monocromo:** el cristal es blanco con transparencia sobre negro; los bordes "metal" son **gris/plata**, nunca verdes. El verde metálico sigue siendo **solo** `variant="action"` (y `chart-1`). Nada de violeta.
 > Uso: superficies destacadas (landing, perfil, KPIs hero, modales de marketing). **No** en tablas densas, inputs ni el grid de ads (rendimiento y legibilidad).
-> Preview: `glass-preview.html` / `glass-preview.png`.
+> Preview (archivo v3): `docs/_archive/design-v3/glass-preview.html` / `glass-preview.png`.
 
 ## (a) Tokens glass — pegar en `tokens.v4.css`
 

@@ -4,7 +4,7 @@
 > **Addendum glass (05/11/2026):** [`docs/specs/design/glass.md`](../../specs/design/glass.md) — tokens y utilidades de cristal, radar de la landing, hover tilt y business card del perfil. Aún sin prompt de implementación.
 
 Prompts autocontenidos, en español, **uno por sesión de Claude Code**, numerados en orden de ejecución.
-Specs visuales canónicas: **`docs/specs/design/`** (`README.md`, `components.md`, `tokens.v4.css`, `preview.png`, `refs/*.jpg`).
+Specs visuales canónicas: **`docs/specs/design/`** (`README.md`, `components.md`, `tokens.v4.css`, `refs/`). El preview v3 está en `docs/_archive/design-v3/preview.png`. Las capturas de `refs/` son de un tercero (trendtrack.io); ver `docs/specs/design/refs/README.md`.
 Lanza las sesiones solo el CTO (ver `docs/prompts/EXECUTION_ORDER.md`). Ningún prompt hace commit ni push: la persona que revisa decide.
 
 ## Repo detectado (05/11/2026)

@@ -1,6 +1,6 @@
 Trabajas en /workspace/saas-mvp (monorepo, app en apps/web). Tarea: landing v4 §2c.
 Git: git fetch; git checkout feat/landing-v4; git pull. Si origin/main avanzó y el merge no tiene conflictos, git merge origin/main (sin force-push). Si hay conflictos, aborta el merge y continúa sin él, indicándolo al final.
-Lee y aplica AL PIE DE LA LETRA docs/design/landing-v4-2c.md (si no está en la rama tras el merge, léelo con: git show origin/main:docs/design/landing-v4-2c.md).
+Lee y aplica AL PIE DE LA LETRA docs/_archive/design-v4/landing-v4-2c.md (en SHAs anteriores a este archivo, `docs/design/landing-v4-2c.md`; si no está en la rama, `git show origin/main:docs/_archive/design-v4/landing-v4-2c.md` o `git show origin/main:docs/design/landing-v4-2c.md`).
 Requisitos:
 - Quitar orb, crosshair y ribbons del hero.
 - Ondas Canvas2D hero-local según spec: 28 líneas (16 en móvil), alpha 0.22 cerca / 0.06 lejos, amplitud 22px, perspectiva e interferencia, dos velocidades + ruido; máscara bajo el copy; prefers-reduced-motion = estático; pausar fuera del viewport (IntersectionObserver) y limpiar al desmontar.

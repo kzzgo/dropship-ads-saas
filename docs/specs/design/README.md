@@ -4,7 +4,7 @@
 > **monocromo** negro/blanco con glows blancos sutiles; **única excepción cromática: los botones de acción** en metal verde
 > "Metal Signal" (`--action`: #E8FF8A → #C8F54A → #8FCE00, texto #09090B). Opción B "Metal Chrome" documentada, inactiva.
 > Logo **Pulse Mark mono** blanco (`currentColor`) sobre chip negro, sin gradientes de color (`logo-catchr.svg`, `logo/`).
-> Fuente de verdad: brief CMO v3 + `tokens.v4.css` (oklch) / `tokens.css` (HSL). Estilo: `desmodus-research.md`. Violeta/fucsia de v2: **descartados**.
+> Fuente de verdad: brief CMO v3 + `tokens.v4.css` (oklch). La referencia HSL `tokens.css` está en `docs/_archive/design-v3/`. Estilo: `desmodus-research.md`. Violeta/fucsia de v2: **descartados**.
 > Layout, densidad, componentes y medidas siguen siendo los de v1 (base TrendTrack, §0 y §2 conservan la investigación).
 > Todo está tokenizado: el rebranding se hace cambiando el bloque **MARCA** de `tokens.v4.css`, el logo
 > (`apps/web/src/components/layout/logo.tsx`) y `BRAND_NAME` (`apps/web/src/lib/brand.ts`). Ningún componente usa hex literales.
@@ -15,15 +15,15 @@ Archivos de esta carpeta:
 |---|---|
 | `README.md` | Esta guía: principios, layout, tipografía, color, estados, accesibilidad, mapa de pantallas + wireframes |
 | `tokens.v4.css` | **Repo (Tailwind v4):** reemplazo completo de `apps/web/src/app/globals.css`, colores oklch, dark en `:root` |
-| `tokens.css` | Referencia v3: variables formato shadcn (HSL sin `hsl()`) |
+| `tokens.css` | **Archivado** en [`docs/_archive/design-v3/tokens.css`](../../_archive/design-v3/tokens.css): referencia v3, variables formato shadcn (HSL sin `hsl()`) |
 | `logo-catchr.svg`, `logo/` | Pulse Mark mono (glifo de `/workspace/branding/catchr-pulse-mark-mono-v3.svg` en `currentColor`): glifo, chip, horizontal "Catchr", favicon SVG/PNG/ICO, apple-icon, icon-512 |
 | `desmodus-research.md` | Investigación de desmodus.co (paleta, fuentes, estilo) |
-| `tailwind.config.ts` | `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
+| `tailwind.config.ts` | **Archivado** en [`docs/_archive/design-v3/tailwind.config.ts`](../../_archive/design-v3/tailwind.config.ts): `extend` con tokens, fuentes, radios, sombras (Tailwind v3 + shadcn) |
 | `components.md` | Especificación de cada componente: props, variantes, estados, medidas, clases |
 | [`logo-catchr.md`](logo-catchr.md) | Spec del wordmark `catchr` (minúsculas) a paths: Geist 600, tracking −0.025em, ascendentes = glifo, gap 12 u, viewBox 177×64; referencia en `logo/reference/` |
-| [`glass.md`](glass.md) | Addendum v3: tokens/utilidades glass (`glass`, `glass-metal`), radar de la landing, hover tilt + `useTilt`, business card del perfil · preview `glass-preview.html/.png` |
-| `preview.html` / `preview.png` | Página autocontenida (Tailwind CDN) con paleta v3 B/N + botones metal, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
-| `refs/` | Capturas oficiales descargadas de trendtrack.io + CSS fuente (`app1.css`, `page.css`, `shared.css`) |
+| [`glass.md`](glass.md) | Addendum v3: tokens/utilidades glass (`glass`, `glass-metal`), radar de la landing, hover tilt + `useTilt`, business card del perfil · preview en [`docs/_archive/design-v3/`](../../_archive/design-v3/) (`glass-preview.html/.png`) |
+| `preview.html` / `preview.png` | **Archivados** en [`docs/_archive/design-v3/`](../../_archive/design-v3/): página autocontenida (Tailwind CDN) con paleta v3 B/N + botones metal, tipografía y componentes + mock de Ads explorer y tabla de tiendas |
+| `refs/` | Capturas de **trendtrack.io** (producto de un tercero) usadas como referencia de UX. Ver [`refs/README.md`](refs/README.md). No incluye CSS fuente (`app1.css`, `page.css`, `shared.css`): esos archivos no están en el repo. |
 
 Leyenda de fiabilidad usada en todo el sistema: **[V]** verificado en el CSS real · **[P]** medido por píxel en capturas oficiales · **[I]** inferido / decisión nuestra.
 
@@ -31,11 +31,11 @@ Leyenda de fiabilidad usada en todo el sistema: **[V]** verificado en el CSS rea
 
 ## 0. Qué se ha verificado (fuentes)
 
-- `app.trendtrack.io/en/login` → Next.js (Turbopack) + **Tailwind v4 + shadcn/ui**. Su `:root` contiene exactamente los tokens shadcn copiados en `tokens.css` (p. ej. `--primary: 107 98% 40%` = **#2DCA02**, `--foreground: 240 3% 10%`, `--radius: .5rem`). Fuente de la app: **Inter** (`--font-inter`, next/font). Existe `.dark` completo. **[V]**
+- `app.trendtrack.io/en/login` → Next.js (Turbopack) + **Tailwind v4 + shadcn/ui**. Su `:root` contiene exactamente los tokens shadcn copiados en `docs/_archive/design-v3/tokens.css` (p. ej. `--primary: 107 98% 40%` = **#2DCA02**, `--foreground: 240 3% 10%`, `--radius: .5rem`). Fuente de la app: **Inter** (`--font-inter`, next/font). Existe `.dark` completo. **[V]**
 - Clases arbitrarias en el CSS de la app: `bg-[#2DCA02]`, `from-[#9CFD00] to-[#00F537]` (gradiente de marca), `bg-[#FE2C55]`/`bg-[#25F4EE]` (TikTok), `text-[#a1a1aa]`, `bg-[#18181b]`, `bg-[#0b0b0c]`. **[V]**
 - Web marketing (Webflow): variables `--brand--green #72FD4E`, `--brand--green-lt #9CFD00`, `--brand--green-dk #0CED1E`, `--brand--green-st #37FF8F`, `--neutral--black #010808`, `--neutral--carbon #161D1D`, `--neutral--dark #0F0F10`, `--neutral--light #FBFBFB`, `--system--red #F34E52`, `--system--green #16A34A`, `--system--blue #007AFF`. Fuentes web: **Instrument Sans 600** (titulares), **Geist 400/500/600** (cuerpo), **Geist Mono** (cifras), Tiempos (acentos serif). **[V]**
 - Logo: cuadrado 18×18 con radio ~3.1px, gradiente horizontal **#72FD4E → #AAFE24** y glifo "T" negro (`refs/logo.svg`). **[V]**
-- Capturas oficiales del producto (servidas en las páginas /features): Ads explorer, filtros avanzados, Shops table, Shop analytics, BrandTracker, y la versión 2026 con icon-rail (`refs/*.png`). **[P]**
+- Capturas de **trendtrack.io** (producto de un tercero; servidas en sus páginas /features), usadas como referencia de UX: Ads explorer, filtros avanzados, Shops table, Shop analytics, BrandTracker, y la versión 2026 con icon-rail (`refs/`; ver [`refs/README.md`](refs/README.md)). **[P]**
 - Pricing: Starter 49/41/34 €, Pro 89/76/62 €, Business 159/135/111 € (mensual / trimestral −15 % / anual −30 %), Enterprise "Custom Pricing". **[V]**
 
 No verificado (detrás de login): pantalla Home/dashboard interno real, Settings/Billing, conexión Shopify (TrendTrack no la ofrece; es nuestra), generador de ads (TrendTrack solo tiene "Free Hook Generator" público). Estas pantallas están **diseñadas [I]** siguiendo el mismo lenguaje.
@@ -118,7 +118,7 @@ Carga: paquete **`geist`** (aprobado por el CTO) → `import { GeistSans } from 
 
 ## 4. Color
 
-Valores en `tokens.v4.css` (oklch, verificados hex → oklch → hex) y `tokens.css` (HSL). v1 (verde TrendTrack) y v2 (violeta/fucsia) quedan **sustituidos**. Resumen v3:
+Valores en `tokens.v4.css` (oklch, verificados hex → oklch → hex) y `docs/_archive/design-v3/tokens.css` (HSL). v1 (verde TrendTrack) y v2 (violeta/fucsia) quedan **sustituidos**. Resumen v3:
 
 | Token | Hex | oklch | Uso |
 |---|---|---|---|
@@ -369,10 +369,10 @@ Centrado max-w-xl, card p-8:
 
 ## 10. Implementación rápida
 1. `npx shadcn@latest init` (style new-york, base color stone, CSS variables ON).
-2. Reemplazar `globals.css` variables por `tokens.css`; reemplazar `tailwind.config.ts`.
+2. Reemplazar `globals.css` variables por `docs/_archive/design-v3/tokens.css`; reemplazar `docs/_archive/design-v3/tailwind.config.ts`.
 3. `npx shadcn@latest add button input select command popover dropdown-menu tabs badge card table dialog sheet tooltip toast sonner skeleton slider calendar progress separator avatar scroll-area toggle-group checkbox switch accordion`.
 4. Charts: `recharts` (shadcn `chart`), sparklines con `recharts` `<LineChart>` sin ejes.
-5. Tailwind **v4** (es el caso del repo): usar directamente `tokens.v4.css`. Equivalente mínimo si se partiera de `tokens.css`:
+5. Tailwind **v4** (es el caso del repo): usar directamente `tokens.v4.css`. Equivalente mínimo si se partiera de `docs/_archive/design-v3/tokens.css`:
 ```css
 @theme inline {
   --color-background: hsl(var(--background)); --color-foreground: hsl(var(--foreground));
@@ -381,7 +381,7 @@ Centrado max-w-xl, card p-8:
   --color-canvas: hsl(var(--canvas)); --color-inverse: hsl(var(--inverse)); --color-inverse-foreground: hsl(var(--inverse-foreground));
   --color-muted: hsl(var(--muted)); --color-muted-foreground: hsl(var(--muted-foreground));
   --color-border: hsl(var(--border)); --color-sidebar: hsl(var(--sidebar-background));
-  /* …mismo patrón para el resto de tokens de tailwind.config.ts */
+  /* …mismo patrón para el resto de tokens de docs/_archive/design-v3/tailwind.config.ts */
   --radius-lg: var(--radius); --radius-xl: .75rem; --radius-2xl: 1rem;
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui;
 }
@@ -391,7 +391,7 @@ Centrado max-w-xl, card p-8:
 
 ## 11. Adaptación a `apps/web` (repo saas-mvp) — 05/11/2026
 
-- **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3.
+- **Tailwind v4.3** CSS-first (`@import "tailwindcss"`, sin `tailwind.config`), shadcn `style: "radix-nova"`, `components.json` en `apps/web/`, `globals.css` en `apps/web/src/app/`. Usar **`tokens.v4.css`** (reemplazo completo de `globals.css`); `tokens.css` + `tailwind.config.ts` quedan como referencia v3 en `docs/_archive/design-v3/`.
 - **Marca: Catchr** (C mayúscula, resto minúscula; sustituye a AdRadar; brief CMO v3 definitivo, 05/11/2026). Nombre, tagline y email en `apps/web/src/lib/brand.ts`; los hex viven **solo** en `tokens.v4.css`. Monocromo + `variant="action"` (metal verde) para CTA/Guardar/Conectar Shopify/Generar. Logo Pulse Mark mono en `docs/specs/design/logo-catchr.svg` y `docs/specs/design/logo/`. Investigación de estilo: `desmodus-research.md`.
 - **Solo dark** (decisión CTO; invierte la anterior "MVP solo light"): la paleta oscura es `:root`, no hay variante light ni bloque `.dark`, ni `className="dark"` en el root layout; `@custom-variant dark (&:where(*))` mantiene activas las clases `dark:*` de shadcn.
 - **Fuente**: **Geist** vía paquete `geist` (`GeistSans`/`GeistMono` → `--font-geist-sans`/`--font-geist-mono`); hoy la app carga `Inter` + `Geist_Mono` de `next/font/google`, el prompt 10 lo cambia. Martian Mono = opcional/post-MVP.

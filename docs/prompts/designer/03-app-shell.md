@@ -7,7 +7,7 @@ Aplicar el shell del sistema: sidebar **negro de 240 px** con secciones, panel d
 
 ## Leer
 - `docs/specs/design/README.md` §2 App shell y §7 Iconografía. `components.md` §14 Sidebar y §15 Topbar.
-- Refs: `docs/specs/design/refs/ads-explorer-grid.jpg` (shell clásico), `refs/layout-2026-icon-rail.jpg` (solo referencia de colapsado) y `docs/specs/design/preview.png` (bloque "App shell").
+- Refs: `docs/specs/design/refs/ads-explorer-grid.jpg` (shell clásico), `refs/layout-2026-icon-rail.jpg` (solo referencia de colapsado) y `docs/_archive/design-v3/preview.png` (bloque "App shell").
 - Código: `apps/web/src/components/layout/{app-shell,app-sidebar,app-topbar,logo,empty-state}.tsx`, `apps/web/src/app/(app)/layout.tsx`.
 - Si `docs/prompts/backend/2026-11-05-keys-ui-onboarding.md` ya se ejecutó, el sidebar tiene un enlace a Settings: **consérvalo**.
 
@@ -82,7 +82,7 @@ Nombre y email: lee la sesión con `createClient()` de `@/lib/supabase/server` (
 ```bash
 cd apps/web && npm run typecheck && npm run lint && npm test && npm run build
 ```
-Manual: `npm run dev` y compara con `docs/specs/design/preview.png` (bloque App shell) en 1440 px y 390 px.
+Manual: `npm run dev` y compara con `docs/_archive/design-v3/preview.png` (bloque App shell) en 1440 px y 390 px.
 
 ## NO tocar
 - Lógica de auth/gating (`middleware.ts`, `(app)/layout.tsx` salvo envolver con AppShell; el gate de onboarding es del prompt backend).

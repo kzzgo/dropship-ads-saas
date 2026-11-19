@@ -12,7 +12,7 @@
 | [CONTRACTS.md](CONTRACTS.md) | Contratos entre módulos (cifrado, sesión, colas, APIs) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Ramas, PRs, specs y prompts (Claude Code) |
 | [specs/integrations/shopify-dev-environment.md](specs/integrations/shopify-dev-environment.md) | Entorno dev Shopify |
-| [reference/schema-design-v0.sql](reference/schema-design-v0.sql) | Diseño objetivo (workspaces, spend, ROAS) para migraciones futuras |
+| [_archive/reference/schema-design-v0.sql](_archive/reference/schema-design-v0.sql) | Diseño objetivo archivado (workspaces, spend, ROAS) para migraciones futuras; la fuente de verdad del schema son las migraciones |
 | [ROADMAP.md](ROADMAP.md) | Plan Día 1–7 y backlog |
 | [specs/auth-onboarding.md](specs/auth-onboarding.md) | Auth, workspace, onboarding |
 | [specs/ad-search.md](specs/ad-search.md) | Buscador de ads ganadores (Meta Ad Library API) |
