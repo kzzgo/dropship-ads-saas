@@ -390,18 +390,11 @@
   }
 }
 
-/* Hover tilt + glare (glass.md §c) — solo cards de presentación */
-.glass-tilt { transform-style: preserve-3d; transform: perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));
-  transition: transform 200ms cubic-bezier(.2,.7,.2,1), box-shadow 200ms, border-color 200ms; position: relative; }
-.glass-tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
-  background: radial-gradient(240px circle at var(--mx,50%) var(--my,50%), rgba(255,255,255,.10), transparent 60%);
-  transition: opacity 200ms; }
-@media (hover: hover) and (pointer: fine) {
-  .glass-tilt:hover { box-shadow: var(--shadow-glass-hover); }
-  .glass-tilt:hover::after { opacity: 1; }
-  .glass-tilt[data-tilting="true"] { transition: box-shadow 200ms, border-color 200ms; }
-}
-@media (prefers-reduced-motion: reduce) { .glass-tilt { transform: none !important; } }
+
+/* PulseDots (Amicro) en CSS puro: opacidad pulsante, color heredado; fija con reduced-motion */
+@keyframes pulse-dot { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; } }
+.pulse-dot { animation: pulse-dot 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .pulse-dot { animation: none; opacity: 0.7; } }
 
 @layer base {
   * {
@@ -414,3 +407,18 @@
     @apply bg-background text-foreground text-sm antialiased;
   }
 }
+
+/* Skeleton / IOSSpinner (Amicro) en CSS puro; estáticos con reduced-motion */
+@keyframes amicro-sweep { from { transform: translateX(-100%); } to { transform: translateX(150%); } }
+.amicro-skeleton-sweep { animation: amicro-sweep 1.6s ease-in-out infinite; }
+@keyframes amicro-tick { from { opacity: 1; } to { opacity: 0.2; } }
+.amicro-ios-tick { animation: amicro-tick 1s linear infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .amicro-skeleton-sweep { animation: none; display: none; }
+  .amicro-ios-tick { animation: none; opacity: var(--tick-o, 0.6); }
+}
+
+/* Entrada del chart de historial (antes motion): fade + 6px, ease de lib/motion; sin animación con reduced-motion */
+@keyframes amicro-fade-up { from { opacity: 0; translate: 0 6px; } to { opacity: 1; translate: 0 0; } }
+.amicro-fade-up { animation: amicro-fade-up 0.3s cubic-bezier(0.16, 1, 0.3, 1) both; }
+@media (prefers-reduced-motion: reduce) { .amicro-fade-up { animation: none; } }

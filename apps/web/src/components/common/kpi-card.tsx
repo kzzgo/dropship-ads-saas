@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { ArrowDown, ArrowUp, type LucideIcon } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/amicro/skeleton";
 import { cn } from "@/lib/utils";
 
 export function KpiCard({
@@ -31,10 +31,16 @@ export function KpiCard({
     <div
       className={cn(
         "relative overflow-hidden",
-        mini ? "rounded-lg bg-muted/50 p-3" : "min-h-[104px] rounded-xl border bg-card p-4",
+        mini ? "rounded-lg bg-muted/50 p-3" : "min-h-[104px] rounded-xl border bg-card p-4 transition-colors duration-200 hover:border-foreground/25",
         className,
       )}
     >
+      {mini ? null : (
+        <span
+          aria-hidden
+          className="pointer-events-none absolute inset-x-4 top-0 h-px bg-gradient-to-r from-transparent via-foreground/30 to-transparent"
+        />
+      )}
       <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
         {Icon ? <Icon className="size-3.5" aria-hidden /> : null}
         <span className="flex items-center gap-1">{label}</span>

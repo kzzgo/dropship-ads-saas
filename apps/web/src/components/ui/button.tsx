@@ -2,11 +2,12 @@ import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "cn"
 import { Slot } from "radix-ui"
-import { Loader2 } from "lucide-react"
+import { PulseDots } from "@/components/amicro/pulse-dots"
+import { MagneticRoot } from "@/components/ui/magnetic-root"
 
 const ACTION =
   "bg-action border-action-border text-action-foreground font-semibold shadow-action " +
-  "relative overflow-hidden transition-[filter,box-shadow,transform] duration-200 " +
+  "relative overflow-hidden transition-[filter,box-shadow,translate,scale] duration-200 " +
   "motion-safe:hover:-translate-y-px motion-safe:active:scale-[0.98] " +
   "before:pointer-events-none before:absolute before:inset-0 before:-translate-x-full " +
   "before:bg-[linear-gradient(110deg,transparent_30%,oklch(1_0_0/0.4)_50%,transparent_70%)] " +
@@ -64,16 +65,23 @@ function Button({
   loading = false,
   disabled,
   children,
+  ref,
   ...props
 }: React.ComponentProps<"button"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean
     loading?: boolean
   }) {
-  const Comp = asChild ? Slot.Root : "button"
+  // Tirón magnético solo en `action` (y su alias `lime`): su raíz es un hijo client que carga
+  // `motion` en diferido. El resto de variantes usa <button>/Slot sin JS de animación.
+  const action = variant === "action" || variant === "lime"
+  const Comp = action ? MagneticRoot : asChild ? Slot.Root : "button"
+  const extra = action ? { asChild, magnetic: !disabled && !loading } : null
 
   return (
     <Comp
+      ref={ref}
+      {...extra}
       data-slot="button"
       data-variant={variant}
       data-size={size}
@@ -86,7 +94,7 @@ function Button({
         children
       ) : (
         <>
-          {loading ? <Loader2 className="animate-spin" aria-hidden /> : null}
+          {loading ? <PulseDots /> : null}
           {children}
         </>
       )}

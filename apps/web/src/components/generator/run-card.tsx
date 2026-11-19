@@ -1,5 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
-import { Download, ImageOff, Loader2 } from "lucide-react";
+import { Download, ImageOff } from "lucide-react";
+import { IOSSpinner } from "@/components/amicro/ios-spinner";
 import { Button } from "@/components/ui/button";
 import { generationErrorMessage } from "@/lib/ai/error-codes";
 import type { Generation } from "@/lib/ai/types";
@@ -37,8 +38,8 @@ export function RunCard({
         {g.status === "success" && url ? (
           <img src={url} alt="Resultado" className="size-full object-cover" />
         ) : processing ? (
-          <div className="grid size-full animate-pulse place-items-center bg-muted">
-            <Loader2 className="size-6 animate-spin text-muted-foreground" aria-hidden />
+          <div className="grid size-full place-items-center bg-muted">
+            <IOSSpinner className="size-6 text-muted-foreground" />
           </div>
         ) : (
           <div className="grid size-full place-items-center">

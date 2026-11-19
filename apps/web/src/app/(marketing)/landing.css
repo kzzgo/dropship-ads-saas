@@ -1,154 +1,71 @@
-/* Landing Catchr v3 — solo lo que Tailwind no cubre bien (animaciones, grain,
-   marquee, reveal, spotlight). Usa variables de globals.css. */
+/* Landing Catchr (dirección cinematográfica de k, 16 nov 2026). CERO GRIS: solo #000000, #030303, #FFFFFF y lima
+   #C8FF45. Texto secundario = blanco con opacidad; bordes = blanco casi invisible. Los tokens viven en .ws-landing
+   (la app conserva su paleta). */
+.ws-landing {
+  --ws-black: #000000;
+  --ws-black-2: #030303;
+  --ws-white: #FFFFFF;
+  --lime: #C8FF45;
+  --background: #000000;
+  --card: #030303;
+  --popover: #030303;
+  --secondary: #030303;
+  --muted: #030303;
+  --accent: #030303;
+  --foreground: #FFFFFF;
+  --card-foreground: #FFFFFF;
+  --muted-foreground: rgba(255, 255, 255, 0.6);
+  --border: rgba(255, 255, 255, 0.1);
+  --input: rgba(255, 255, 255, 0.1);
+  --ring: #C8FF45;
+  background: #000000;
+  font-weight: 300;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+}
+html:has(.ws-landing) { background: #000000; }
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.ws-landing):not(.lenis) { scroll-behavior: smooth; }
+}
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
-.ws-grain {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  opacity: 0.035;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  mix-blend-mode: overlay;
+/* Nav: fade de entrada 500 ms; borde inferior aparece con el scroll no hace falta (siempre fino). */
+.ws-nav { animation: ws-fade 500ms cubic-bezier(0.22, 1, 0.36, 1) 900ms both; border-bottom-color: transparent; }
+@keyframes ws-fade { from { opacity: 0; } to { opacity: 1; } }
+.ws-navlink { position: relative; padding-block: 4px; transition: color 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ws-navlink::after {
+  content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: currentColor;
+  transform: scaleX(0); transform-origin: left; transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+.ws-navlink:hover::after, .ws-navlink:focus-visible::after { transform: scaleX(1); }
 
-/* Reveal: SSR visible; solo se oculta si JS lo arma (ver fx/reveal.tsx) */
-[data-reveal="hidden"] {
-  opacity: 0;
-  transform: translateY(16px);
+/* Botones: el relleno se desplaza en hover (200–350 ms). */
+.ws-btn { border-radius: 2px; transition: border-color 250ms cubic-bezier(0.22, 1, 0.36, 1), color 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.ws-btn::before {
+  content: ""; position: absolute; inset: 0; transform: translateY(101%);
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-[data-reveal="in"] {
-  opacity: 1;
-  transform: none;
-  transition:
-    opacity 720ms cubic-bezier(0.16, 1, 0.3, 1),
-    transform 720ms cubic-bezier(0.16, 1, 0.3, 1);
-}
+.ws-btn--lime::before { background: #FFFFFF; }
+.ws-btn--ghost::before { background: rgba(255, 255, 255, 0.08); }
+.ws-btn:hover::before, .ws-btn:focus-visible::before { transform: translateY(0); }
+.ws-btn--ghost:hover { border-color: rgba(255, 255, 255, 0.32); }
+.ws-btn:disabled::before { transform: translateY(101%); }
 
-/* Spotlight */
-.ws-spotlight {
-  pointer-events: none;
-  position: fixed;
-  inset: 0;
-  z-index: 1;
-  opacity: 0;
-  transition: opacity 300ms;
-  background: radial-gradient(
-    480px circle at var(--x, 50%) var(--y, 50%),
-    oklch(1 0 0 / 0.07),
-    transparent 65%
-  );
-}
-.ws-spotlight[data-active="true"] {
-  opacity: 1;
-}
-
-/* Quiet Radar del hero (glass.md §b): anillos estáticos, barrido cónico sobre el centro real. */
-.ws-radar {
-  --size: min(520px, 90vw);
-  --ring: rgba(255,255,255,0.07);
-  position: relative; width: min(var(--size), 100%); aspect-ratio: 1; margin-inline: auto;
-  border-radius: 50%; color: #F5F5F5; isolation: isolate;
-}
-.ws-radar__glow {
-  position: absolute; inset: 18%; border-radius: 50%;
-  background: radial-gradient(circle, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 45%, transparent 70%);
-  filter: blur(24px);
-}
-/* 4 anillos de 1 px y retícula muy tenue, dibujados con gradientes (sin SVG) */
-.ws-radar__rings {
-  position: absolute; inset: 0; border-radius: 50%;
-  background:
-    radial-gradient(circle, transparent calc(24% - 1px), rgba(255,255,255,0.10) 24%, transparent calc(24% + 1px)),
-    radial-gradient(circle, transparent calc(36% - 1px), rgba(255,255,255,0.08) 36%, transparent calc(36% + 1px)),
-    radial-gradient(circle, transparent calc(48% - 1px), rgba(255,255,255,0.07) 48%, transparent calc(48% + 1px)),
-    radial-gradient(circle, transparent calc(60% - 1px), rgba(255,255,255,0.06) 60%, transparent calc(60% + 1px));
-  -webkit-mask: radial-gradient(circle, #000 70%, transparent 71%);
-          mask: radial-gradient(circle, #000 70%, transparent 71%);
-}
-.ws-radar__cross {
-  position: absolute; inset: 0; border-radius: 50%;
-  background:
-    linear-gradient(to right, transparent calc(50% - 0.5px), var(--ring) 50%, transparent calc(50% + 0.5px)),
-    linear-gradient(to bottom, transparent calc(50% - 0.5px), var(--ring) 50%, transparent calc(50% + 0.5px));
-  -webkit-mask: radial-gradient(circle, transparent 14%, #000 15%, #000 46%, transparent 70%);
-          mask: radial-gradient(circle, transparent 14%, #000 15%, #000 46%, transparent 70%);
-  opacity: .7;
-}
-/* Barrido: cono blanco 0→18 % que termina en un filo, rotando en torno al centro */
-.ws-radar__sweep {
-  position: absolute; inset: 0; border-radius: 50%;
-  background: conic-gradient(from 0deg,
-    rgba(255,255,255,0) 0deg, rgba(255,255,255,0) 290deg,
-    rgba(255,255,255,0.10) 345deg, rgba(255,255,255,0.18) 359deg, rgba(255,255,255,0) 360deg);
-  -webkit-mask: radial-gradient(circle, transparent 10%, #000 11%, #000 69%, transparent 70%);
-          mask: radial-gradient(circle, transparent 10%, #000 11%, #000 69%, transparent 70%);
-  animation: ws-sweep 7s linear infinite;
-}
-.ws-radar__blip {
-  position: absolute; left: var(--x); top: var(--y); width: 4px; height: 4px; margin: -2px;
-  border-radius: 50%; background: #F5F5F5; box-shadow: 0 0 8px rgba(255,255,255,0.6);
-  opacity: 0; animation: ws-blip 7s ease-out infinite; animation-delay: var(--d);
-}
-.ws-radar__mark {
-  position: absolute; inset: 0; margin: auto; width: 22%; aspect-ratio: 1;
-  display: grid; place-items: center; border-radius: 26%;
-  background: linear-gradient(180deg, #1A1A1A, #0A0A0A);
-  border: 1px solid rgba(255,255,255,0.18);
-  box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 32px rgba(255,255,255,0.10);
-  animation: ws-pulse 4s ease-in-out infinite;
-}
-.ws-radar__mark svg { width: 58%; height: auto; filter: drop-shadow(0 0 4px rgba(255,255,255,0.45)); }
-
-@keyframes ws-sweep { to { transform: rotate(1turn); } }
-@keyframes ws-pulse {
-  0%, 100% { transform: scale(1);    box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 24px rgba(255,255,255,0.08); }
-  50%      { transform: scale(1.03); box-shadow: 0 0 0 1px rgba(0,0,0,.6), 0 0 40px rgba(255,255,255,0.16); }
-}
-@keyframes ws-blip { 0% { opacity: 0; } 4% { opacity: 1; } 40% { opacity: .15; } 100% { opacity: 0; } }
-
+/* Intro/reveal: con reduced-motion todo queda estático y visible (también SSR antes de hidratar). */
 @media (prefers-reduced-motion: reduce) {
-  .ws-radar__sweep, .ws-radar__mark, .ws-radar__blip { animation: none; }
-  .ws-radar__sweep { transform: rotate(35deg); }   /* barrido congelado, sigue leyéndose como radar */
-  .ws-radar__blip { opacity: .6; }
+  .ws-intro { opacity: 1 !important; transform: none !important; filter: none !important; clip-path: none !important; }
+  .ws-nav { animation: none; }
+  .ws-btn::before { transition: none; }
 }
 
-/* Marquee */
-.ws-marquee-track { display: flex; width: max-content; animation: ws-marquee 28s linear infinite; }
-@keyframes ws-marquee {
-  from { transform: translateX(0); }
-  to { transform: translateX(-50%); }
+/* Hero Convergence: antes de que GSAP arme la escena los elementos [data-h] están ocultos; si el JS no llega, un
+   respaldo CSS los muestra a los 4 s. Con reduced-motion: todo visible desde el SSR, sin animación. */
+@media (prefers-reduced-motion: no-preference) {
+  .ws-hero:not(.is-live) [data-h] { opacity: 0; animation: ws-failsafe 1ms 4s forwards; }
+  .ws-hero:not(.is-live) [data-hl] { transform: translateY(105%); animation: ws-failsafe-y 1ms 4s forwards; }
+  .ws-hero:not(.is-live) .ws-stage { opacity: 0; animation: ws-failsafe 1ms 4s forwards; }
 }
-
-/* Ad-card media (B/N) */
-.ws-media-1 { background: linear-gradient(160deg, var(--popover), var(--canvas) 60%, var(--card)); }
-.ws-media-2 { background: linear-gradient(145deg, var(--popover), var(--canvas) 55%, var(--popover)); }
-.ws-media-3 { background: linear-gradient(170deg, var(--popover), var(--background) 50%, var(--canvas)); }
-.ws-media-4 { background: radial-gradient(circle at 30% 30%, var(--brand-soft), var(--canvas) 70%); }
-
-/* FAQ */
-.ws-faq summary { list-style: none; }
-.ws-faq summary::-webkit-details-marker { display: none; }
-.ws-faq summary::after { content: "+"; font-family: var(--font-mono); color: var(--muted-foreground); font-weight: 400; }
-.ws-faq[open] summary::after { content: "–"; }
-
-html:has(.ws-landing) { scroll-behavior: smooth; }
-
-@media (prefers-reduced-motion: reduce) {
-  .ws-landing *, .ws-landing *::before, .ws-landing *::after {
-    animation: none !important;
-    transition-duration: 0.01ms !important;
-  }
-  html:has(.ws-landing) { scroll-behavior: auto; }
-  [data-reveal] { opacity: 1 !important; transform: none !important; }
-}
-@media (pointer: coarse) {
-  .ws-spotlight { display: none; }
-}
-
-/* Vignette suave sobre la red de partículas del hero (sustituye a los glows grandes). */
-.ws-vignette {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: radial-gradient(ellipse at 50% 40%, transparent 45%, oklch(0 0 0 / 0.55) 100%);
-}
+@keyframes ws-failsafe { to { opacity: 1; } }
+@keyframes ws-failsafe-y { to { opacity: 1; transform: none; } }

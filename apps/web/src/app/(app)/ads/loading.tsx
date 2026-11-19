@@ -1,5 +1,5 @@
 import { AdCardSkeleton } from "@/components/ads/ad-card-skeleton";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/amicro/skeleton";
 
 export default function AdsLoading() {
   return (

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Area, AreaChart, CartesianGrid, XAxis, YAxis } from "recharts";
+import { useReducedMotion } from "@/hooks/use-reduced-motion";
 import { LineChart } from "lucide-react";
 import type { AdSnapshot } from "@/types";
 import { EmptyState } from "@/components/layout/empty-state";
@@ -15,11 +16,13 @@ import {
 import { formatCompact, formatDate, formatNumber } from "@/lib/format";
 
 const config = {
-  eu_total_reach: { label: "Alcance UE", color: "var(--color-chart-1)" },
+  eu_total_reach: { label: "Alcance UE", color: "var(--foreground)" },
 } satisfies ChartConfig;
 
+/** Estilo "mono rounded" de Amicro: serie en gris/blanco (sin verde de marca), trazo redondeado y punto activo. */
 export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
   const [range, setRange] = useState<"30" | "all">("all");
+  const reduce = useReducedMotion();
 
   if (!snapshots.length) {
     return (
@@ -46,11 +49,12 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
           </TabsList>
         </Tabs>
       </div>
+      <div key={range} className="amicro-fade-up">
       <ChartContainer config={config} className="aspect-auto h-64 w-full">
         <AreaChart data={data} margin={{ left: 4, right: 8, top: 8 }}>
           <defs>
             <linearGradient id="fill-reach" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="var(--color-eu_total_reach)" stopOpacity={0.25} />
+              <stop offset="0%" stopColor="var(--color-eu_total_reach)" stopOpacity={0.14} />
               <stop offset="100%" stopColor="var(--color-eu_total_reach)" stopOpacity={0} />
             </linearGradient>
           </defs>
@@ -82,10 +86,17 @@ export function AdHistoryChart({ snapshots }: { snapshots: AdSnapshot[] }) {
             type="monotone"
             stroke="var(--color-eu_total_reach)"
             strokeWidth={2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
             fill="url(#fill-reach)"
+            isAnimationActive={!reduce}
+            animationDuration={350}
+            dot={false}
+            activeDot={{ r: 4, fill: "var(--background)", stroke: "var(--color-eu_total_reach)", strokeWidth: 2 }}
           />
         </AreaChart>
       </ChartContainer>
+      </div>
     </div>
   );
 }

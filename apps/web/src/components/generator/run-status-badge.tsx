@@ -1,4 +1,5 @@
-import { Check, Clock, Loader2, X } from "lucide-react";
+import { Check, Clock, X } from "lucide-react";
+import { IOSSpinner } from "@/components/amicro/ios-spinner";
 import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import type { GenerationStatus } from "@/lib/ai/types";
@@ -14,7 +15,7 @@ export const RUN_STATUS_MAP: Record<
   generating: {
     variant: "info",
     label: "Generando",
-    icon: <Loader2 className="animate-spin" aria-hidden />,
+    icon: <IOSSpinner className="size-3.5" />,
   },
   success: { variant: "success", label: "Listo", icon: <Check aria-hidden /> },
   fail: { variant: "danger", label: "Error", icon: <X aria-hidden /> },

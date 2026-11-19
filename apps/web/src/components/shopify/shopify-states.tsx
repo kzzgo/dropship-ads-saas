@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { EmptyState } from "@/components/layout/empty-state";
 import { KpiCard } from "@/components/common/kpi-card";
 import { Button } from "@/components/ui/button";
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from "@/components/amicro/skeleton";
 
 export function ReauthBanner({ shop }: { shop: string }) {
   return (
