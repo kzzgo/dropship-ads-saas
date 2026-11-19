@@ -46,3 +46,19 @@ export const presetUploadNameSchema = presetFilename.refine(
   (n) => n.toLowerCase().endsWith(".md"),
   "only .md presets are supported",
 );
+
+/** POST /api/generator/webhooks/kie?generationId=&token= */
+export const kieWebhookQuerySchema = z.object({
+  generationId: z.string().uuid(),
+  token: z.string().min(1).max(256),
+});
+
+/** Body del webhook de kie: el taskId llega en `data.taskId` o `taskId`. */
+export const kieWebhookBodySchema = z
+  .object({
+    taskId: z.string().min(1).max(256).optional(),
+    data: z.object({ taskId: z.string().min(1).max(256).optional() }).passthrough().optional(),
+  })
+  .passthrough()
+  .refine((b) => Boolean(b.data?.taskId ?? b.taskId), { message: "taskId required" })
+  .transform((b) => ({ taskId: (b.data?.taskId ?? b.taskId) as string }));

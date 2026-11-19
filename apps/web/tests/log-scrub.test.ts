@@ -195,6 +195,12 @@ describe("LOG_HASH_SALT", () => {
   });
 
   it("instrumentation: error al arrancar sin salt solo en producción", () => {
+    vi.stubEnv("KIE_WEBHOOK_SECRET", "k");
+    vi.stubEnv("SUPABASE_SERVICE_ROLE_KEY", "srv");
+    vi.stubEnv("ENCRYPTION_KEY", "enc");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "https://x.supabase.co");
+    vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "anon");
+    vi.stubEnv("NEXT_PUBLIC_USE_MOCKS", "false");
     vi.stubEnv("LOG_HASH_SALT", "");
     vi.stubEnv("NODE_ENV", "production");
     expect(() => register()).toThrow(/LOG_HASH_SALT/);

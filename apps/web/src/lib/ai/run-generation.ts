@@ -1,4 +1,5 @@
 import { createClaudeMessage, extractToolUses, type ClaudeMessage } from "./claude";
+import { signKieWebhookToken } from "@/lib/ai/kie-webhook-token";
 import { createKieTask, getKieTaskDetails } from "./kie";
 import { kieModelFor, PROVIDERS } from "./models";
 import { copyResultsToStorage } from "./storage";
@@ -14,6 +15,25 @@ function publicAppUrl(): string {
     process.env.VERCEL_URL?.replace(/\/$/, "") ||
     ""
   );
+}
+
+/**
+ * callBackUrl de kie con token HMAC por generación. Sin secreto o sin URL pública no hay callback
+ * (el poll sigue funcionando); si falta el secreto se emite un warn sin valores ni URLs.
+ */
+export function buildKieCallbackUrl(generationId: string): string | undefined {
+  const base = publicAppUrl();
+  const secret = process.env.KIE_WEBHOOK_SECRET;
+  if (!secret) {
+    writeLog("warn", { event: "kie_webhook_secret_missing", generationId });
+    return undefined;
+  }
+  if (!base) return undefined;
+  const q = new URLSearchParams({
+    generationId,
+    token: signKieWebhookToken(generationId, secret),
+  });
+  return `${base}/api/generator/webhooks/kie?${q.toString()}`;
 }
 
 /** Builds the Claude orchestration prompt; product_url/format reach the plan here. */
@@ -67,10 +87,7 @@ export async function launchGeneration(opts: {
 
   const kind = generation.kind;
   const defaultModel = kieModelFor(kind);
-  const callbackBase = publicAppUrl();
-  const callBackUrl = callbackBase
-    ? `${callbackBase}/api/generator/webhooks/kie`
-    : undefined;
+  const callBackUrl = buildKieCallbackUrl(generation.id);
 
   const { system, userMsg } = buildGenerationPrompt({ kind, preset, input: generation.input });
 
